@@ -1,0 +1,45 @@
+fastapi
+uvicorn[standard]
+sqlalchemy[asyncio]
+asyncpg
+psycopg2-binary
+alembic
+celery
+redis
+python-multipart
+python-dotenv
+pydantic-settings
+email-validator
+
+# Auth, Password & UI i18n
+passlib[bcrypt]
+python-jose[cryptography]
+pyotp
+babel
+httpx
+
+# Core PDF, Privacy & Security
+pypdf
+pikepdf
+PyMuPDF
+pdfplumber
+reportlab
+img2pdf
+Pillow
+pdf2image
+pyHanko
+
+# Conversions, OCR, Scan & Markdown (Non-AI)
+pdf2docx
+python-pptx
+openpyxl
+pandas
+ocrmypdf
+opencv-python-headless
+playwright
+pymupdf4llm
+markitdown
+
+# Offline / Non-AI Translation
+argostranslate
+deep-translator

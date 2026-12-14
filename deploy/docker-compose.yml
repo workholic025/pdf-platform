@@ -1,0 +1,32 @@
+services:
+  postgres:
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: strongpassword
+      POSTGRES_DB: pdf_db
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+  redis:
+    image: redis:7-alpine
+  api:
+    build: { context: .., dockerfile: deploy/Dockerfile.backend }
+    env_file: ../backend/.env
+    ports: ["8000:8000"]
+    depends_on: [postgres, redis]
+  worker:
+    build: { context: .., dockerfile: deploy/Dockerfile.backend }
+    command: celery -A app.workers.celery_app worker --loglevel=info
+    env_file: ../backend/.env
+    depends_on: [redis]
+  beat:
+    build: { context: .., dockerfile: deploy/Dockerfile.backend }
+    command: celery -A app.workers.celery_app beat --loglevel=info
+    env_file: ../backend/.env
+    depends_on: [redis]
+  frontend:
+    build: { context: .., dockerfile: deploy/Dockerfile.frontend }
+    ports: ["3000:3000"]
+    depends_on: [api]
+volumes:
+  pg_data:

@@ -1,0 +1,8 @@
+{
+  "name": "DoxPDF — Privacy-First PDF Tools",
+  "short_name": "DoxPDF",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#09090b",
+  "theme_color": "#09090b"
+}

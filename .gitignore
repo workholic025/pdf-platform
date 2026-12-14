@@ -1,0 +1,19 @@
+# Environments & secrets
+.env
+.env.*
+!.env.example
+
+# Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+
+# Next.js / Node
+node_modules/
+.next/
+tsconfig.tsbuildinfo
+
+# Runtime temp files
+backend/temp_storage/*
+!backend/temp_storage/.gitkeep
