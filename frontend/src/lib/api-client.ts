@@ -2,7 +2,21 @@ const API_BASE = (process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000/api/
 const BACKEND_ORIGIN = API_BASE.replace(/\/api\/v1\/?$/, "");
 
 async function post(endpoint: string, body: FormData) {
-  const res = await fetch(`${API_BASE}/tasks/${endpoint}`, { method: "POST", body });
+  // localStorage मधून लॉगिन टोकन घेणे
+  const token =
+    typeof window !== "undefined" ? localStorage.getItem("doxpdf_token") : null;
+
+  const headers: Record<string, string> = {};
+  if (token) {
+    headers["Authorization"] = `Bearer ${token}`;
+  }
+
+  const res = await fetch(`${API_BASE}/tasks/${endpoint}`, {
+    method: "POST",
+    headers,
+    body,
+  });
+
   if (!res.ok) {
     const err = await res.json().catch(() => ({}));
     throw new Error(err.detail || `Operation failed (${res.status})`);

@@ -122,7 +122,7 @@ export default function EditPdfPage() {
     (async () => {
       try {
         const pdfjs = await import("pdfjs-dist");
-        pdfjs.GlobalWorkerOptions.workerSrc = `https://unpkg.com/pdfjs-dist@${pdfjs.version}/build/pdf.worker.min.mjs`;
+        pdfjs.GlobalWorkerOptions.workerSrc = "/pdf.worker.min.mjs";
         if (!pdfDocRef.current) {
           pdfDocRef.current = await pdfjs.getDocument({ data: await file.arrayBuffer() }).promise;
           setTotalPages(pdfDocRef.current.numPages);

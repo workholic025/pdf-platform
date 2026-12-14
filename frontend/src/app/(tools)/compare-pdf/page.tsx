@@ -195,7 +195,7 @@ export default function ComparePdfPage() {
     try {
       const pdfjs = await import("pdfjs-dist");
       pdfjs.GlobalWorkerOptions.workerSrc =
-        `https://unpkg.com/pdfjs-dist@${pdfjs.version}/build/pdf.worker.min.mjs`;
+        "/pdf.worker.min.mjs";
 
       setProgMsg("Loading Document A…");
       if (!pdfARef.current)
