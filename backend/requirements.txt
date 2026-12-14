@@ -43,3 +43,5 @@ markitdown
 # Offline / Non-AI Translation
 argostranslate
 deep-translator
+rapidocr
+onnxruntime

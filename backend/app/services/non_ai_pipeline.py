@@ -1,3 +1,4 @@
+import re
 import os
 import subprocess
 import sys
@@ -382,8 +383,19 @@ def pdf_to_powerpoint(input_path: Path, output_path: Path) -> Path:
 
 # ── PDF → Markdown ────────────────────────────────────────────────────────────
 
+def _clean_ocr_markdown(md: str) -> str:
+    md = re.sub(r"(?<=[^\s,:;(\[])[ \t]+~~([^~\n]+?)~~", r"~~\1~~", md)
+    md = re.sub(r"~~([^~\n]+?)~~[ \t]+(?=[^\s)\].,;:!?])", r"\1", md)
+    md = re.sub(r"~~([^~\n]+?)~~", r"\1", md)
+    md = re.sub(r"\n{3,}", "\n\n", md)
+    return md.strip()
+
 def pdf_to_markdown(input_path: Path) -> str:
-    return pymupdf4llm.to_markdown(str(input_path))
+    md = pymupdf4llm.to_markdown(
+        str(input_path),
+        ignore_graphics=True,
+    )
+    return _clean_ocr_markdown(md)
 
 
 # ── Web → PDF (Playwright sync) ───────────────────────────────────────────────
