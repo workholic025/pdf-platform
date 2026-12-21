@@ -40,9 +40,9 @@ export default function PdfToPdfaPage() {
     <main className="tool-page">
       <div className="tool-breadcrumb"><Link href="/">DoxPDF</Link><span>›</span><span>PDF to PDF/A</span></div>
       <div className="tool-shell">
-        <div className="tool-accent-bar" style={{ background: "linear-gradient(90deg,#7c3aed,#059669)" }} />
+        <div className="tool-accent-bar" style={{ background: "linear-gradient(90deg,#7c3aed,#4f46e5)" }} />
         <div className="tool-header">
-          <div className="tool-icon" style={{ background: "linear-gradient(135deg,#7c3aed,#059669)" }}>
+          <div className="tool-icon" style={{ background: "linear-gradient(135deg,#7c3aed,#4f46e5)" }}>
             <Archive size={26} color="#fff" strokeWidth={2.2} />
           </div>
           <div className="tool-info">
@@ -82,7 +82,7 @@ export default function PdfToPdfaPage() {
               </div>
             </div>
           )}
-          {state === "processing" && <div className="tool-progress"><div className="tool-progress-label"><span>Converting to PDF/A…</span></div><div className="tool-progress-track"><div className="tool-progress-fill indeterminate" style={{ background: "linear-gradient(90deg,#7c3aed,#059669)" }} /></div></div>}
+          {state === "processing" && <div className="tool-progress"><div className="tool-progress-label"><span>Converting to PDF/A…</span></div><div className="tool-progress-track"><div className="tool-progress-fill indeterminate" style={{ background: "linear-gradient(90deg,#7c3aed,#4f46e5)" }} /></div></div>}
           {state === "error" && err && <div className="tool-err"><AlertCircle size={16} />{err}</div>}
           {state === "done" && dlUrl && (
             <div className="tool-result">
@@ -93,15 +93,15 @@ export default function PdfToPdfaPage() {
               </div></div>
             </div>
           )}
-          {file && state !== "done" && <button className="tool-cta" onClick={handleConvert} disabled={state === "processing"} style={{ background: "linear-gradient(135deg,#7c3aed,#059669)" }}>{state === "processing" ? <><span className="tool-spinner" />Converting…</> : "Convert to PDF/A →"}</button>}
-          {!file && <button className="tool-cta" disabled style={{ background: "linear-gradient(135deg,#7c3aed,#059669)" }}>Select a PDF first</button>}
+          {file && state !== "done" && <button className="tool-cta" onClick={handleConvert} disabled={state === "processing"} style={{ background: "linear-gradient(135deg,#7c3aed,#4f46e5)" }}>{state === "processing" ? <><span className="tool-spinner" />Converting…</> : "Convert to PDF/A →"}</button>}
+          {!file && <button className="tool-cta" disabled style={{ background: "linear-gradient(135deg,#7c3aed,#4f46e5)" }}>Select a PDF first</button>}
           <p className="tool-priv">🔒 Processed server-side. File auto-deleted from server within 10 minutes.</p>
         </div>
       </div>
       <div className="tool-how">
         <h2 className="tool-how-title">How it works</h2>
         <div className="tool-steps">
-          {[{ n: "1", c: "#7c3aed", t: "Upload PDF", d: "Drop any standard PDF for archival conversion." }, { n: "2", c: "#059669", t: "PDF/A conversion", d: "Fonts are embedded, color spaces are defined, encryption is removed per the ISO 19005 spec." }, { n: "3", c: "#0ea5e9", t: "Download PDF/A", d: "Get a compliant PDF/A-1b file suitable for long-term archiving." }].map(s => (
+          {[{ n: "1", c: "#7c3aed", t: "Upload PDF", d: "Drop any standard PDF for archival conversion." }, { n: "2", c: "#4f46e5", t: "PDF/A conversion", d: "Fonts are embedded, color spaces are defined, encryption is removed per the ISO 19005 spec." }, { n: "3", c: "#4f46e5", t: "Download PDF/A", d: "Get a compliant PDF/A-1b file suitable for long-term archiving." }].map(s => (
             <div className="tool-step" key={s.n}><div className="tool-step-n" style={{ background: s.c }}>{s.n}</div><h3>{s.t}</h3><p>{s.d}</p></div>
           ))}
         </div>

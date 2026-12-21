@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useState, useRef } from "react";
 import Link from "next/link";
@@ -64,15 +64,15 @@ export default function PdfToJpgPage() {
     <main className="tool-page">
       <div className="tool-breadcrumb"><Link href="/">DoxPDF</Link><span>›</span><span>PDF to JPG</span></div>
       <div className="tool-shell">
-        <div className="tool-accent-bar" style={{ background: "linear-gradient(90deg,#f59e0b,#f97316)" }} />
+        <div className="tool-accent-bar" style={{ background: "linear-gradient(90deg,#4f46e5,#6366f1)" }} />
         <div className="tool-header">
-          <div className="tool-icon" style={{ background: "linear-gradient(135deg,#f59e0b,#f97316)" }}>
+          <div className="tool-icon" style={{ background: "linear-gradient(135deg,#4f46e5,#6366f1)" }}>
             <Image size={26} color="#fff" strokeWidth={2.2} />
           </div>
           <div className="tool-info">
             <h1>PDF to JPG</h1>
-            <span className="tool-badge" style={{ background: "rgba(245,158,11,0.1)", color: "#f59e0b" }}>
-              <span style={{ width: 7, height: 7, borderRadius: "50%", background: "#f59e0b", flexShrink: 0 }} />
+            <span className="tool-badge" style={{ background: "rgba(99,102,241,0.1)", color: "#6366f1" }}>
+              <span style={{ width: 7, height: 7, borderRadius: "50%", background: "#6366f1", flexShrink: 0 }} />
               Browser-only · Zero upload
             </span>
             <p className="tool-desc">Export each PDF page as a high-resolution JPG image. Choose your DPI — rendered entirely in-browser with PDF.js.</p>
@@ -110,11 +110,11 @@ export default function PdfToJpgPage() {
             <div className="tool-options">
               <div className="tool-slider-top"><span>Resolution</span><span className="font-bold text-amber-500">{dpi} DPI</span></div>
               <input type="range" min={72} max={300} step={12} value={dpi} onChange={e => setDpi(Number(e.target.value))} className="tool-slider"
-                style={{ background: `linear-gradient(to right,#f59e0b ${dpiPct}%,#e2e8f0 ${dpiPct}%)` }} />
+                style={{ background: `linear-gradient(to right,#6366f1 ${dpiPct}%,#e2e8f0 ${dpiPct}%)` }} />
               <div className="tool-slider-minmax"><span>72 DPI (screen)</span><span>300 DPI (print)</span></div>
             </div>
           )}
-          {state === "processing" && <div className="tool-progress"><div className="tool-progress-label"><span>Rendering pages…</span></div><div className="tool-progress-track"><div className="tool-progress-fill indeterminate" style={{ background: "linear-gradient(90deg,#f59e0b,#f97316)" }} /></div></div>}
+          {state === "processing" && <div className="tool-progress"><div className="tool-progress-label"><span>Rendering pages…</span></div><div className="tool-progress-track"><div className="tool-progress-fill indeterminate" style={{ background: "linear-gradient(90deg,#4f46e5,#6366f1)" }} /></div></div>}
           {state === "error" && err && <div className="tool-err"><AlertCircle size={16} />{err}</div>}
           {state === "done" && pages.length > 0 && (
             <div className="tool-result">
@@ -139,15 +139,15 @@ export default function PdfToJpgPage() {
               </div>
             </div>
           )}
-          {file && state !== "done" && <button className="tool-cta" onClick={handleConvert} disabled={state === "processing"} style={{ background: "linear-gradient(135deg,#f59e0b,#f97316)" }}>{state === "processing" ? <><span className="tool-spinner" />Rendering…</> : `Convert to JPG at ${dpi} DPI →`}</button>}
-          {!file && <button className="tool-cta" disabled style={{ background: "linear-gradient(135deg,#f59e0b,#f97316)" }}>Select a PDF first</button>}
+          {file && state !== "done" && <button className="tool-cta" onClick={handleConvert} disabled={state === "processing"} style={{ background: "linear-gradient(135deg,#4f46e5,#6366f1)" }}>{state === "processing" ? <><span className="tool-spinner" />Rendering…</> : `Convert to JPG at ${dpi} DPI →`}</button>}
+          {!file && <button className="tool-cta" disabled style={{ background: "linear-gradient(135deg,#4f46e5,#6366f1)" }}>Select a PDF first</button>}
           <p className="tool-priv">🔒 Rendered in-browser using PDF.js. No upload. No data retention.</p>
         </div>
       </div>
       <div className="tool-how">
         <h2 className="tool-how-title">How it works</h2>
         <div className="tool-steps">
-          {[{ n: "1", c: "#f59e0b", t: "Upload PDF", d: "Drop any PDF. PDF.js renders it locally — no upload needed." }, { n: "2", c: "#f97316", t: "Set resolution", d: "Choose DPI: 72 for web, 150 for email, 300 for print-quality." }, { n: "3", c: "#10b981", t: "Download", d: "Download all pages as separate JPGs or save them individually." }].map(s => (
+          {[{ n: "1", c: "#6366f1", t: "Upload PDF", d: "Drop any PDF. PDF.js renders it locally — no upload needed." }, { n: "2", c: "#4f46e5", t: "Set resolution", d: "Choose DPI: 72 for web, 150 for email, 300 for print-quality." }, { n: "3", c: "#6366f1", t: "Download", d: "Download all pages as separate JPGs or save them individually." }].map(s => (
             <div className="tool-step" key={s.n}><div className="tool-step-n" style={{ background: s.c }}>{s.n}</div><h3>{s.t}</h3><p>{s.d}</p></div>
           ))}
         </div>

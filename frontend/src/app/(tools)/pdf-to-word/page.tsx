@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useState, useRef } from "react";
 import Link from "next/link";
@@ -54,15 +54,15 @@ export default function PdfToWordPage() {
     <main className="tool-page">
       <div className="tool-breadcrumb"><Link href="/">DoxPDF</Link><span>›</span><span>PDF to Word</span></div>
       <div className="tool-shell">
-        <div className="tool-accent-bar" style={{ background: "linear-gradient(90deg,#f59e0b,#f97316)" }} />
+        <div className="tool-accent-bar" style={{ background: "linear-gradient(90deg,#4f46e5,#6366f1)" }} />
         <div className="tool-header">
-          <div className="tool-icon" style={{ background: "linear-gradient(135deg,#f59e0b,#f97316)" }}>
+          <div className="tool-icon" style={{ background: "linear-gradient(135deg,#4f46e5,#6366f1)" }}>
             <FileText size={26} color="#fff" strokeWidth={2.2} />
           </div>
           <div className="tool-info">
             <h1>PDF to Word</h1>
-            <span className="tool-badge" style={{ background: "rgba(245,158,11,0.1)", color: "#f59e0b" }}>
-              <span style={{ width: 7, height: 7, borderRadius: "50%", background: "#f59e0b", flexShrink: 0 }} />
+            <span className="tool-badge" style={{ background: "rgba(99,102,241,0.1)", color: "#6366f1" }}>
+              <span style={{ width: 7, height: 7, borderRadius: "50%", background: "#6366f1", flexShrink: 0 }} />
               Server-side · Auto-purged 10 min
             </span>
             <p className="tool-desc">Convert PDF to an editable .docx file with pdf2docx. Formatting, tables, and images are preserved. File auto-deleted after 10 min.</p>
@@ -104,7 +104,7 @@ export default function PdfToWordPage() {
                 <span className="tool-progress-pct">{prog.pct}%</span>
               </div>
               <div className="tool-progress-track">
-                <div className="tool-progress-fill pct-mode" style={{ width:`${prog.pct}%`, background: "linear-gradient(90deg,#f59e0b,#f97316)" }} />
+                <div className="tool-progress-fill pct-mode" style={{ width:`${prog.pct}%`, background: "linear-gradient(90deg,#4f46e5,#6366f1)" }} />
               </div>
             </div>
           )}
@@ -121,8 +121,8 @@ export default function PdfToWordPage() {
               <RelatedTools currentSlug="pdf-to-word" />
             </div>
           )}
-          {file && state !== "done" && <button className="tool-cta" onClick={handleConvert} disabled={state === "processing"} style={{ background: "linear-gradient(135deg,#f59e0b,#f97316)" }}>{state === "processing" ? <><span className="tool-spinner" />Converting…</> : "Convert to .docx →"}</button>}
-          {!file && <button className="tool-cta" disabled style={{ background: "linear-gradient(135deg,#f59e0b,#f97316)" }}>Select a PDF first</button>}
+          {file && state !== "done" && <button className="tool-cta" onClick={handleConvert} disabled={state === "processing"} style={{ background: "linear-gradient(135deg,#4f46e5,#6366f1)" }}>{state === "processing" ? <><span className="tool-spinner" />Converting…</> : "Convert to .docx →"}</button>}
+          {!file && <button className="tool-cta" disabled style={{ background: "linear-gradient(135deg,#4f46e5,#6366f1)" }}>Select a PDF first</button>}
           <p className="tool-priv">🔒 Processed via pdf2docx. File auto-deleted from server within 10 minutes.</p>
 
           {history.filter(h => h.toolSlug === "pdf-to-word").length > 0 && (
@@ -149,7 +149,7 @@ export default function PdfToWordPage() {
       <div className="tool-how">
         <h2 className="tool-how-title">How it works</h2>
         <div className="tool-steps">
-          {[{ n: "1", c: "#f59e0b", t: "Upload PDF", d: "Drop any PDF. Sent securely over HTTPS to our server." }, { n: "2", c: "#f97316", t: "pdf2docx converts", d: "Python's pdf2docx preserves layout, tables, and images in the .docx file." }, { n: "3", c: "#10b981", t: "Download & purge", d: "Download the .docx file. The PDF is auto-deleted within 10 minutes." }].map(s => (
+          {[{ n: "1", c: "#6366f1", t: "Upload PDF", d: "Drop any PDF. Sent securely over HTTPS to our server." }, { n: "2", c: "#4f46e5", t: "pdf2docx converts", d: "Python's pdf2docx preserves layout, tables, and images in the .docx file." }, { n: "3", c: "#6366f1", t: "Download & purge", d: "Download the .docx file. The PDF is auto-deleted within 10 minutes." }].map(s => (
             <div className="tool-step" key={s.n}><div className="tool-step-n" style={{ background: s.c }}>{s.n}</div><h3>{s.t}</h3><p>{s.d}</p></div>
           ))}
         </div>

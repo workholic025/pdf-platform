@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useState, useRef } from "react";
 import Link from "next/link";
@@ -43,15 +43,15 @@ export default function OfficeToPdfPage() {
     <main className="tool-page">
       <div className="tool-breadcrumb"><Link href="/">DoxPDF</Link><span>›</span><span>Office to PDF</span></div>
       <div className="tool-shell">
-        <div className="tool-accent-bar" style={{ background: "linear-gradient(90deg,#10b981,#0ea5e9)" }} />
+        <div className="tool-accent-bar" style={{ background: "linear-gradient(90deg,#6366f1,#4f46e5)" }} />
         <div className="tool-header">
-          <div className="tool-icon" style={{ background: "linear-gradient(135deg,#10b981,#0ea5e9)" }}>
+          <div className="tool-icon" style={{ background: "linear-gradient(135deg,#6366f1,#4f46e5)" }}>
             <FileText size={26} color="#fff" strokeWidth={2.2} />
           </div>
           <div className="tool-info">
             <h1>Office to PDF</h1>
-            <span className="tool-badge" style={{ background: "rgba(16,185,129,0.1)", color: "#10b981" }}>
-              <span style={{ width: 7, height: 7, borderRadius: "50%", background: "#10b981", flexShrink: 0 }} />
+            <span className="tool-badge" style={{ background: "rgba(99,102,241,0.1)", color: "#6366f1" }}>
+              <span style={{ width: 7, height: 7, borderRadius: "50%", background: "#6366f1", flexShrink: 0 }} />
               Server-side · LibreOffice
             </span>
             <p className="tool-desc">Convert Word, Excel, and PowerPoint files to PDF via LibreOffice. All formats: .docx, .xlsx, .pptx, .odt, .ods, .odp.</p>
@@ -78,14 +78,14 @@ export default function OfficeToPdfPage() {
           {file && (
             <div className="tool-file-list">
               <div className="tool-file-row">
-                <span className="tool-file-badge" style={{ background: "rgba(16,185,129,0.1)", color: "#10b981" }}>{file.name.split(".").pop()?.toUpperCase()}</span>
+                <span className="tool-file-badge" style={{ background: "rgba(99,102,241,0.1)", color: "#6366f1" }}>{file.name.split(".").pop()?.toUpperCase()}</span>
                 <span className="tool-file-name">{file.name}</span>
                 <span className="tool-file-meta">{fmt(file.size)}</span>
                 <button className="tool-file-rm" onClick={reset}><X size={13} /></button>
               </div>
             </div>
           )}
-          {state === "processing" && <div className="tool-progress"><div className="tool-progress-label"><span>Converting via LibreOffice…</span></div><div className="tool-progress-track"><div className="tool-progress-fill indeterminate" style={{ background: "linear-gradient(90deg,#10b981,#0ea5e9)" }} /></div></div>}
+          {state === "processing" && <div className="tool-progress"><div className="tool-progress-label"><span>Converting via LibreOffice…</span></div><div className="tool-progress-track"><div className="tool-progress-fill indeterminate" style={{ background: "linear-gradient(90deg,#6366f1,#4f46e5)" }} /></div></div>}
           {state === "error" && err && <div className="tool-err"><AlertCircle size={16} />{err}</div>}
           {state === "done" && dlUrl && (
             <div className="tool-result">
@@ -96,15 +96,15 @@ export default function OfficeToPdfPage() {
               </div></div>
             </div>
           )}
-          {file && state !== "done" && <button className="tool-cta" onClick={handleConvert} disabled={state === "processing"} style={{ background: "linear-gradient(135deg,#10b981,#0ea5e9)" }}>{state === "processing" ? <><span className="tool-spinner" />Converting…</> : "Convert to PDF →"}</button>}
-          {!file && <button className="tool-cta" disabled style={{ background: "linear-gradient(135deg,#10b981,#0ea5e9)" }}>Select an Office file</button>}
+          {file && state !== "done" && <button className="tool-cta" onClick={handleConvert} disabled={state === "processing"} style={{ background: "linear-gradient(135deg,#6366f1,#4f46e5)" }}>{state === "processing" ? <><span className="tool-spinner" />Converting…</> : "Convert to PDF →"}</button>}
+          {!file && <button className="tool-cta" disabled style={{ background: "linear-gradient(135deg,#6366f1,#4f46e5)" }}>Select an Office file</button>}
           <p className="tool-priv">🔒 Processed via LibreOffice. File auto-deleted from server within 10 minutes.</p>
         </div>
       </div>
       <div className="tool-how">
         <h2 className="tool-how-title">How it works</h2>
         <div className="tool-steps">
-          {[{ n: "1", c: "#10b981", t: "Upload Office file", d: "Drop any Word, Excel, or PowerPoint file." }, { n: "2", c: "#0ea5e9", t: "LibreOffice converts", d: "LibreOffice headlessly renders the document preserving all formatting." }, { n: "3", c: "#2563eb", t: "Download PDF", d: "Get a pixel-perfect PDF matching the original layout." }].map(s => (
+          {[{ n: "1", c: "#6366f1", t: "Upload Office file", d: "Drop any Word, Excel, or PowerPoint file." }, { n: "2", c: "#4f46e5", t: "LibreOffice converts", d: "LibreOffice headlessly renders the document preserving all formatting." }, { n: "3", c: "#2563eb", t: "Download PDF", d: "Get a pixel-perfect PDF matching the original layout." }].map(s => (
             <div className="tool-step" key={s.n}><div className="tool-step-n" style={{ background: s.c }}>{s.n}</div><h3>{s.t}</h3><p>{s.d}</p></div>
           ))}
         </div>

@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useState, useRef, useEffect, useCallback } from "react";
 import Link from "next/link";
@@ -556,15 +556,15 @@ export default function ComparePdfPage() {
       </div>
 
       <div className="tool-shell" style={{ maxWidth:960, margin:"0 auto" }}>
-        <div className="tool-accent-bar" style={{ background:"linear-gradient(90deg,#0ea5e9,#2563eb)" }} />
+        <div className="tool-accent-bar" style={{ background:"linear-gradient(90deg,#4f46e5,#2563eb)" }} />
         <div className="tool-header">
-          <div className="tool-icon" style={{ background:"linear-gradient(135deg,#0ea5e9,#2563eb)" }}>
+          <div className="tool-icon" style={{ background:"linear-gradient(135deg,#4f46e5,#2563eb)" }}>
             <ArrowLeftRight size={26} color="#fff" strokeWidth={2.2}/>
           </div>
           <div className="tool-info">
             <h1>Compare PDF</h1>
-            <span className="tool-badge" style={{ background:"rgba(14,165,233,0.1)", color:"#0ea5e9" }}>
-              <span style={{ width:7,height:7,borderRadius:"50%",background:"#0ea5e9",flexShrink:0 }}/>
+            <span className="tool-badge" style={{ background:"rgba(79,70,229,0.1)", color:"#4f46e5" }}>
+              <span style={{ width:7,height:7,borderRadius:"50%",background:"#4f46e5",flexShrink:0 }}/>
               Side-by-side · Word-level diff · 100% free
             </span>
             <p className="tool-desc">Upload two PDFs to instantly see additions, deletions and edits — word-by-word, page-by-page, all in-browser.</p>
@@ -611,8 +611,8 @@ export default function ComparePdfPage() {
                         onDragOver={e => { e.preventDefault(); setO(true); }}
                         onDragLeave={() => setO(false)}
                         onDrop={e => { e.preventDefault(); setO(false); setF(e.dataTransfer.files[0]??null); }}>
-                        <div style={{ width:48,height:48,borderRadius:14,background:over?"#e0f2fe":"#f8fafc",border:`1.5px solid ${over?"#0ea5e9":"#e2e8f0"}`,display:"flex",alignItems:"center",justifyContent:"center" }}>
-                          <Upload size={20} color={over?"#0ea5e9":"#64748b"} strokeWidth={2}/>
+                        <div style={{ width:48,height:48,borderRadius:14,background:over?"#e0f2fe":"#f8fafc",border:`1.5px solid ${over?"#4f46e5":"#e2e8f0"}`,display:"flex",alignItems:"center",justifyContent:"center" }}>
+                          <Upload size={20} color={over?"#4f46e5":"#64748b"} strokeWidth={2}/>
                         </div>
                         <p style={{ fontSize:13,fontWeight:600,color:"#334155",margin:0 }}>{over?"Drop PDF now!":"Drop PDF here or click"}</p>
                         <div onClick={e => e.stopPropagation()} style={{ display:"flex", gap:6, flexWrap:"wrap", justifyContent:"center" }}>
@@ -654,7 +654,7 @@ export default function ComparePdfPage() {
         <h2 className="tool-how-title">How it works</h2>
         <div className="tool-steps">
           {[
-            { n:"1", c:"#0ea5e9", t:"Upload both PDFs",  d:"Drop Document A (original) and Document B (modified). No server upload needed." },
+            { n:"1", c:"#4f46e5", t:"Upload both PDFs",  d:"Drop Document A (original) and Document B (modified). No server upload needed." },
             { n:"2", c:"#2563eb", t:"Instant analysis",   d:"Word-level diff across every page — additions in green, deletions in red." },
             { n:"3", c:"#7c3aed", t:"Review & Export",    d:"Scroll through the visual side-by-side viewer, click changes to jump, download the PDF report." },
           ].map(s => (
@@ -677,7 +677,7 @@ export default function ComparePdfPage() {
         </Link>
         <div style={{ width:1,height:16,background:"rgba(0,0,0,0.1)" }}/>
         <div style={{ display:"flex",alignItems:"center",gap:7 }}>
-          <div style={{ width:26,height:26,borderRadius:7,background:"linear-gradient(135deg,#0ea5e9,#2563eb)",display:"flex",alignItems:"center",justifyContent:"center" }}>
+          <div style={{ width:26,height:26,borderRadius:7,background:"linear-gradient(135deg,#4f46e5,#2563eb)",display:"flex",alignItems:"center",justifyContent:"center" }}>
             <ArrowLeftRight size={13} color="#fff" strokeWidth={2.5}/>
           </div>
           <span style={{ fontSize:13,fontWeight:800,color:"#0f172a" }}>Compare PDF</span>
@@ -822,9 +822,9 @@ export default function ComparePdfPage() {
                 {([["semantic","🔤 Semantic"],["overlay","👁 Overlay"]] as [DiffMode, string][]).map(([m,lbl]) => (
                   <button key={m} onClick={() => setMode(m as DiffMode)}
                     style={{ flex:1, padding:"7px 6px", borderRadius:7, border:"1.5px solid", cursor:"pointer", fontSize:12, fontWeight:700,
-                      background: mode===m ? "#0ea5e9" : "#f8fafc",
+                      background: mode===m ? "#4f46e5" : "#f8fafc",
                       color: mode===m ? "#fff" : "#475569",
-                      borderColor: mode===m ? "#0ea5e9" : "#e2e8f0" }}>
+                      borderColor: mode===m ? "#4f46e5" : "#e2e8f0" }}>
                     {lbl}
                   </button>
                 ))}
@@ -844,9 +844,9 @@ export default function ComparePdfPage() {
                     {([["all",changes.length],["added",countA],["removed",countR],["changed",countC]] as [FilterType,number][]).map(([f,cnt]) => (
                       <button key={f} onClick={() => setFilter(f)}
                         style={{ padding:"3px 9px", borderRadius:999, fontSize:11, fontWeight:700, cursor:"pointer", border:"1.5px solid",
-                          background: filter===f ? "#0ea5e9" : "#f8fafc",
+                          background: filter===f ? "#4f46e5" : "#f8fafc",
                           color: filter===f ? "#fff" : "#64748b",
-                          borderColor: filter===f ? "#0ea5e9" : "#e2e8f0" }}>
+                          borderColor: filter===f ? "#4f46e5" : "#e2e8f0" }}>
                         {f.charAt(0).toUpperCase()+f.slice(1)} ({cnt})
                       </button>
                     ))}
@@ -875,7 +875,7 @@ export default function ComparePdfPage() {
                           onClick={() => jumpTo(ch)}
                           style={{ margin:"3px 8px", padding:"9px 11px", borderRadius:9, cursor:"pointer",
                             background: selId===ch.id ? "#f0f9ff" : "#fafafa",
-                            border:`1.5px solid ${selId===ch.id?"#0ea5e9":"#f1f5f9"}`,
+                            border:`1.5px solid ${selId===ch.id?"#4f46e5":"#f1f5f9"}`,
                             transition:"all 150ms" }}>
                           <span style={{ fontSize:10,fontWeight:800,padding:"2px 7px",borderRadius:5,
                             background: ch.type==="added"?"#dcfce7":ch.type==="removed"?"#fee2e2":"#dbeafe",
@@ -931,7 +931,7 @@ export default function ComparePdfPage() {
             <div style={{ padding:"11px 12px", borderTop:"1px solid #f1f5f9", flexShrink:0 }}>
               <button onClick={downloadReport} disabled={reporting}
                 style={{ display:"flex",alignItems:"center",justifyContent:"center",gap:8,width:"100%",padding:"10px",borderRadius:9,border:"none",cursor:reporting?"wait":"pointer",
-                  background: reporting?"#e2e8f0":"linear-gradient(135deg,#0ea5e9,#2563eb)",
+                  background: reporting?"#e2e8f0":"linear-gradient(135deg,#4f46e5,#2563eb)",
                   color: reporting?"#94a3b8":"#fff",fontSize:13,fontWeight:800,
                   boxShadow: reporting?"none":"0 3px 14px rgba(37,99,235,0.3)" }}>
                 <Download size={14}/>

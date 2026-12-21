@@ -3,55 +3,62 @@
 import { useState, useRef } from "react";
 import Link from "next/link";
 import { Upload, X, Download, AlertCircle, FileSearch } from "lucide-react";
-import { pdfToWordOcr, getDownloadUrl } from "@/lib/api-client";
+import { pdfToWordOcr, getDownloadUrl, downloadWithAuth } from "@/lib/api-client";
+import { useTaskPolling } from "@/hooks/useTaskPolling";
+import { usePdfMeta } from "@/hooks/usePdfMeta";
 import CloudPickButtons from "@/components/CloudPickButtons";
 
-type State = "idle" | "processing" | "done" | "error";
 function fmt(b: number) { return b < 1_048_576 ? `${(b / 1024).toFixed(0)} KB` : `${(b / 1_048_576).toFixed(1)} MB`; }
 function baseName(f: File) { return f.name.replace(/\.[^/.]+$/, ""); }
 
 export default function PdfToWordOcrPage() {
-  const [file,  setFile]  = useState<File | null>(null);
-  const [over,  setOver]  = useState(false);
-  const [state, setState] = useState<State>("idle");
-  const [dlUrl, setDlUrl] = useState<string | null>(null);
-  const [err,   setErr]   = useState<string | null>(null);
+  const [file, setFile] = useState<File | null>(null);
+  const [over, setOver] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [taskId, setTaskId] = useState<string | null>(null);
+  const [submitErr, setSubmitErr] = useState<string | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+
+  const { pct, label, done, failed, result, error: pollErr, reset: resetPoll } = useTaskPolling(taskId);
+  const { thumbUrl } = usePdfMeta(file, true);
 
   const setFileInput = (f: File | null) => {
     if (!f || f.type !== "application/pdf") return;
-    setFile(f); setDlUrl(null); setState("idle"); setErr(null);
+    setFile(f); setTaskId(null); setSubmitErr(null); resetPoll();
   };
-  const reset = () => { setFile(null); setDlUrl(null); setState("idle"); setErr(null); };
+  const reset = () => { setFile(null); setTaskId(null); setSubmitErr(null); resetPoll(); };
 
   const handleConvert = async () => {
     if (!file) return;
-    setState("processing"); setErr(null);
+    setSubmitting(true); setSubmitErr(null);
     try {
       const data = await pdfToWordOcr(file);
-      setDlUrl(getDownloadUrl(data.download_url));
-      setState("done");
-    } catch (e) { setErr(e instanceof Error ? e.message : "Conversion failed"); setState("error"); }
+      setTaskId(data.task_id);
+    } catch (e) { setSubmitErr(e instanceof Error ? e.message : "Upload failed"); }
+    finally { setSubmitting(false); }
   };
 
+  const isProcessing = submitting || (!!taskId && !done && !failed);
+  const dlUrl = done && result?.download_url ? getDownloadUrl(result.download_url as string) : null;
   const outputName = file ? `${baseName(file)}_ocr.docx` : "document_ocr.docx";
+  const err = submitErr || (failed ? (pollErr ?? "Conversion failed") : null);
 
   return (
     <main className="tool-page">
       <div className="tool-breadcrumb"><Link href="/">DoxPDF</Link><span>›</span><span>PDF to Word (OCR)</span></div>
       <div className="tool-shell">
-        <div className="tool-accent-bar" style={{ background: "linear-gradient(90deg,#f59e0b,#7c3aed)" }} />
+        <div className="tool-accent-bar" style={{ background: "linear-gradient(90deg,#4f46e5,#7c3aed)" }} />
         <div className="tool-header">
-          <div className="tool-icon" style={{ background: "linear-gradient(135deg,#f59e0b,#7c3aed)" }}>
+          <div className="tool-icon" style={{ background: "linear-gradient(135deg,#4f46e5,#7c3aed)" }}>
             <FileSearch size={26} color="#fff" strokeWidth={2.2} />
           </div>
           <div className="tool-info">
             <h1>PDF to Word (OCR)</h1>
-            <span className="tool-badge" style={{ background: "rgba(245,158,11,0.1)", color: "#f59e0b" }}>
-              <span style={{ width: 7, height: 7, borderRadius: "50%", background: "#f59e0b", flexShrink: 0 }} />
+            <span className="tool-badge" style={{ background: "rgba(99,102,241,0.1)", color: "#6366f1" }}>
+              <span style={{ width: 7, height: 7, borderRadius: "50%", background: "#6366f1", flexShrink: 0 }} />
               Server-side · Tesseract + DOCX
             </span>
-            <p className="tool-desc">OCR-powered PDF to Word conversion — works on scanned and image-based PDFs that standard converters can't handle.</p>
+            <p className="tool-desc">OCR-powered PDF to Word conversion — works on scanned and image-based PDFs that standard converters can&apos;t handle.</p>
           </div>
         </div>
         <div className="tool-body">
@@ -75,6 +82,7 @@ export default function PdfToWordOcrPage() {
           {file && (
             <div className="tool-file-list">
               <div className="tool-file-row">
+                {thumbUrl && <img src={thumbUrl} alt="" className="tool-thumb" />}
                 <span className="tool-file-badge">PDF</span>
                 <span className="tool-file-name">{file.name}</span>
                 <span className="tool-file-meta">{fmt(file.size)}</span>
@@ -82,26 +90,36 @@ export default function PdfToWordOcrPage() {
               </div>
             </div>
           )}
-          {state === "processing" && <div className="tool-progress"><div className="tool-progress-label"><span>Running OCR and building .docx (may take 30–60s)…</span></div><div className="tool-progress-track"><div className="tool-progress-fill indeterminate" style={{ background: "linear-gradient(90deg,#f59e0b,#7c3aed)" }} /></div></div>}
-          {state === "error" && err && <div className="tool-err"><AlertCircle size={16} />{err}</div>}
-          {state === "done" && dlUrl && (
+          {isProcessing && (
+            <div className="tool-progress">
+              <div className="tool-progress-label">
+                <span>{label}</span><span>{pct}%</span>
+              </div>
+              <div className="tool-progress-track">
+                <div className="tool-progress-fill" style={{ width: `${pct}%`, background: "linear-gradient(90deg,#4f46e5,#7c3aed)", transition: "width 0.4s ease" }} />
+              </div>
+              {pct > 15 && <p style={{ fontSize: 11, color: "#94a3b8", marginTop: 6, textAlign: "center" }}>First run may take 30–60s while OCR models load</p>}
+            </div>
+          )}
+          {err && <div className="tool-err"><AlertCircle size={16} />{err}</div>}
+          {done && dlUrl && (
             <div className="tool-result">
               <div className="tool-result-head"><span className="tool-result-check">✓</span><span>Scanned PDF converted to Word</span></div>
               <div className="tool-result-body"><div className="tool-result-btns">
-                <a href={dlUrl} download={outputName} className="tool-dl-btn"><Download size={15} /> Download {outputName}</a>
+                <button className="tool-dl-btn" onClick={() => dlUrl && downloadWithAuth(dlUrl, outputName)}><Download size={15} /> Download {outputName}</button>
                 <button className="tool-ghost-btn" onClick={reset}>Convert another</button>
               </div></div>
             </div>
           )}
-          {file && state !== "done" && <button className="tool-cta" onClick={handleConvert} disabled={state === "processing"} style={{ background: "linear-gradient(135deg,#f59e0b,#7c3aed)" }}>{state === "processing" ? <><span className="tool-spinner" />OCR + converting…</> : "Convert to Word →"}</button>}
-          {!file && <button className="tool-cta" disabled style={{ background: "linear-gradient(135deg,#f59e0b,#7c3aed)" }}>Select a scanned PDF</button>}
+          {file && !done && <button className="tool-cta" onClick={handleConvert} disabled={isProcessing} style={{ background: "linear-gradient(135deg,#4f46e5,#7c3aed)" }}>{isProcessing ? <><span className="tool-spinner" />OCR + converting…</> : "Convert to Word →"}</button>}
+          {!file && <button className="tool-cta" disabled style={{ background: "linear-gradient(135deg,#4f46e5,#7c3aed)" }}>Select a scanned PDF</button>}
           <p className="tool-priv">🔒 Processed via Tesseract OCR. File auto-deleted from server within 10 minutes.</p>
         </div>
       </div>
       <div className="tool-how">
         <h2 className="tool-how-title">How it works</h2>
         <div className="tool-steps">
-          {[{ n: "1", c: "#f59e0b", t: "Upload scanned PDF", d: "Drop a scanned or image-based PDF — no text layer needed." }, { n: "2", c: "#7c3aed", t: "Tesseract OCR", d: "Tesseract reads each page image and extracts text into a structured .docx." }, { n: "3", c: "#2563eb", t: "Download Word", d: "Get an editable .docx with all recognized text." }].map(s => (
+          {[{ n: "1", c: "#6366f1", t: "Upload scanned PDF", d: "Drop a scanned or image-based PDF — no text layer needed." }, { n: "2", c: "#7c3aed", t: "Tesseract OCR", d: "Tesseract reads each page image and extracts text into a structured .docx." }, { n: "3", c: "#2563eb", t: "Download Word", d: "Get an editable .docx with all recognized text." }].map(s => (
             <div className="tool-step" key={s.n}><div className="tool-step-n" style={{ background: s.c }}>{s.n}</div><h3>{s.t}</h3><p>{s.d}</p></div>
           ))}
         </div>

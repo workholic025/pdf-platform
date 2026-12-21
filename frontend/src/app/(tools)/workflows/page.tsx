@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import Link from "next/link";
 import { Zap, ChevronRight } from "lucide-react";
@@ -14,8 +14,8 @@ const STEPS = [
 const TEMPLATES = [
   { name: "Scan → OCR → Compress", desc: "Deskew a scan, make it searchable, then compress.", steps: ["Scan to PDF", "OCR PDF", "Compress PDF"], color: "#7c3aed" },
   { name: "Word → PDF → Protect", desc: "Convert a Word document, then password-protect it.", steps: ["Word to PDF", "Protect PDF"], color: "#2563eb" },
-  { name: "Merge → Watermark → Compress", desc: "Combine PDFs, stamp a watermark, then reduce size.", steps: ["Merge PDF", "Add Watermark", "Compress PDF"], color: "#f97316" },
-  { name: "OCR → Extract → Markdown", desc: "Make a scan searchable then export its text as Markdown.", steps: ["OCR PDF", "PDF Extract", "PDF to Markdown"], color: "#10b981" },
+  { name: "Merge → Watermark → Compress", desc: "Combine PDFs, stamp a watermark, then reduce size.", steps: ["Merge PDF", "Add Watermark", "Compress PDF"], color: "#4f46e5" },
+  { name: "OCR → Extract → Markdown", desc: "Make a scan searchable then export its text as Markdown.", steps: ["OCR PDF", "PDF Extract", "PDF to Markdown"], color: "#6366f1" },
 ];
 
 export default function WorkflowsPage() {
@@ -23,15 +23,15 @@ export default function WorkflowsPage() {
     <main className="tool-page">
       <div className="tool-breadcrumb"><Link href="/">DoxPDF</Link><span>›</span><span>Automated Workflows</span></div>
       <div className="tool-shell">
-        <div className="tool-accent-bar" style={{ background: "linear-gradient(90deg,#f97316,#7c3aed)" }} />
+        <div className="tool-accent-bar" style={{ background: "linear-gradient(90deg,#4f46e5,#7c3aed)" }} />
         <div className="tool-header">
-          <div className="tool-icon" style={{ background: "linear-gradient(135deg,#f97316,#7c3aed)" }}>
+          <div className="tool-icon" style={{ background: "linear-gradient(135deg,#4f46e5,#7c3aed)" }}>
             <Zap size={26} color="#fff" strokeWidth={2.2} />
           </div>
           <div className="tool-info">
             <h1>Automated Workflows</h1>
-            <span className="tool-badge" style={{ background: "rgba(249,115,22,0.1)", color: "#f97316" }}>
-              <span style={{ width: 7, height: 7, borderRadius: "50%", background: "#f97316", flexShrink: 0 }} />
+            <span className="tool-badge" style={{ background: "rgba(79,70,229,0.1)", color: "#4f46e5" }}>
+              <span style={{ width: 7, height: 7, borderRadius: "50%", background: "#4f46e5", flexShrink: 0 }} />
               Celery Pipeline · Coming Soon
             </span>
             <p className="tool-desc">Chain multiple PDF tools into automated repeatable pipelines. Run OCR → Compress → Protect in one click.</p>
@@ -94,7 +94,7 @@ export default function WorkflowsPage() {
       <div className="tool-how">
         <h2 className="tool-how-title">How it will work</h2>
         <div className="tool-steps">
-          {[{ n: "1", c: "#f97316", t: "Design pipeline", d: "Drag tools into a sequence — Merge → Watermark → Compress for example." }, { n: "2", c: "#7c3aed", t: "Upload files", d: "Drop your files and start the pipeline. Celery workers process each step." }, { n: "3", c: "#2563eb", t: "Download results", d: "Get all output files in a zip. Schedule to run again or save as a template." }].map(s => (
+          {[{ n: "1", c: "#4f46e5", t: "Design pipeline", d: "Drag tools into a sequence — Merge → Watermark → Compress for example." }, { n: "2", c: "#7c3aed", t: "Upload files", d: "Drop your files and start the pipeline. Celery workers process each step." }, { n: "3", c: "#2563eb", t: "Download results", d: "Get all output files in a zip. Schedule to run again or save as a template." }].map(s => (
             <div className="tool-step" key={s.n}><div className="tool-step-n" style={{ background: s.c }}>{s.n}</div><h3>{s.t}</h3><p>{s.d}</p></div>
           ))}
         </div>

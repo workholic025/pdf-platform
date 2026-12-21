@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useState, useRef } from "react";
 import Link from "next/link";
@@ -54,15 +54,15 @@ export default function JpgToPdfPage() {
     <main className="tool-page">
       <div className="tool-breadcrumb"><Link href="/">DoxPDF</Link><span>›</span><span>Image to PDF</span></div>
       <div className="tool-shell">
-        <div className="tool-accent-bar" style={{ background: "linear-gradient(90deg,#10b981,#059669)" }} />
+        <div className="tool-accent-bar" style={{ background: "linear-gradient(90deg,#6366f1,#4f46e5)" }} />
         <div className="tool-header">
-          <div className="tool-icon" style={{ background: "linear-gradient(135deg,#10b981,#059669)" }}>
+          <div className="tool-icon" style={{ background: "linear-gradient(135deg,#6366f1,#4f46e5)" }}>
             <Image size={26} color="#fff" strokeWidth={2.2} />
           </div>
           <div className="tool-info">
             <h1>Image to PDF</h1>
-            <span className="tool-badge" style={{ background: "rgba(16,185,129,0.1)", color: "#10b981" }}>
-              <span style={{ width: 7, height: 7, borderRadius: "50%", background: "#10b981", flexShrink: 0 }} />
+            <span className="tool-badge" style={{ background: "rgba(99,102,241,0.1)", color: "#6366f1" }}>
+              <span style={{ width: 7, height: 7, borderRadius: "50%", background: "#6366f1", flexShrink: 0 }} />
               Browser-only · Zero upload
             </span>
             <p className="tool-desc">Package one or more JPG, PNG, or WebP images into a single PDF. Reorder images before converting. Fully local.</p>
@@ -105,14 +105,14 @@ export default function JpgToPdfPage() {
                     <div className="tool-jpg-actions">
                       <button className="tool-icon-btn" onClick={() => moveUp(i)} disabled={i === 0}><ArrowUp size={11} /></button>
                       <button className="tool-icon-btn" onClick={() => moveDown(i)} disabled={i === images.length - 1}><ArrowDown size={11} /></button>
-                      <button className="tool-icon-btn" onClick={() => remove(i)} style={{ color: "#f43f5e" }}><X size={11} /></button>
+                      <button className="tool-icon-btn" onClick={() => remove(i)} style={{ color: "#64748b" }}><X size={11} /></button>
                     </div>
                   </div>
                 ))}
               </div>
             </div>
           )}
-          {state === "processing" && <div className="tool-progress"><div className="tool-progress-label"><span>Converting images to PDF…</span></div><div className="tool-progress-track"><div className="tool-progress-fill indeterminate" style={{ background: "linear-gradient(90deg,#10b981,#059669)" }} /></div></div>}
+          {state === "processing" && <div className="tool-progress"><div className="tool-progress-label"><span>Converting images to PDF…</span></div><div className="tool-progress-track"><div className="tool-progress-fill indeterminate" style={{ background: "linear-gradient(90deg,#6366f1,#4f46e5)" }} /></div></div>}
           {state === "error" && err && <div className="tool-err"><AlertCircle size={16} />{err}</div>}
           {state === "done" && dlUrl && (
             <div className="tool-result">
@@ -123,15 +123,15 @@ export default function JpgToPdfPage() {
               </div></div>
             </div>
           )}
-          {images.length > 0 && state !== "done" && <button className="tool-cta" onClick={handleConvert} disabled={state === "processing"} style={{ background: "linear-gradient(135deg,#10b981,#059669)" }}>{state === "processing" ? <><span className="tool-spinner" />Converting…</> : `Convert ${images.length} image${images.length > 1 ? "s" : ""} to PDF →`}</button>}
-          {!images.length && <button className="tool-cta" disabled style={{ background: "linear-gradient(135deg,#10b981,#059669)" }}>Add images first</button>}
+          {images.length > 0 && state !== "done" && <button className="tool-cta" onClick={handleConvert} disabled={state === "processing"} style={{ background: "linear-gradient(135deg,#6366f1,#4f46e5)" }}>{state === "processing" ? <><span className="tool-spinner" />Converting…</> : `Convert ${images.length} image${images.length > 1 ? "s" : ""} to PDF →`}</button>}
+          {!images.length && <button className="tool-cta" disabled style={{ background: "linear-gradient(135deg,#6366f1,#4f46e5)" }}>Add images first</button>}
           <p className="tool-priv">🔒 Processed in-browser. No upload. No data retention.</p>
         </div>
       </div>
       <div className="tool-how">
         <h2 className="tool-how-title">How it works</h2>
         <div className="tool-steps">
-          {[{ n: "1", c: "#10b981", t: "Add images", d: "Drop JPG, PNG, or WebP files. Add as many as you need." }, { n: "2", c: "#059669", t: "Reorder", d: "Use arrows to arrange images in the order they should appear." }, { n: "3", c: "#0ea5e9", t: "Download", d: "Get a single PDF containing all images as full pages." }].map(s => (
+          {[{ n: "1", c: "#6366f1", t: "Add images", d: "Drop JPG, PNG, or WebP files. Add as many as you need." }, { n: "2", c: "#4f46e5", t: "Reorder", d: "Use arrows to arrange images in the order they should appear." }, { n: "3", c: "#4f46e5", t: "Download", d: "Get a single PDF containing all images as full pages." }].map(s => (
             <div className="tool-step" key={s.n}><div className="tool-step-n" style={{ background: s.c }}>{s.n}</div><h3>{s.t}</h3><p>{s.d}</p></div>
           ))}
         </div>

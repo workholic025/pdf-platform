@@ -42,15 +42,15 @@ export default function CopyPdfPage() {
     <main className="tool-page">
       <div className="tool-breadcrumb"><Link href="/">DoxPDF</Link><span>›</span><span>Copy PDF</span></div>
       <div className="tool-shell">
-        <div className="tool-accent-bar" style={{ background: "linear-gradient(90deg,#0ea5e9,#2563eb)" }} />
+        <div className="tool-accent-bar" style={{ background: "linear-gradient(90deg,#4f46e5,#2563eb)" }} />
         <div className="tool-header">
-          <div className="tool-icon" style={{ background: "linear-gradient(135deg,#0ea5e9,#2563eb)" }}>
+          <div className="tool-icon" style={{ background: "linear-gradient(135deg,#4f46e5,#2563eb)" }}>
             <Copy size={26} color="#fff" strokeWidth={2.2} />
           </div>
           <div className="tool-info">
             <h1>Copy PDF</h1>
-            <span className="tool-badge" style={{ background: "rgba(14,165,233,0.1)", color: "#0ea5e9" }}>
-              <span style={{ width: 7, height: 7, borderRadius: "50%", background: "#0ea5e9", flexShrink: 0 }} />
+            <span className="tool-badge" style={{ background: "rgba(79,70,229,0.1)", color: "#4f46e5" }}>
+              <span style={{ width: 7, height: 7, borderRadius: "50%", background: "#4f46e5", flexShrink: 0 }} />
               Browser-only · Zero upload
             </span>
             <p className="tool-desc">Create an exact duplicate of any PDF, all pages and metadata intact. Processed entirely in-browser — instant copy.</p>
@@ -95,15 +95,15 @@ export default function CopyPdfPage() {
               </div></div>
             </div>
           )}
-          {file && state !== "done" && <button className="tool-cta" onClick={handleCopy} disabled={state === "processing"} style={{ background: "linear-gradient(135deg,#0ea5e9,#2563eb)" }}>{state === "processing" ? <><span className="tool-spinner" />Copying…</> : "Create copy →"}</button>}
-          {!file && <button className="tool-cta" disabled style={{ background: "linear-gradient(135deg,#0ea5e9,#2563eb)" }}>Select a PDF first</button>}
+          {file && state !== "done" && <button className="tool-cta" onClick={handleCopy} disabled={state === "processing"} style={{ background: "linear-gradient(135deg,#4f46e5,#2563eb)" }}>{state === "processing" ? <><span className="tool-spinner" />Copying…</> : "Create copy →"}</button>}
+          {!file && <button className="tool-cta" disabled style={{ background: "linear-gradient(135deg,#4f46e5,#2563eb)" }}>Select a PDF first</button>}
           <p className="tool-priv">🔒 Processed in-browser. No upload. No data retention.</p>
         </div>
       </div>
       <div className="tool-how">
         <h2 className="tool-how-title">How it works</h2>
         <div className="tool-steps">
-          {[{ n: "1", c: "#0ea5e9", t: "Upload PDF", d: "Drop any PDF. It stays entirely in your browser." }, { n: "2", c: "#2563eb", t: "Instant copy", d: "pdf-lib reads and rebuilds the entire document with all metadata." }, { n: "3", c: "#4f46e5", t: "Download", d: "Download the copy named after the original with _copy suffix." }].map(s => (
+          {[{ n: "1", c: "#4f46e5", t: "Upload PDF", d: "Drop any PDF. It stays entirely in your browser." }, { n: "2", c: "#2563eb", t: "Instant copy", d: "pdf-lib reads and rebuilds the entire document with all metadata." }, { n: "3", c: "#4f46e5", t: "Download", d: "Download the copy named after the original with _copy suffix." }].map(s => (
             <div className="tool-step" key={s.n}><div className="tool-step-n" style={{ background: s.c }}>{s.n}</div><h3>{s.t}</h3><p>{s.d}</p></div>
           ))}
         </div>

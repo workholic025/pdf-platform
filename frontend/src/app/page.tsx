@@ -1,10 +1,13 @@
-"use client";
+﻿"use client";
 
 import { useState, useEffect, useMemo, useRef } from "react";
 import Link from "next/link";
 import Image from "next/image";
+import { useRouter } from "next/navigation";
 import { ACTIVE_TOOLS, PdfToolItem } from "@/config/tools";
-import { ChevronDown, LogIn, Menu, X } from "lucide-react";
+import { IMAGE_TOOLS, ImageCategory } from "@/config/image-tools";
+import { ChevronDown, LogIn, LogOut, LayoutDashboard, Menu, X, ImageIcon } from "lucide-react";
+import { useAuth } from "@/contexts/AuthContext";
 
 const CATEGORIES: Array<"ALL" | PdfToolItem["category"]> = [
   "ALL",
@@ -55,7 +58,7 @@ const OPERATIONS = [
     label: "Universal Format Convert",
     slug: "pdf-to-word",
     badge: "Convert",
-    accent: "#0ea5e9",
+    accent: "#6366f1",
     desc: "Transform PDFs into editable Word, Excel, JPG, or HTML in seconds.",
   },
   {
@@ -69,9 +72,9 @@ const OPERATIONS = [
   {
     id: "sign",
     label: "Sign & Certify",
-    slug: "sign-pdf",
+    slug: "esign-pdf",
     badge: "Security",
-    accent: "#10b981",
+    accent: "#4f46e5",
     desc: "Apply PKCS#12 cryptographic digital signatures with full audit trails.",
   },
 ];
@@ -87,8 +90,8 @@ const POPULAR_STUDIOS = [
   },
   {
     tag: "OPTIMIZE",
-    tagBg: "#fff1f2",
-    tagColor: "#e11d48",
+    tagBg: "#eef2ff",
+    tagColor: "#4f46e5",
     title: "PDF Compressor",
     desc: "Perceptual encoding shrinks heavy PDFs to exact target sizes with clarity intact.",
     slug: "compress-pdf",
@@ -111,32 +114,32 @@ const POPULAR_STUDIOS = [
   },
   {
     tag: "SECURITY",
-    tagBg: "#ecfdf5",
-    tagColor: "#059669",
+    tagBg: "#eef2ff",
+    tagColor: "#4338ca",
     title: "Sign & Certify",
     desc: "Draw signatures or apply PKCS#12 certificates with verifiable audit trails.",
-    slug: "sign-pdf",
+    slug: "esign-pdf",
   },
   {
     tag: "PROTECT",
-    tagBg: "#fffbeb",
-    tagColor: "#d97706",
+    tagBg: "#eef2ff",
+    tagColor: "#6366f1",
     title: "Encrypt & Unlock",
     desc: "Lock sensitive documents with AES-256 passwords or remove restrictions fast.",
     slug: "protect-pdf",
   },
   {
     tag: "IMAGES",
-    tagBg: "#f0f9ff",
-    tagColor: "#0284c7",
+    tagBg: "#eef2ff",
+    tagColor: "#4f46e5",
     title: "PDF ↔ Image Engine",
     desc: "Render crisp high-DPI JPG/PNG pages or compile images into a single PDF.",
     slug: "pdf-to-jpg",
   },
   {
     tag: "FORMS",
-    tagBg: "#fdf2f8",
-    tagColor: "#db2777",
+    tagBg: "#eef2ff",
+    tagColor: "#6d28d9",
     title: "Edit & Fill Forms",
     desc: "Annotate, fill interactive AcroForms, stamp watermarks, and number pages.",
     slug: "edit-pdf",
@@ -193,7 +196,7 @@ function OpVisual({ id }: { id: string }) {
         </div>
         <div className="text-indigo-400 text-lg font-bold">↓</div>
         <div className="px-5 py-3 rounded-2xl bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-lg shadow-indigo-500/25 flex items-center gap-3 lum-hero-enter-3">
-          <span className="w-2.5 h-2.5 rounded-full bg-emerald-300" />
+          <span className="w-2.5 h-2.5 rounded-full bg-indigo-300" />
           <span className="text-sm font-semibold">Combined_Report.pdf</span>
           <span className="text-xs bg-white/20 px-2 py-0.5 rounded-full">3 → 1</span>
         </div>
@@ -209,7 +212,7 @@ function OpVisual({ id }: { id: string }) {
             <p className="text-xs font-semibold uppercase tracking-wider text-slate-400">Original</p>
             <p className="text-xl font-bold text-slate-400 line-through">8.40 MB</p>
           </div>
-          <span className="px-3 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-600 border border-emerald-200">
+          <span className="px-3 py-1 rounded-full text-xs font-bold bg-indigo-50 text-indigo-600 border border-indigo-200">
             -62% Saved
           </span>
           <div className="text-right">
@@ -230,9 +233,9 @@ function OpVisual({ id }: { id: string }) {
   if (id === "convert") {
     const fmts = [
       { ext: "DOCX", color: "text-blue-600 bg-blue-50 border-blue-200" },
-      { ext: "XLSX", color: "text-emerald-600 bg-emerald-50 border-emerald-200" },
+      { ext: "XLSX", color: "text-indigo-600 bg-indigo-50 border-indigo-200" },
       { ext: "JPG", color: "text-violet-600 bg-violet-50 border-violet-200" },
-      { ext: "HTML", color: "text-amber-600 bg-amber-50 border-amber-200" },
+      { ext: "HTML", color: "text-slate-600 bg-slate-50 border-slate-200" },
     ];
     return (
       <div className="flex items-center gap-5 w-full max-w-md justify-center">
@@ -311,23 +314,23 @@ function OpVisual({ id }: { id: string }) {
           <div className="h-2 w-4/5 rounded bg-slate-100" />
           <div className="h-2 w-3/5 rounded bg-slate-100" />
         </div>
-        <div className="relative rounded-xl border border-dashed border-emerald-300 bg-emerald-50/40 p-3 flex items-center justify-center">
+        <div className="relative rounded-xl border border-dashed border-indigo-300 bg-indigo-50/40 p-3 flex items-center justify-center">
           <svg className="w-40 h-10 overflow-visible" viewBox="0 0 150 36" aria-hidden="true">
             <path
               className="lum-sign-path"
               d="M8 24 C18 10,28 8,34 20 C40 30,52 14,62 22 C72 30,82 10,94 18 C106 26,118 12,130 20 L140 16"
               fill="none"
-              stroke="#059669"
+              stroke="#4f46e5"
               strokeWidth="2.6"
               strokeLinecap="round"
             />
           </svg>
-          <span className="absolute -top-2.5 -right-2.5 w-7 h-7 rounded-full bg-emerald-500 text-white text-xs font-bold flex items-center justify-center shadow">
+          <span className="absolute -top-2.5 -right-2.5 w-7 h-7 rounded-full bg-indigo-500 text-white text-xs font-bold flex items-center justify-center shadow">
             ✓
           </span>
         </div>
       </div>
-      <span className="text-xs font-semibold text-emerald-700 bg-emerald-50 px-3.5 py-1.5 rounded-full border border-emerald-200">
+      <span className="text-xs font-semibold text-indigo-700 bg-indigo-50 px-3.5 py-1.5 rounded-full border border-indigo-200">
         PKCS#12 Verified • Audit Trail Saved
       </span>
     </div>
@@ -340,16 +343,146 @@ function OpVisual({ id }: { id: string }) {
 const NAV_CATS: Array<{ key: PdfToolItem["category"]; label: string; color: string }> = [
   { key: "ORGANIZE",           label: "Organize",    color: "#2563eb" },
   { key: "OPTIMIZE",           label: "Optimize",    color: "#7c3aed" },
-  { key: "CONVERT TO PDF",     label: "To PDF",      color: "#10b981" },
-  { key: "CONVERT FROM PDF",   label: "From PDF",    color: "#f59e0b" },
-  { key: "EDIT & FORMS",       label: "Edit",        color: "#ec4899" },
-  { key: "SECURITY & SIGN",    label: "Security",    color: "#059669" },
-  { key: "EXTRACT & WORKFLOW", label: "Extract",     color: "#0ea5e9" },
+  { key: "CONVERT TO PDF",     label: "To PDF",      color: "#4f46e5" },
+  { key: "CONVERT FROM PDF",   label: "From PDF",    color: "#6366f1" },
+  { key: "EDIT & FORMS",       label: "Edit",        color: "#4338ca" },
+  { key: "SECURITY & SIGN",    label: "Security",    color: "#3730a3" },
+  { key: "EXTRACT & WORKFLOW", label: "Extract",     color: "#818cf8" },
 ];
+
+/* ================================================================== */
+/* Image Tools Section Component                                        */
+/* ================================================================== */
+const IMG_CAT_META: Array<{ key: ImageCategory | "ALL"; label: string; color: string }> = [
+  { key: "ALL",      label: "All Image Tools", color: "#6366f1" },
+  { key: "EDIT",     label: "Edit",            color: "#4f46e5" },
+  { key: "CONVERT",  label: "Convert",         color: "#4338ca" },
+  { key: "OPTIMIZE", label: "Optimize",        color: "#7c3aed" },
+  { key: "CREATE",   label: "Create",          color: "#6366f1" },
+  { key: "AI",       label: "AI-Powered",      color: "#3730a3" },
+];
+
+function ImageToolsSection() {
+  const [activeCat, setActiveCat] = useState<ImageCategory | "ALL">("ALL");
+  const filtered = activeCat === "ALL" ? IMAGE_TOOLS : IMAGE_TOOLS.filter(t => t.category === activeCat);
+
+  return (
+    <section id="image-tools" className="relative max-w-6xl mx-auto px-5 pb-28">
+      {/* Ambient blob */}
+      <div style={{ position: "absolute", top: -40, right: "10%", width: 320, height: 320, borderRadius: "50%", background: "radial-gradient(circle, rgba(99,102,241,0.07), transparent 70%)", filter: "blur(50px)", pointerEvents: "none" }} />
+
+      {/* Header */}
+      <div className="flex flex-wrap items-end justify-between gap-4 mb-8 lum-sec-head">
+        <div>
+          <p className="text-[11px] font-bold uppercase tracking-wider text-indigo-600 mb-1">Image Tools</p>
+          <h2 className="lum-display text-3xl font-extrabold text-slate-900">
+            13 Free Image Tools
+          </h2>
+        </div>
+        <p className="text-xs text-slate-500 max-w-sm">
+          Compress, edit, convert, and enhance images entirely in your browser — no uploads, no accounts.
+        </p>
+      </div>
+
+      {/* Category tabs */}
+      <div className="flex flex-wrap gap-2 mb-7">
+        {IMG_CAT_META.map(cat => (
+          <button
+            key={cat.key}
+            onClick={() => setActiveCat(cat.key as ImageCategory | "ALL")}
+            className="text-xs font-semibold px-4 py-1.5 rounded-full border transition-all"
+            style={
+              activeCat === cat.key
+                ? { background: cat.color, color: "white", borderColor: cat.color, boxShadow: `0 4px 14px ${cat.color}44` }
+                : { background: "white", color: "#64748b", borderColor: "#e2e8f0" }
+            }
+          >
+            {cat.label}
+          </button>
+        ))}
+      </div>
+
+      {/* Tool grid */}
+      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
+        {filtered.map((tool, idx) => {
+          const catMeta  = IMG_CAT_META.find(c => c.key === tool.category);
+          const catColor = catMeta?.color ?? "#6366f1";
+          const catLabel = catMeta?.label ?? "Image";
+          return (
+            <Link
+              key={tool.slug}
+              href={`/${tool.slug}`}
+              className="matrix-card"
+              style={{
+                padding: "20px 18px 16px",
+                borderRadius: 20,
+                background: `linear-gradient(160deg, #ffffff 55%, ${catColor}09 100%)`,
+                border: "1.5px solid #eff1f5",
+                boxShadow: "0 2px 10px rgba(0,0,0,0.055), 0 1px 3px rgba(0,0,0,0.04)",
+                animation: `matrixCardIn 0.48s cubic-bezier(0.22,1,0.36,1) ${Math.min(idx * 30, 560)}ms both`,
+              }}
+              onMouseEnter={e => {
+                const el = e.currentTarget as HTMLAnchorElement;
+                el.style.boxShadow = `0 24px 56px ${catColor}28, 0 8px 20px rgba(0,0,0,0.08)`;
+                el.style.borderColor = `${catColor}55`;
+                const arrow = el.querySelector(".mc-arrow") as HTMLElement | null;
+                if (arrow) { arrow.style.background = catColor; arrow.style.color = "white"; arrow.style.boxShadow = `0 4px 14px ${catColor}60`; }
+              }}
+              onMouseLeave={e => {
+                const el = e.currentTarget as HTMLAnchorElement;
+                el.style.boxShadow = "0 2px 10px rgba(0,0,0,0.055), 0 1px 3px rgba(0,0,0,0.04)";
+                el.style.borderColor = "#eff1f5";
+                const arrow = el.querySelector(".mc-arrow") as HTMLElement | null;
+                if (arrow) { arrow.style.background = `${catColor}14`; arrow.style.color = catColor; arrow.style.boxShadow = "none"; }
+              }}
+            >
+              <div className="mc-bar" style={{ background: `linear-gradient(90deg, ${catColor} 0%, ${catColor}bb 60%, ${catColor}44 100%)`, boxShadow: `0 3px 12px ${catColor}50` }} />
+              <span className="mc-badge" style={{ background: `${catColor}12`, color: catColor }}>
+                <span className="mc-dot" style={{ background: catColor, boxShadow: `0 0 5px ${catColor}80` }} />
+                {catLabel}
+              </span>
+              <p className="mc-name">{tool.name}</p>
+              <div className="mc-footer">
+                <span className="mc-free">Free · no signup</span>
+                <span className="mc-arrow" style={{ background: `${catColor}14`, color: catColor }}>→</span>
+              </div>
+            </Link>
+          );
+        })}
+      </div>
+    </section>
+  );
+}
 
 /* ================================================================== */
 /* Main Landing Page                                                    */
 /* ================================================================== */
+function useCountUp(target: number, duration = 1200) {
+  const [value, setValue] = useState(0);
+  const ref = useRef<HTMLElement>(null);
+  const fired = useRef(false);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const obs = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting || fired.current) return;
+      fired.current = true;
+      obs.disconnect();
+      const start = performance.now();
+      const tick = (now: number) => {
+        const p = Math.min((now - start) / duration, 1);
+        const eased = 1 - Math.pow(1 - p, 3);
+        setValue(Math.round(eased * target));
+        if (p < 1) requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+    }, { threshold: 0.4 });
+    obs.observe(el);
+    return () => obs.disconnect();
+  }, [target, duration]);
+  return { value, ref };
+}
+
 export default function HomePage() {
   const [selectedCategory, setSelectedCategory] = useState<"ALL" | PdfToolItem["category"]>("ALL");
   const [searchQuery, setSearchQuery] = useState("");
@@ -357,10 +490,13 @@ export default function HomePage() {
   const [animKey, setAnimKey] = useState(0);
   const [openFaq, setOpenFaq] = useState<number | null>(0);
 
-  // Batch queue demo state
-  const [queuedFiles, setQueuedFiles] = useState<Array<{ name: string; size: string }>>([]);
-  const [isDragging, setIsDragging] = useState(false);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+
+  // Auth
+  const { user, loading: authLoading, logout } = useAuth();
+  const router = useRouter();
+  const [avatarOpen, setAvatarOpen] = useState(false);
+  const avatarRef = useRef<HTMLDivElement>(null);
 
   // Sign-up state
   const [signupDone, setSignupDone] = useState(false);
@@ -371,13 +507,20 @@ export default function HomePage() {
   const [securityModalOpen, setSecurityModalOpen] = useState(false); // Type 3: 3D Flip Modal
   const [toast, setToast] = useState<{ title: string; subtitle: string } | null>(null); // Type 4: Kinetic Toast
 
-  // Nav dropdown
-  const [ddOpen,    setDdOpen]    = useState(false);
-  const [activeCat, setActiveCat] = useState<PdfToolItem["category"]>("ORGANIZE");
-  const ddRef = useRef<HTMLDivElement>(null);
+  // Nav dropdowns
+  const [ddOpen,       setDdOpen]       = useState(false);
+  const [activeCat,    setActiveCat]    = useState<PdfToolItem["category"]>("ORGANIZE");
+  const [imgDdOpen,    setImgDdOpen]    = useState(false);
+  const [activeImgCat, setActiveImgCat] = useState<ImageCategory>("EDIT");
+  const ddRef    = useRef<HTMLDivElement>(null);
+  const imgDdRef = useRef<HTMLDivElement>(null);
 
   // Mobile nav
   const [mobOpen, setMobOpen] = useState(false);
+
+  // Animated counters for bento stat cards
+  const cntPdf = useCountUp(ACTIVE_TOOLS.length, 1100);
+  const cntImg = useCountUp(IMAGE_TOOLS.length, 900);
 
   const showToast = (title: string, subtitle: string) => {
     setToast({ title, subtitle });
@@ -404,7 +547,9 @@ export default function HomePage() {
   // Nav dropdown click-outside
   useEffect(() => {
     const h = (e: MouseEvent) => {
-      if (ddRef.current && !ddRef.current.contains(e.target as Node)) setDdOpen(false);
+      if (ddRef.current    && !ddRef.current.contains(e.target as Node))    setDdOpen(false);
+      if (imgDdRef.current && !imgDdRef.current.contains(e.target as Node)) setImgDdOpen(false);
+      if (avatarRef.current && !avatarRef.current.contains(e.target as Node)) setAvatarOpen(false);
     };
     document.addEventListener("mousedown", h);
     return () => document.removeEventListener("mousedown", h);
@@ -427,6 +572,13 @@ export default function HomePage() {
 
   // Scroll reveal observer
   useEffect(() => {
+    const SEL = ".lum-reveal, .lum-stagger, .lum-reveal-left, .lum-reveal-right, .lum-reveal-scale, .lum-sec-head";
+    const showAll = () =>
+      document.querySelectorAll(SEL).forEach((el) => el.classList.add("is-vis"));
+
+    // If browser doesn't support IO, show everything immediately
+    if (!("IntersectionObserver" in window)) { showAll(); return; }
+
     const obs = new IntersectionObserver(
       (entries) =>
         entries.forEach((e) => {
@@ -435,10 +587,14 @@ export default function HomePage() {
             obs.unobserve(e.target);
           }
         }),
-      { threshold: 0.08, rootMargin: "0px 0px -50px 0px" }
+      { threshold: 0, rootMargin: "0px 0px 0px 0px" }
     );
-    document.querySelectorAll(".lum-reveal, .lum-stagger").forEach((el) => obs.observe(el));
-    return () => obs.disconnect();
+
+    document.querySelectorAll(SEL).forEach((el) => obs.observe(el));
+
+    // Safety net: after 600ms reveal anything IO missed (e.g. already-visible elements)
+    const fallback = setTimeout(showAll, 600);
+    return () => { obs.disconnect(); clearTimeout(fallback); };
   }, []);
 
   const filteredTools = useMemo(() => {
@@ -455,23 +611,18 @@ export default function HomePage() {
 
   const handleFilesAdded = (files: FileList | null) => {
     if (!files || files.length === 0) return;
-    const next = Array.from(files).map((f) => ({
-      name: f.name,
-      size: `${Math.max(0.1, f.size / (1024 * 1024)).toFixed(2)} MB`,
-    }));
-    setQueuedFiles((prev) => [...prev, ...next]);
     showToast(
-      `${next.length} file${next.length > 1 ? "s" : ""} staged locally`,
-      "Ready in your browser workspace — zero upload required."
+      `${files.length} file${files.length > 1 ? "s" : ""} selected`,
+      "Choose a tool below to process your file."
     );
   };
 
   const handleSignup = (e: React.FormEvent) => {
     e.preventDefault();
-    if (signupData.email && signupData.password) {
-      setSignupDone(true);
-      showToast("Free workspace created", `Welcome aboard, ${signupData.name || signupData.email}!`);
-    }
+    const params = new URLSearchParams();
+    if (signupData.email) params.set("email", signupData.email);
+    if (signupData.name) params.set("name", signupData.name);
+    router.push(`/signup${params.toString() ? `?${params}` : ""}`);
   };
 
   const op = OPERATIONS[activeOp];
@@ -488,10 +639,10 @@ export default function HomePage() {
           </Link>
 
           {/* Desktop centre links */}
-          <div className="hidden md:flex items-center gap-6" ref={ddRef}>
+          <div className="hidden md:flex items-center gap-6">
             {/* PDF Tools mega dropdown */}
-            <div className="relative">
-              <button type="button" onClick={() => setDdOpen(v => !v)}
+            <div className="relative" ref={ddRef}>
+              <button type="button" onClick={() => { setDdOpen(v => !v); setImgDdOpen(false); }}
                 className="flex items-center gap-1.5 text-sm font-semibold text-slate-600 hover:text-indigo-600 transition-colors cursor-pointer">
                 PDF Tools
                 <ChevronDown size={13} className={`transition-transform duration-200 ${ddOpen ? "rotate-180" : ""}`} />
@@ -540,6 +691,58 @@ export default function HomePage() {
               )}
             </div>
 
+            {/* Image Tools mega dropdown */}
+            <div className="relative" ref={imgDdRef}>
+              <button type="button" onClick={() => { setImgDdOpen(v => !v); setDdOpen(false); }}
+                className="flex items-center gap-1.5 text-sm font-semibold text-slate-600 hover:text-indigo-600 transition-colors cursor-pointer">
+                <ImageIcon size={13} />
+                Image Tools
+                <ChevronDown size={13} className={`transition-transform duration-200 ${imgDdOpen ? "rotate-180" : ""}`} />
+              </button>
+
+              {imgDdOpen && (
+                <div className="absolute left-0 top-10 z-50 rounded-2xl border border-slate-200/80 shadow-2xl overflow-hidden"
+                  style={{ width: 520, background: "rgba(255,255,255,0.98)", backdropFilter: "blur(20px)", animation: "lum-fade-up 0.18s cubic-bezier(0.22,1,0.36,1) both" }}>
+                  {/* Category tabs */}
+                  <div style={{ display: "flex", gap: 2, padding: "12px 12px 0", borderBottom: "1px solid #f1f5f9" }}>
+                    {IMG_CAT_META.filter(c => c.key !== "ALL").map(cat => {
+                      const isActive = cat.key === activeImgCat;
+                      return (
+                        <button key={cat.key} type="button"
+                          onMouseEnter={() => setActiveImgCat(cat.key as ImageCategory)}
+                          onClick={() => setActiveImgCat(cat.key as ImageCategory)}
+                          style={{ fontSize: 11, fontWeight: 700, padding: "7px 10px", borderRadius: "9px 9px 0 0", border: "none", cursor: "pointer", transition: "all 140ms", color: isActive ? cat.color : "#64748b", background: isActive ? `${cat.color}0f` : "transparent", borderBottom: isActive ? `2px solid ${cat.color}` : "2px solid transparent", whiteSpace: "nowrap" as const }}>
+                          {cat.label}
+                        </button>
+                      );
+                    })}
+                  </div>
+                  {/* Tools grid */}
+                  <div style={{ padding: "14px 16px 10px" }}>
+                    <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: "2px 12px" }}>
+                      {IMAGE_TOOLS.filter(t => t.category === activeImgCat).map(t => {
+                        const catColor = IMG_CAT_META.find(c => c.key === activeImgCat)?.color ?? "#6366f1";
+                        return (
+                          <Link key={t.slug} href={`/${t.slug}`} onClick={() => setImgDdOpen(false)}
+                            style={{ fontSize: 12.5, fontWeight: 500, color: "#334155", padding: "6px 8px", borderRadius: 8, textDecoration: "none", display: "flex", alignItems: "center", gap: 6, transition: "all 120ms", whiteSpace: "nowrap" as const, overflow: "hidden", textOverflow: "ellipsis" }}
+                            onMouseEnter={e => { const el = e.currentTarget as HTMLElement; el.style.background = `${catColor}0d`; el.style.color = catColor; }}
+                            onMouseLeave={e => { const el = e.currentTarget as HTMLElement; el.style.background = "transparent"; el.style.color = "#334155"; }}>
+                            <span style={{ width: 5, height: 5, borderRadius: "50%", background: catColor, flexShrink: 0, opacity: 0.7 }} />
+                            {t.name}
+                          </Link>
+                        );
+                      })}
+                    </div>
+                  </div>
+                  {/* Footer */}
+                  <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "10px 16px 12px", borderTop: "1px solid #f1f5f9", background: "#f0fdf4" }}>
+                    <span style={{ fontSize: 11, color: "#94a3b8", fontWeight: 500 }}>{IMAGE_TOOLS.length} tools · free &amp; unlimited</span>
+                    <Link href="/#image-tools" onClick={() => setImgDdOpen(false)} className="lum-btn-primary text-xs px-4 py-2" style={{ background: "linear-gradient(135deg,#4f46e5,#7c3aed)" }}>View All</Link>
+                  </div>
+                </div>
+              )}
+            </div>
+
             <a href="#features" className="text-sm font-medium text-slate-500 hover:text-indigo-600 transition-colors">Features</a>
             <button type="button" onClick={() => setSecurityModalOpen(true)} className="text-sm font-medium text-slate-500 hover:text-indigo-600 transition-colors cursor-pointer">Security</button>
             <a href="#faq" className="text-sm font-medium text-slate-500 hover:text-indigo-600 transition-colors">FAQ</a>
@@ -547,14 +750,53 @@ export default function HomePage() {
 
           {/* Desktop auth */}
           <div className="hidden md:flex items-center gap-2">
-            <Link href="/login" className="flex items-center gap-1.5 text-sm font-semibold text-slate-600 hover:text-indigo-600 px-3 py-2 rounded-xl transition-colors">
-              <LogIn size={14} strokeWidth={2.2} />
-              Log in
-            </Link>
-            <Link href="/signup" className="flex items-center gap-1.5 text-sm font-bold text-white px-4 py-2 rounded-xl transition-all hover:opacity-90"
-              style={{ background: "linear-gradient(135deg,#4f46e5,#7c3aed)", boxShadow: "0 2px 10px rgba(79,70,229,0.3)" }}>
-              Sign up — free
-            </Link>
+            {authLoading ? (
+              <div style={{ width: 72, height: 32, borderRadius: 999, background: "rgba(0,0,0,0.05)" }} />
+            ) : user ? (
+              <div className="relative" ref={avatarRef}>
+                <button type="button" onClick={() => setAvatarOpen(v => !v)}
+                  className="flex items-center gap-2 px-2 py-1.5 rounded-xl hover:bg-slate-100 transition-colors">
+                  <div className="w-7 h-7 rounded-full bg-gradient-to-br from-indigo-500 to-violet-600 text-white flex items-center justify-center text-xs font-bold">
+                    {user.full_name?.[0]?.toUpperCase() ?? user.email[0].toUpperCase()}
+                  </div>
+                  <ChevronDown size={12} className="text-slate-400" />
+                </button>
+                {avatarOpen && (
+                  <div className="absolute right-0 top-11 z-50 rounded-2xl border border-slate-200 shadow-xl bg-white overflow-hidden" style={{ width: 240 }}>
+                    <div style={{ padding: "14px 16px 12px", borderBottom: "1px solid #f1f5f9" }}>
+                      <p style={{ fontWeight: 600, fontSize: 14, color: "#0f172a", margin: 0 }}>{user.full_name ?? user.email.split("@")[0]}</p>
+                      <p style={{ fontSize: 12, color: "#94a3b8", margin: "2px 0 0" }}>{user.email}</p>
+                      <span style={{ display: "inline-block", marginTop: 6, fontSize: 10, fontWeight: 700, padding: "2px 8px", borderRadius: 100, background: "rgba(79,70,229,0.08)", color: "#4f46e5", textTransform: "capitalize" }}>
+                        {user.plan_tier} plan
+                      </span>
+                    </div>
+                    <Link href="/dashboard" onClick={() => setAvatarOpen(false)}
+                      style={{ display: "flex", alignItems: "center", gap: 10, padding: "10px 16px", fontSize: 13, fontWeight: 500, color: "#334155", textDecoration: "none" }}
+                      onMouseEnter={e => (e.currentTarget as HTMLElement).style.background = "#f8fafc"}
+                      onMouseLeave={e => (e.currentTarget as HTMLElement).style.background = "transparent"}>
+                      <LayoutDashboard size={14} style={{ color: "#94a3b8" }} /> Dashboard
+                    </Link>
+                    <button onClick={() => { logout(); setAvatarOpen(false); }}
+                      style={{ display: "flex", alignItems: "center", gap: 10, padding: "10px 16px", fontSize: 13, fontWeight: 500, color: "#ef4444", background: "none", border: "none", cursor: "pointer", width: "100%", borderTop: "1px solid #f1f5f9" }}
+                      onMouseEnter={e => (e.currentTarget as HTMLElement).style.background = "#fef2f2"}
+                      onMouseLeave={e => (e.currentTarget as HTMLElement).style.background = "transparent"}>
+                      <LogOut size={14} /> Sign out
+                    </button>
+                  </div>
+                )}
+              </div>
+            ) : (
+              <>
+                <Link href="/login" className="flex items-center gap-1.5 text-sm font-semibold text-slate-600 hover:text-indigo-600 px-3 py-2 rounded-xl transition-colors">
+                  <LogIn size={14} strokeWidth={2.2} />
+                  Log in
+                </Link>
+                <Link href="/signup" className="flex items-center gap-1.5 text-sm font-bold text-white px-4 py-2 rounded-xl transition-all hover:opacity-90"
+                  style={{ background: "linear-gradient(135deg,#4f46e5,#7c3aed)", boxShadow: "0 2px 10px rgba(79,70,229,0.3)" }}>
+                  Sign up — free
+                </Link>
+              </>
+            )}
           </div>
 
           {/* Mobile hamburger */}
@@ -581,8 +823,29 @@ export default function HomePage() {
 
           {/* Auth buttons */}
           <div className="mob-nav-auth">
-            <Link href="/login" className="mob-nav-auth-login" onClick={() => setMobOpen(false)}>Log in</Link>
-            <Link href="/signup" className="mob-nav-auth-signup" onClick={() => setMobOpen(false)}>Sign up free</Link>
+            {user ? (
+              <>
+                <div style={{ display: "flex", alignItems: "center", gap: 10, padding: "0 0 12px", width: "100%" }}>
+                  <div style={{ width: 36, height: 36, borderRadius: "50%", background: "linear-gradient(135deg,#4f46e5,#7c3aed)", color: "#fff", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 14, fontWeight: 700, flexShrink: 0 }}>
+                    {user.full_name?.[0]?.toUpperCase() ?? user.email[0].toUpperCase()}
+                  </div>
+                  <div>
+                    <p style={{ fontWeight: 600, fontSize: 13, color: "#0f172a", margin: 0 }}>{user.full_name ?? user.email.split("@")[0]}</p>
+                    <p style={{ fontSize: 11, color: "#94a3b8", margin: 0 }}>{user.plan_tier} plan</p>
+                  </div>
+                </div>
+                <Link href="/dashboard" className="mob-nav-auth-signup" onClick={() => setMobOpen(false)}>Dashboard</Link>
+                <button onClick={() => { logout(); setMobOpen(false); }}
+                  style={{ flex: 1, padding: "10px 20px", borderRadius: 12, border: "1px solid #fee2e2", background: "#fff5f5", color: "#ef4444", fontWeight: 600, fontSize: 13, cursor: "pointer" }}>
+                  Sign out
+                </button>
+              </>
+            ) : (
+              <>
+                <Link href="/login" className="mob-nav-auth-login" onClick={() => setMobOpen(false)}>Log in</Link>
+                <Link href="/signup" className="mob-nav-auth-signup" onClick={() => setMobOpen(false)}>Sign up free</Link>
+              </>
+            )}
           </div>
 
           {/* Page anchor links */}
@@ -596,6 +859,7 @@ export default function HomePage() {
 
           {/* All tool categories */}
           <div className="mob-nav-cats">
+            <p style={{ fontSize: 10, fontWeight: 800, color: "#94a3b8", textTransform: "uppercase", letterSpacing: "0.1em", padding: "0 4px 8px" }}>PDF Tools</p>
             {NAV_CATS.map(cat => (
               <div key={cat.key}>
                 <p className="mob-nav-cat-head" style={{ color: cat.color }}>{cat.label}</p>
@@ -608,6 +872,22 @@ export default function HomePage() {
                 </div>
               </div>
             ))}
+            <p style={{ fontSize: 10, fontWeight: 800, color: "#94a3b8", textTransform: "uppercase", letterSpacing: "0.1em", padding: "12px 4px 8px", borderTop: "1px solid #f1f5f9", marginTop: 8 }}>Image Tools</p>
+            {IMG_CAT_META.filter(c => c.key !== "ALL").map(cat => {
+              const tools = IMAGE_TOOLS.filter(t => t.category === cat.key);
+              return (
+                <div key={cat.key}>
+                  <p className="mob-nav-cat-head" style={{ color: cat.color }}>{cat.label}</p>
+                  <div className="mob-nav-cat-grid">
+                    {tools.map(t => (
+                      <Link key={t.slug} href={`/${t.slug}`} className="mob-nav-tool" onClick={() => setMobOpen(false)}>
+                        {t.name}
+                      </Link>
+                    ))}
+                  </div>
+                </div>
+              );
+            })}
           </div>
 
           {/* Footer links */}
@@ -620,18 +900,23 @@ export default function HomePage() {
 
       {/* ── Hero Section ───────────────────────────────────────────── */}
       <section className="relative max-w-6xl mx-auto px-5 pt-14 pb-20 text-center">
+        {/* Premium aurora gradient mesh */}
+        <div className="lum-hero-aurora" aria-hidden="true" />
+        {/* Subtle dot grid */}
+        <div className="lum-hero-dots" aria-hidden="true" />
+
         {/* Ambient Floating Glass Pills (Desktop) */}
-        <div className="hidden lg:flex items-center gap-2.5 px-3.5 py-2 rounded-2xl lum-glass absolute left-4 top-20 lum-float-a">
+        <div className="hidden lg:flex items-center gap-2.5 px-3.5 py-2 rounded-2xl lum-glass absolute left-4 top-20 lum-float-a lum-hero-pill">
           <span className="w-7 h-7 rounded-lg bg-rose-50 text-rose-600 flex items-center justify-center text-xs font-bold">
             PDF
           </span>
           <div className="text-left">
             <p className="text-xs font-semibold text-slate-800">Annual_Report.pdf</p>
-            <p className="text-[11px] font-semibold text-emerald-600">-62% Size</p>
+            <p className="text-[11px] font-semibold text-indigo-600">-62% Size</p>
           </div>
         </div>
 
-        <div className="hidden lg:flex items-center gap-2.5 px-3.5 py-2 rounded-2xl lum-glass absolute right-4 top-24 lum-float-b">
+        <div className="hidden lg:flex items-center gap-2.5 px-3.5 py-2 rounded-2xl lum-glass absolute right-4 top-24 lum-float-b lum-hero-pill">
           <span className="w-7 h-7 rounded-lg bg-violet-50 text-violet-600 flex items-center justify-center text-xs font-bold">
             OCR
           </span>
@@ -641,17 +926,17 @@ export default function HomePage() {
           </div>
         </div>
 
-        {/* Eyebrow Pill */}
-        <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/90 border border-indigo-100 shadow-xs text-xs font-semibold text-slate-600 mb-6 lum-hero-enter-1">
-          <span className="w-2 h-2 rounded-full bg-indigo-500" />
-          DoxPDF Engine 2.0 — Local-First & Hindi/Marathi OCR
+        {/* Eyebrow Pill — premium animated gradient border */}
+        <div className="lum-eyebrow mb-6 lum-hero-enter-1" style={{ position: "relative", display: "inline-flex" }}>
+          <span className="lum-eyebrow-dot" />
+          DoxPDF Engine 2.0 — Local-First &amp; Hindi/Marathi OCR
         </div>
 
         {/* Main Display Headline */}
         <h1 className="lum-display text-4xl sm:text-6xl font-extrabold text-slate-900 leading-[1.06] max-w-3xl mx-auto lum-hero-enter-2">
           One Workspace.
           <br />
-          <span className="lum-grad-text">Every PDF Format.</span>
+          <span className="lum-grad-text lum-anim-grad">Every PDF Format.</span>
         </h1>
 
         <p className="text-slate-600 text-base sm:text-lg max-w-2xl mx-auto mt-5 leading-relaxed lum-hero-enter-3">
@@ -662,201 +947,232 @@ export default function HomePage() {
         {/* Micro Trust Row */}
         <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 mt-6 text-xs font-medium text-slate-500 lum-hero-enter-3">
           <span className="flex items-center gap-1.5">
-            <span className="text-emerald-500 font-bold">✓</span> {ACTIVE_TOOLS.length} PDF Tools Supported
+            <span className="text-indigo-500 font-bold">✓</span> {ACTIVE_TOOLS.length} PDF Tools Supported
           </span>
           <span className="flex items-center gap-1.5">
             <span className="text-indigo-500 font-bold">🔒</span> AES-256 & Local-First
           </span>
           <span className="flex items-center gap-1.5">
-            <span className="text-amber-500 font-bold">⚡</span> Instant Browser Speed
+            <span className="text-indigo-400 font-bold">⚡</span> Instant Browser Speed
           </span>
         </div>
 
-        {/* Centerpiece Workspace Card */}
-        <div id="workspace" className="mt-10 max-w-2xl mx-auto lum-card p-5 sm:p-7 text-left lum-hero-enter-4">
-          <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
-            <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
-              Quick Workspace
-            </span>
-            <div className="flex items-center gap-2 text-xs font-semibold">
-              <span className="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700">PDF</span>
-              <span className="text-slate-400">→</span>
-              <span className="px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-700 border border-indigo-100">
-                DOCX / Compressed / Signed
-              </span>
+        {/* hidden file input kept for upload modal */}
+        <input ref={fileInputRef} type="file" multiple accept=".pdf,image/*" className="hidden" onChange={(e) => handleFilesAdded(e.target.files)} />
+      </section>
+
+      {/* ── Marquee Tool Band ──────────────────────────────────────── */}
+      <div className="py-4 overflow-hidden border-y border-slate-100/80" style={{ background: "linear-gradient(180deg,#fbfcff,#f8f9ff)" }}>
+        <div className="lum-marquee-wrap">
+          <div className="lum-marquee-track">
+            {[...ACTIVE_TOOLS.map(t => t.name), ...IMAGE_TOOLS.map(t => t.name),
+              ...ACTIVE_TOOLS.map(t => t.name), ...IMAGE_TOOLS.map(t => t.name)].map((name, idx) => (
+              <span key={idx} className="lum-marquee-item">{name}</span>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      {/* ── Platform Bento Stats ───────────────────────────────────── */}
+      <section id="workspace" className="max-w-6xl mx-auto px-5 pb-16">
+        {/* Section header */}
+        <div className="text-center mb-10 lum-sec-head">
+          <p className="text-[11px] font-bold uppercase tracking-wider text-indigo-600 mb-2">Platform Overview</p>
+          <h2 className="lum-display text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">
+            Built for precision &amp; privacy
+          </h2>
+          <p className="text-sm text-slate-500 mt-2 max-w-md mx-auto">
+            Every tool runs at zero-latency — most process entirely in your browser with no data leaving your device.
+          </p>
+        </div>
+
+        {/* Bento grid */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 lum-stagger">
+
+          {/* ── Stat: PDF Tools */}
+          <div className="lum-card p-6 relative overflow-hidden group" style={{ background: "linear-gradient(145deg,#ffffff,#f5f3ff)" }}>
+            <div style={{ position: "absolute", top: 0, left: 0, right: 0, height: 3, background: "linear-gradient(90deg,#4f46e5,#7c3aed)" }} />
+            <p style={{ fontSize: 11, fontWeight: 800, textTransform: "uppercase", letterSpacing: "0.1em", color: "#7c3aed", marginBottom: 8 }}>PDF Suite</p>
+            <p ref={cntPdf.ref as React.RefObject<HTMLParagraphElement>} style={{ fontSize: 56, fontWeight: 900, lineHeight: 1, background: "linear-gradient(135deg,#4f46e5,#7c3aed)", WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent", fontFamily: "var(--font-display, inherit)" }}>{cntPdf.value}+</p>
+            <p style={{ fontSize: 15, fontWeight: 700, color: "#0f172a", marginTop: 4 }}>PDF Tools</p>
+            <p style={{ fontSize: 12, color: "#64748b", marginTop: 4, lineHeight: 1.5 }}>Merge, compress, convert, OCR, sign, protect &amp; more — all free.</p>
+            <div style={{ display: "flex", flexWrap: "wrap", gap: 6, marginTop: 14 }}>
+              {["Merge", "Compress", "OCR", "Sign", "Convert"].map(t => (
+                <span key={t} style={{ fontSize: 10, fontWeight: 700, padding: "3px 10px", borderRadius: 999, background: "rgba(79,70,229,0.08)", color: "#4f46e5" }}>{t}</span>
+              ))}
+            </div>
+            <Link href="/#tools" style={{ display: "inline-flex", alignItems: "center", gap: 5, marginTop: 16, fontSize: 12, fontWeight: 700, color: "#4f46e5", textDecoration: "none" }}>
+              Explore all tools <span>→</span>
+            </Link>
+          </div>
+
+          {/* ── Stat: Image Tools */}
+          <div className="lum-card p-6 relative overflow-hidden" style={{ background: "linear-gradient(145deg,#ffffff,#f5f3ff)" }}>
+            <div style={{ position: "absolute", top: 0, left: 0, right: 0, height: 3, background: "linear-gradient(90deg,#4f46e5,#7c3aed)" }} />
+            <p style={{ fontSize: 11, fontWeight: 800, textTransform: "uppercase", letterSpacing: "0.1em", color: "#4f46e5", marginBottom: 8 }}>Image Suite</p>
+            <p ref={cntImg.ref as React.RefObject<HTMLParagraphElement>} style={{ fontSize: 56, fontWeight: 900, lineHeight: 1, background: "linear-gradient(135deg,#4f46e5,#7c3aed)", WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent", fontFamily: "var(--font-display, inherit)" }}>{cntImg.value}</p>
+            <p style={{ fontSize: 15, fontWeight: 700, color: "#0f172a", marginTop: 4 }}>Image Tools</p>
+            <p style={{ fontSize: 12, color: "#64748b", marginTop: 4, lineHeight: 1.5 }}>Compress, crop, blur, remove BG, convert &amp; create memes.</p>
+            <div style={{ display: "flex", flexWrap: "wrap", gap: 6, marginTop: 14 }}>
+              {["Compress", "Crop", "Blur Face", "Remove BG", "HTML→IMG"].map(t => (
+                <span key={t} style={{ fontSize: 10, fontWeight: 700, padding: "3px 10px", borderRadius: 999, background: "rgba(79,70,229,0.08)", color: "#4f46e5" }}>{t}</span>
+              ))}
+            </div>
+            <Link href="/#image-tools" style={{ display: "inline-flex", alignItems: "center", gap: 5, marginTop: 16, fontSize: 12, fontWeight: 700, color: "#4f46e5", textDecoration: "none" }}>
+              Explore all tools <span>→</span>
+            </Link>
+          </div>
+
+          {/* ── Privacy card */}
+          <div className="lum-card p-6 relative overflow-hidden" style={{ background: "linear-gradient(145deg,#ffffff,#f5f3ff)" }}>
+            <div style={{ position: "absolute", top: 0, left: 0, right: 0, height: 3, background: "linear-gradient(90deg,#4f46e5,#6366f1)" }} />
+            <p style={{ fontSize: 11, fontWeight: 800, textTransform: "uppercase", letterSpacing: "0.1em", color: "#4f46e5", marginBottom: 8 }}>Privacy First</p>
+            <p style={{ fontSize: 56, fontWeight: 900, lineHeight: 1, background: "linear-gradient(135deg,#4f46e5,#6366f1)", WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent", fontFamily: "var(--font-display, inherit)" }}>0</p>
+            <p style={{ fontSize: 15, fontWeight: 700, color: "#0f172a", marginTop: 4 }}>Files Uploaded</p>
+            <p style={{ fontSize: 12, color: "#64748b", marginTop: 4, lineHeight: 1.5 }}>Most tools run 100% in your browser — your files never leave your device.</p>
+            <div style={{ display: "flex", alignItems: "center", gap: 8, marginTop: 16, padding: "10px 14px", borderRadius: 12, background: "rgba(79,70,229,0.07)", border: "1px solid rgba(79,70,229,0.15)" }}>
+              <span style={{ width: 8, height: 8, borderRadius: "50%", background: "#6366f1", boxShadow: "0 0 8px rgba(99,102,241,0.6)", flexShrink: 0 }} />
+              <span style={{ fontSize: 12, fontWeight: 600, color: "#3730a3" }}>Local engine active — zero server contact</span>
             </div>
           </div>
 
-          <input
-            ref={fileInputRef}
-            type="file"
-            multiple
-            accept=".pdf,image/*"
-            className="hidden"
-            onChange={(e) => handleFilesAdded(e.target.files)}
-          />
-
-          <div
-            onClick={() => fileInputRef.current?.click()}
-            onDragOver={(e) => {
-              e.preventDefault();
-              setIsDragging(true);
-            }}
-            onDragLeave={() => setIsDragging(false)}
-            onDrop={(e) => {
-              e.preventDefault();
-              setIsDragging(false);
-              handleFilesAdded(e.dataTransfer.files);
-            }}
-            className={`lum-dropzone py-10 px-6 flex flex-col items-center text-center ${
-              isDragging ? "is-over" : ""
-            }`}
-          >
-            <div className="w-12 h-12 rounded-2xl bg-white border border-indigo-100 shadow-sm flex items-center justify-center text-indigo-600 mb-3">
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-                <polyline points="17 8 12 3 7 8" />
-                <line x1="12" y1="3" x2="12" y2="15" />
-              </svg>
-            </div>
-            <p className="font-bold text-slate-900 text-base">Drop PDF files here or click to browse</p>
-            <p className="text-xs text-slate-500 mt-1">
-              Supports multi-file batches • Processed locally in your browser tab
-            </p>
-            <div className="flex flex-wrap items-center justify-center gap-3 mt-5" onClick={(e) => e.stopPropagation()}>
-              <button
-                type="button"
-                onClick={() => fileInputRef.current?.click()}
-                className="lum-btn-primary text-xs px-5 py-2.5"
-              >
-                Select Local Files
-              </button>
-              <button
-                type="button"
-                onClick={() => setUploadModalOpen(true)}
-                className="lum-btn-secondary text-xs px-4 py-2.5"
-              >
-                Open Upload Modal
-              </button>
+          {/* ── Speed + Free card (wide) */}
+          <div className="sm:col-span-2 lum-card p-6 relative overflow-hidden" style={{ background: "linear-gradient(135deg,#0f172a,#1e1b4b)" }}>
+            <div style={{ position: "absolute", inset: 0, background: "radial-gradient(ellipse at 20% 50%, rgba(99,102,241,0.25), transparent 60%), radial-gradient(ellipse at 80% 20%, rgba(124,58,237,0.2), transparent 60%)", pointerEvents: "none" }} />
+            <div style={{ position: "relative", zIndex: 1 }}>
+              <p style={{ fontSize: 11, fontWeight: 800, textTransform: "uppercase", letterSpacing: "0.1em", color: "rgba(165,180,252,0.9)", marginBottom: 12 }}>Always Free</p>
+              <div style={{ display: "flex", flexWrap: "wrap", gap: 24, alignItems: "flex-end" }}>
+                <div>
+                  <p style={{ fontSize: 48, fontWeight: 900, lineHeight: 1, color: "white", fontFamily: "var(--font-display, inherit)" }}>100%</p>
+                  <p style={{ fontSize: 14, fontWeight: 600, color: "rgba(255,255,255,0.7)", marginTop: 2 }}>Free · No subscription</p>
+                </div>
+                <div style={{ flex: 1, minWidth: 160 }}>
+                  <p style={{ fontSize: 13, color: "rgba(255,255,255,0.6)", lineHeight: 1.6 }}>
+                    No hidden paywalls, no watermarks, no sign-up required. Use all 51 tools completely free, forever.
+                  </p>
+                </div>
+              </div>
+              <div style={{ display: "flex", flexWrap: "wrap", gap: 10, marginTop: 20 }}>
+                {[
+                  { label: "No watermarks", icon: "✓" },
+                  { label: "No file limits", icon: "✓" },
+                  { label: "No account needed", icon: "✓" },
+                  { label: "No ads", icon: "✓" },
+                ].map(item => (
+                  <span key={item.label} style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: 12, fontWeight: 600, padding: "5px 12px", borderRadius: 999, background: "rgba(255,255,255,0.08)", color: "rgba(255,255,255,0.85)", border: "1px solid rgba(255,255,255,0.1)" }}>
+                    <span style={{ color: "#818cf8", fontSize: 11 }}>{item.icon}</span> {item.label}
+                  </span>
+                ))}
+              </div>
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center justify-between gap-2 mt-4 pt-3 border-t border-slate-100 text-[11px] text-slate-400">
-            <span>Popular quick actions:</span>
-            <div className="flex flex-wrap gap-3 font-semibold text-slate-600">
-              <Link href="/merge-pdf" className="hover:text-indigo-600">Merge PDF</Link>
-              <Link href="/compress-pdf" className="hover:text-indigo-600">Compress PDF</Link>
-              <Link href="/ocr-pdf" className="hover:text-indigo-600">Hindi/Marathi OCR</Link>
-              <Link href="/sign-pdf" className="hover:text-indigo-600">Sign PDF</Link>
-            </div>
+          {/* ── Processing speed card */}
+          <div className="lum-card p-6 relative overflow-hidden" style={{ background: "linear-gradient(145deg,#ffffff,#f5f3ff)" }}>
+            <div style={{ position: "absolute", top: 0, left: 0, right: 0, height: 3, background: "linear-gradient(90deg,#4f46e5,#6366f1)" }} />
+            <p style={{ fontSize: 11, fontWeight: 800, textTransform: "uppercase", letterSpacing: "0.1em", color: "#4f46e5", marginBottom: 8 }}>Performance</p>
+            <p style={{ fontSize: 56, fontWeight: 900, lineHeight: 1, background: "linear-gradient(135deg,#4f46e5,#6366f1)", WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent", fontFamily: "var(--font-display, inherit)" }}>&lt;3s</p>
+            <p style={{ fontSize: 15, fontWeight: 700, color: "#0f172a", marginTop: 4 }}>Avg. Processing</p>
+            <p style={{ fontSize: 12, color: "#64748b", marginTop: 4, lineHeight: 1.5 }}>Client-side tools process instantly. Server tools complete in under 3 seconds for typical documents.</p>
+            <button type="button" onClick={() => setUploadModalOpen(true)}
+              style={{ display: "inline-flex", alignItems: "center", gap: 6, marginTop: 16, fontSize: 12, fontWeight: 700, padding: "8px 16px", borderRadius: 10, background: "linear-gradient(135deg,#4f46e5,#6366f1)", color: "white", border: "none", cursor: "pointer", boxShadow: "0 4px 14px rgba(217,119,6,0.3)" }}>
+              Try it now →
+            </button>
           </div>
+
         </div>
       </section>
 
-      {/* ── Active Batch Queue Card ────────────────────────────────── */}
-      <section className="max-w-5xl mx-auto px-5 pb-20 lum-reveal">
-        <div className="flex flex-wrap items-end justify-between gap-4 mb-4">
-          <div>
-            <p className="text-[11px] font-bold uppercase tracking-wider text-indigo-600">
-              Active Workspace
-            </p>
-            <h2 className="lum-display text-2xl font-bold text-slate-900">
-              Batch Document Queue
-            </h2>
-          </div>
-          <div className="flex items-center gap-3 text-xs font-medium text-slate-500">
-            <span>{queuedFiles.length} Files Staged</span>
-            <span>•</span>
-            <button
-              type="button"
-              onClick={() => {
-                setQueuedFiles([]);
-                showToast("Queue cleared", "Your local workspace queue is now empty.");
-              }}
-              className="text-rose-500 hover:text-rose-600 font-semibold cursor-pointer"
-            >
-              Clear Queue
-            </button>
-          </div>
+      {/* Section separator */}
+      <div className="max-w-6xl mx-auto px-5 py-2"><div className="lum-sep" /></div>
+
+      {/* ── How It Works ──────────────────────────────────────────── */}
+      <section className="max-w-6xl mx-auto px-5 pb-24">
+        {/* Header */}
+        <div className="text-center mb-12 lum-sec-head">
+          <p className="text-[11px] font-bold uppercase tracking-wider text-indigo-600 mb-2">Simple by design</p>
+          <h2 className="lum-display text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">
+            Three steps, zero friction
+          </h2>
         </div>
 
-        <div className="lum-card p-5">
-          {queuedFiles.length === 0 ? (
-            <div className="rounded-xl border border-dashed border-slate-200 bg-slate-50/70 py-10 text-center">
-              <p className="text-sm font-semibold text-slate-700">Your document queue is empty</p>
-              <p className="text-xs text-slate-400 mt-1">
-                Drop files in the workspace above or open the upload modal to stage documents.
-              </p>
-            </div>
-          ) : (
-            <div className="space-y-2.5">
-              {queuedFiles.map((f, idx) => (
-                <div
-                  key={`${f.name}-${idx}`}
-                  className="flex items-center justify-between gap-3 px-4 py-3 rounded-xl bg-slate-50 border border-slate-200/70"
-                >
-                  <div className="flex items-center gap-3 min-w-0">
-                    <span className="px-2 py-1 rounded-md bg-rose-50 text-rose-600 text-[10px] font-bold">
-                      PDF
-                    </span>
-                    <span className="text-sm font-semibold text-slate-800 truncate">{f.name}</span>
-                  </div>
-                  <div className="flex items-center gap-3 shrink-0">
-                    <span className="text-xs text-slate-400">{f.size}</span>
-                    <button
-                      type="button"
-                      onClick={() => setQueuedFiles((prev) => prev.filter((_, i) => i !== idx))}
-                      className="text-xs text-slate-400 hover:text-rose-500 font-bold cursor-pointer"
-                    >
-                      ✕
-                    </button>
-                  </div>
-                </div>
-              ))}
-            </div>
-          )}
+        {/* Steps */}
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 relative lum-stagger">
+          {/* connector line (desktop only) */}
+          <div className="hidden md:block absolute top-10 left-[calc(16.6%+12px)] right-[calc(16.6%+12px)] h-px" style={{ background: "linear-gradient(90deg, transparent 0%, #e2e8f0 20%, #e2e8f0 80%, transparent 100%)" }} />
 
-          <div className="flex flex-wrap items-center justify-between gap-3 mt-4 pt-4 border-t border-slate-100">
-            <div className="flex items-center gap-4 text-xs text-slate-500">
-              <span className="flex items-center gap-1.5">
-                <span className="w-2 h-2 rounded-full bg-emerald-500" /> Local Browser Ready
-              </span>
-              <button
-                type="button"
-                onClick={() => setSecurityModalOpen(true)}
-                className="text-indigo-600 font-semibold hover:underline cursor-pointer"
-              >
-                Privacy Specs
-              </button>
-            </div>
-            <div className="flex items-center gap-2.5">
-              <button
-                type="button"
-                onClick={() => fileInputRef.current?.click()}
-                className="lum-btn-secondary text-xs px-4 py-2"
-              >
-                + Add Files
-              </button>
-              <Link href="/merge-pdf" className="lum-btn-primary text-xs px-5 py-2">
-                Process Files →
+          {[
+            {
+              step: "01",
+              color: "#4f46e5",
+              grad: "linear-gradient(135deg,#4f46e5,#7c3aed)",
+              title: "Pick a tool",
+              desc: "Choose from 51 specialised PDF and image tools — no account, no setup, just click.",
+              items: ["Merge PDF", "Compress Image", "OCR PDF", "Remove BG"],
+              cta: { label: "Browse all tools", href: "/#tools" },
+            },
+            {
+              step: "02",
+              color: "#4338ca",
+              grad: "linear-gradient(135deg,#4338ca,#4f46e5)",
+              title: "Drop your file",
+              desc: "Drag a file onto the tool page, or click to browse from your device — instant staging.",
+              items: ["Browser-local processing", "Multi-file batch support", "Drag & drop anywhere", "Up to 500 MB"],
+              cta: { label: "See privacy details", href: "#" },
+            },
+            {
+              step: "03",
+              color: "#4f46e5",
+              grad: "linear-gradient(135deg,#4338ca,#4f46e5)",
+              title: "Download instantly",
+              desc: "Get your result in seconds. Files auto-delete from our servers in 10 minutes — guaranteed.",
+              items: ["No watermarks", "Original quality", "Auto-purge in 10 min", "No account needed"],
+              cta: { label: "Start for free", href: "/signup" },
+            },
+          ].map((s, i) => (
+            <div key={i} className="lum-card p-7 relative" style={{ background: "linear-gradient(160deg,#ffffff,#f8faff)" }}>
+              {/* Step number bubble */}
+              <div style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", width: 44, height: 44, borderRadius: "50%", background: s.grad, color: "white", fontSize: 14, fontWeight: 900, marginBottom: 20, boxShadow: `0 6px 20px ${s.color}40`, position: "relative", zIndex: 1 }}>
+                {s.step}
+              </div>
+
+              {/* Accent bar */}
+              <div style={{ position: "absolute", top: 0, left: 0, right: 0, height: 3, background: s.grad, borderRadius: "12px 12px 0 0" }} />
+
+              <h3 style={{ fontSize: 20, fontWeight: 800, color: "#0f172a", marginBottom: 8, letterSpacing: "-0.01em" }}>{s.title}</h3>
+              <p style={{ fontSize: 13, color: "#64748b", lineHeight: 1.65, marginBottom: 18 }}>{s.desc}</p>
+
+              <ul style={{ listStyle: "none", padding: 0, margin: "0 0 20px", display: "flex", flexDirection: "column", gap: 8 }}>
+                {s.items.map(item => (
+                  <li key={item} style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 12, fontWeight: 600, color: "#334155" }}>
+                    <span style={{ width: 18, height: 18, borderRadius: "50%", background: `${s.color}12`, color: s.color, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 10, fontWeight: 800, flexShrink: 0 }}>✓</span>
+                    {item}
+                  </li>
+                ))}
+              </ul>
+
+              <Link href={s.cta.href} style={{ display: "inline-flex", alignItems: "center", gap: 5, fontSize: 12, fontWeight: 700, color: s.color, textDecoration: "none" }}
+                onMouseEnter={e => (e.currentTarget as HTMLElement).style.textDecoration = "underline"}
+                onMouseLeave={e => (e.currentTarget as HTMLElement).style.textDecoration = "none"}>
+                {s.cta.label} →
               </Link>
             </div>
-          </div>
+          ))}
         </div>
       </section>
 
       {/* ── Universal Matrix — Premium Animated Tool Grid ──────────── */}
-      <section id="tools" className="relative max-w-6xl mx-auto px-5 pb-28 lum-reveal" style={{ overflow: "visible" }}>
+      <section id="tools" className="relative max-w-6xl mx-auto px-5 pb-28" style={{ overflow: "visible" }}>
 
         {/* Floating ambient blobs */}
         <div style={{ position: "absolute", top: -40, left: "8%",   width: 360, height: 360, borderRadius: "50%", background: "radial-gradient(circle, rgba(79,70,229,0.07), transparent 70%)", filter: "blur(50px)", pointerEvents: "none" }} />
         <div style={{ position: "absolute", top: "30%", right: "4%", width: 280, height: 280, borderRadius: "50%", background: "radial-gradient(circle, rgba(124,58,237,0.06), transparent 70%)", filter: "blur(60px)", pointerEvents: "none" }} />
-        <div style={{ position: "absolute", bottom: "15%", left: "35%", width: 220, height: 220, borderRadius: "50%", background: "radial-gradient(circle, rgba(16,185,129,0.05), transparent 70%)", filter: "blur(55px)", pointerEvents: "none" }} />
+        <div style={{ position: "absolute", bottom: "15%", left: "35%", width: 220, height: 220, borderRadius: "50%", background: "radial-gradient(circle, rgba(99,102,241,0.05), transparent 70%)", filter: "blur(55px)", pointerEvents: "none" }} />
 
         <div style={{ position: "relative", zIndex: 1 }}>
 
           {/* ── Section Header ── */}
-          <div className="text-center max-w-3xl mx-auto mb-12">
+          <div className="text-center max-w-3xl mx-auto mb-12 lum-sec-head">
             {/* Eyebrow */}
             <div className="inline-flex items-center gap-2.5 px-5 py-2.5 rounded-full mb-5"
               style={{ background: "linear-gradient(135deg,rgba(79,70,229,0.09),rgba(124,58,237,0.06))", border: "1px solid rgba(99,102,241,0.22)", backdropFilter: "blur(8px)" }}>
@@ -868,7 +1184,7 @@ export default function HomePage() {
             <h2 className="lum-display font-extrabold text-slate-900" style={{ fontSize: "clamp(2rem,5vw,3.4rem)", lineHeight: 1.08, letterSpacing: "-0.02em" }}>
               All{" "}
               <span style={{
-                background: "linear-gradient(135deg,#4f46e5 0%,#7c3aed 50%,#06b6d4 100%)",
+                background: "linear-gradient(135deg,#4f46e5 0%,#7c3aed 50%,#a855f7 100%)",
                 WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent",
               }}>{ACTIVE_TOOLS.length} PDF Tools</span>
               <br className="hidden sm:block" /> in One Place
@@ -882,8 +1198,8 @@ export default function HomePage() {
             <div style={{ display: "flex", flexWrap: "wrap" as const, alignItems: "center", justifyContent: "center", gap: 10, marginTop: 20 }}>
               {[
                 { icon: "↗", color: "#4f46e5", bg: "rgba(79,70,229,0.08)", text: `${filteredTools.length} tools visible` },
-                { icon: "✓", color: "#059669", bg: "rgba(5,150,105,0.08)",  text: "All free · no signup" },
-                { icon: "⚡", color: "#d97706", bg: "rgba(217,119,6,0.08)", text: "Instant browser launch" },
+                { icon: "✓", color: "#4f46e5", bg: "rgba(79,70,229,0.08)",  text: "All free · no signup" },
+                { icon: "⚡", color: "#6366f1", bg: "rgba(99,102,241,0.08)", text: "Instant browser launch" },
               ].map(chip => (
                 <span key={chip.text} style={{
                   display: "inline-flex", alignItems: "center", gap: 6,
@@ -1050,9 +1366,12 @@ export default function HomePage() {
         </div>
       </section>
 
+      {/* ── Image Tools Section ────────────────────────────────────── */}
+      <ImageToolsSection />
+
       {/* ── Popular Studios Grid ───────────────────────────────────── */}
       <section className="max-w-6xl mx-auto px-5 pb-24">
-        <div className="flex flex-wrap items-end justify-between gap-4 mb-8 lum-reveal">
+        <div className="flex flex-wrap items-end justify-between gap-4 mb-8 lum-sec-head">
           <div>
             <p className="text-[11px] font-bold uppercase tracking-wider text-indigo-600 mb-1">
               Specialized Studios
@@ -1068,7 +1387,7 @@ export default function HomePage() {
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 lum-stagger">
           {POPULAR_STUDIOS.map((s) => (
-            <Link key={s.title} href={`/${s.slug}`} className="lum-card lum-card-hover p-5 flex flex-col justify-between">
+            <Link key={s.title} href={`/${s.slug}`} className="lum-card lum-card-hover lum-shine-card lum-studio-card p-5 flex flex-col justify-between">
               <div>
                 <span
                   className="inline-block text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-lg mb-4"
@@ -1088,8 +1407,8 @@ export default function HomePage() {
       </section>
 
       {/* ── Animated Operations Showcase (Engineered for Excellence) ─ */}
-      <section id="features" className="max-w-6xl mx-auto px-5 pb-24 lum-reveal">
-        <div className="text-center max-w-2xl mx-auto mb-10">
+      <section id="features" className="max-w-6xl mx-auto px-5 pb-24">
+        <div className="text-center max-w-2xl mx-auto mb-10 lum-sec-head">
           <p className="text-[11px] font-bold uppercase tracking-wider text-indigo-600 mb-2">
             Engineered for Excellence
           </p>
@@ -1165,11 +1484,11 @@ export default function HomePage() {
       </section>
 
       {/* ── Enterprise Security & Privacy Banner ───────────────────── */}
-      <section className="max-w-6xl mx-auto px-5 pb-24 lum-reveal">
-        <div className="lum-card p-7 sm:p-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+      <section className="max-w-6xl mx-auto px-5 pb-24">
+        <div className="lum-card p-7 sm:p-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center lum-reveal-scale">
           <div className="lg:col-span-6">
-            <span className="inline-flex items-center gap-1.5 text-[11px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-3 py-1 rounded-full mb-4">
-              <span className="w-2 h-2 rounded-full bg-emerald-500 lum-pulse-dot" />
+            <span className="inline-flex items-center gap-1.5 text-[11px] font-bold text-indigo-700 bg-indigo-50 border border-indigo-200 px-3 py-1 rounded-full mb-4">
+              <span className="w-2 h-2 rounded-full bg-indigo-500 lum-pulse-dot" />
               Zero-Knowledge Architecture
             </span>
             <h2 className="lum-display text-3xl font-extrabold text-slate-900 leading-tight">
@@ -1219,19 +1538,19 @@ export default function HomePage() {
               </div>
             </div>
 
-            <div className="p-4 rounded-2xl bg-emerald-50/70 border border-emerald-200 flex items-center justify-between gap-3">
+            <div className="p-4 rounded-2xl bg-indigo-50/70 border border-indigo-200 flex items-center justify-between gap-3">
               <div>
-                <p className="text-xs font-bold text-emerald-900">
+                <p className="text-xs font-bold text-indigo-900">
                   Local Browser Processing Active
                 </p>
-                <p className="text-[11px] text-emerald-700">
+                <p className="text-[11px] text-indigo-700">
                   Everyday PDF edits run directly in your device memory.
                 </p>
               </div>
               <button
                 type="button"
                 onClick={() => setSecurityModalOpen(true)}
-                className="px-3 py-1.5 rounded-full bg-white text-emerald-700 border border-emerald-200 text-xs font-bold hover:bg-emerald-600 hover:text-white transition-colors shrink-0 cursor-pointer"
+                className="px-3 py-1.5 rounded-full bg-white text-indigo-700 border border-indigo-200 text-xs font-bold hover:bg-indigo-600 hover:text-white transition-colors shrink-0 cursor-pointer"
               >
                 Inspect
               </button>
@@ -1241,8 +1560,8 @@ export default function HomePage() {
       </section>
 
       {/* ── Free Account Sign-Up Section ───────────────────────────── */}
-      <section className="max-w-5xl mx-auto px-5 pb-24 lum-reveal">
-        <div className="lum-card p-8 sm:p-10 grid grid-cols-1 md:grid-cols-2 gap-8 items-center bg-gradient-to-br from-white via-white to-indigo-50/60">
+      <section className="max-w-5xl mx-auto px-5 pb-24">
+        <div className="lum-card p-8 sm:p-10 grid grid-cols-1 md:grid-cols-2 gap-8 items-center bg-gradient-to-br from-white via-white to-indigo-50/60 lum-reveal-scale">
           <div>
             <span className="text-[11px] font-bold uppercase tracking-wider text-indigo-600">
               Free Workspace Account
@@ -1256,36 +1575,50 @@ export default function HomePage() {
             </p>
             <ul className="mt-5 space-y-2.5 text-xs font-medium text-slate-700">
               <li className="flex items-center gap-2">
-                <span className="text-emerald-500 font-bold">✓</span> All {ACTIVE_TOOLS.length} PDF tools unlocked
+                <span className="text-indigo-500 font-bold">✓</span> All {ACTIVE_TOOLS.length} PDF tools unlocked
               </li>
               <li className="flex items-center gap-2">
-                <span className="text-emerald-500 font-bold">✓</span> Local browser processing by default
+                <span className="text-indigo-500 font-bold">✓</span> Local browser processing by default
               </li>
               <li className="flex items-center gap-2">
-                <span className="text-emerald-500 font-bold">✓</span> Verifiable signature audit trails
+                <span className="text-indigo-500 font-bold">✓</span> Verifiable signature audit trails
               </li>
             </ul>
           </div>
 
-          {signupDone ? (
-            <div className="p-6 rounded-2xl bg-emerald-50 border border-emerald-200 text-center">
-              <div className="w-12 h-12 rounded-full bg-emerald-500 text-white font-bold text-xl flex items-center justify-center mx-auto mb-3">
+          {user ? (
+            <div className="p-6 rounded-2xl bg-indigo-50 border border-indigo-100 text-center">
+              <div className="w-12 h-12 rounded-full bg-gradient-to-br from-indigo-500 to-violet-600 text-white font-bold text-lg flex items-center justify-center mx-auto mb-3">
+                {user.full_name?.[0]?.toUpperCase() ?? user.email[0].toUpperCase()}
+              </div>
+              <h3 className="lum-display text-lg font-bold text-slate-900">Welcome back{user.full_name ? `, ${user.full_name.split(" ")[0]}` : ""}!</h3>
+              <p className="text-xs text-slate-500 mt-2 leading-relaxed">
+                Your workspace is ready. All {ACTIVE_TOOLS.length} tools are available.
+              </p>
+              <div className="flex flex-col gap-2 mt-5">
+                <Link href="/dashboard" className="lum-btn-primary text-xs px-5 py-2.5">
+                  Go to Dashboard →
+                </Link>
+                <Link href="/merge-pdf" className="text-xs font-medium text-indigo-600 hover:underline py-1">
+                  Open PDF Tools
+                </Link>
+              </div>
+            </div>
+          ) : signupDone ? (
+            <div className="p-6 rounded-2xl bg-indigo-50 border border-indigo-200 text-center">
+              <div className="w-12 h-12 rounded-full bg-indigo-500 text-white font-bold text-xl flex items-center justify-center mx-auto mb-3">
                 ✓
               </div>
-              <h3 className="lum-display text-xl font-bold text-slate-900">You&apos;re all set!</h3>
+              <h3 className="lum-display text-xl font-bold text-slate-900">Almost there!</h3>
               <p className="text-xs text-slate-600 mt-2 leading-relaxed">
-                Setup details sent to <strong>{signupData.email}</strong>. All tools are ready to
-                use right now.
+                Redirecting you to create your account…
               </p>
-              <Link href="/merge-pdf" className="lum-btn-primary text-xs px-5 py-2.5 mt-5">
-                Open Workspace →
-              </Link>
             </div>
           ) : (
             <form onSubmit={handleSignup} className="space-y-3">
               <input
                 type="text"
-                placeholder="Your name"
+                placeholder="Your name (optional)"
                 value={signupData.name}
                 onChange={(e) => setSignupData((d) => ({ ...d, name: e.target.value }))}
                 className="w-full px-4 py-3 rounded-xl bg-white border border-slate-200 text-sm focus:outline-none focus:border-indigo-400 focus:ring-2 focus:ring-indigo-100"
@@ -1319,8 +1652,8 @@ export default function HomePage() {
       </section>
 
       {/* ── FAQ Accordion ──────────────────────────────────────────── */}
-      <section id="faq" className="max-w-3xl mx-auto px-5 pb-24 lum-reveal">
-        <div className="text-center mb-8">
+      <section id="faq" className="max-w-3xl mx-auto px-5 pb-24">
+        <div className="text-center mb-8 lum-sec-head">
           <p className="text-[11px] font-bold uppercase tracking-wider text-indigo-600 mb-2">
             Questions
           </p>
@@ -1329,7 +1662,7 @@ export default function HomePage() {
           </h2>
         </div>
 
-        <div className="space-y-3">
+        <div className="space-y-3 lum-stagger">
           {FAQS.map((item, idx) => {
             const isOpen = openFaq === idx;
             return (
@@ -1363,7 +1696,7 @@ export default function HomePage() {
       <footer className="max-w-6xl mx-auto px-5 pb-12">
         <div className="lum-card p-8 sm:p-10">
           <div className="grid grid-cols-1 md:grid-cols-12 gap-8 pb-8 border-b border-slate-100">
-            <div className="md:col-span-5">
+            <div className="md:col-span-4">
               <Link href="/" className="inline-flex items-center gap-2.5 mb-3">
                 <span className="w-8 h-8 rounded-full bg-gradient-to-br from-blue-600 to-violet-600 text-white flex items-center justify-center text-xs font-extrabold">
                   D
@@ -1376,18 +1709,18 @@ export default function HomePage() {
                 {ACTIVE_TOOLS.length} local-first PDF tools in one clean workspace. Browser-side
                 edits never upload; server files auto-purge in 10 minutes.
               </p>
-              <div className="inline-flex items-center gap-2 mt-4 px-3 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-[11px] font-semibold text-emerald-700">
-                <span className="w-2 h-2 rounded-full bg-emerald-500" />
+              <div className="inline-flex items-center gap-2 mt-4 px-3 py-1 rounded-full bg-indigo-50 border border-indigo-200 text-[11px] font-semibold text-indigo-700">
+                <span className="w-2 h-2 rounded-full bg-indigo-500" />
                 All PDF engines operational
               </div>
             </div>
 
             <div className="md:col-span-2">
               <h4 className="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-3">
-                Popular Tools
+                Popular PDF Tools
               </h4>
               <div className="flex flex-col gap-2 text-xs text-slate-600 font-medium">
-                {["merge-pdf", "compress-pdf", "pdf-to-word", "split-pdf", "ocr-pdf", "sign-pdf"].map(
+                {["merge-pdf", "compress-pdf", "pdf-to-word", "split-pdf", "ocr-pdf", "esign-pdf"].map(
                   (slug) => (
                     <Link key={slug} href={`/${slug}`} className="hover:text-indigo-600">
                       {titleFromSlug(slug)}
@@ -1399,17 +1732,32 @@ export default function HomePage() {
 
             <div className="md:col-span-2">
               <h4 className="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-3">
-                Product
+                Image Tools
               </h4>
               <div className="flex flex-col gap-2 text-xs text-slate-600 font-medium">
-                <a href="#tools" className="hover:text-indigo-600">All Tools</a>
-                <Link href="/dashboard" className="hover:text-indigo-600">Dashboard</Link>
-                <Link href="/dashboard/signatures" className="hover:text-indigo-600">Signatures</Link>
-                <Link href="/dashboard/security" className="hover:text-indigo-600">Privacy Controls</Link>
+                {["compress-image", "remove-background", "photo-editor", "resize-image", "blur-face", "html-to-image"].map(
+                  (slug) => (
+                    <Link key={slug} href={`/${slug}`} className="hover:text-indigo-600">
+                      {IMAGE_TOOLS.find(t => t.slug === slug)?.name ?? titleFromSlug(slug)}
+                    </Link>
+                  )
+                )}
               </div>
             </div>
 
-            <div className="md:col-span-3">
+            <div className="md:col-span-2">
+              <h4 className="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-3">
+                Product
+              </h4>
+              <div className="flex flex-col gap-2 text-xs text-slate-600 font-medium">
+                <a href="#tools" className="hover:text-indigo-600">All PDF Tools</a>
+                <a href="#image-tools" className="hover:text-indigo-600">All Image Tools</a>
+                <Link href="/dashboard" className="hover:text-indigo-600">Dashboard</Link>
+                <Link href="/dashboard/signatures" className="hover:text-indigo-600">Signatures</Link>
+              </div>
+            </div>
+
+            <div className="md:col-span-2">
               <h4 className="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-3">
                 Legal & Trust
               </h4>
@@ -1494,14 +1842,14 @@ export default function HomePage() {
           onClick={() => setSecurityModalOpen(false)}
         >
           <div
-            className="lum-modal-flip w-full max-w-md rounded-3xl bg-white border border-emerald-100 shadow-2xl p-6 sm:p-7"
+            className="lum-modal-flip w-full max-w-md rounded-3xl bg-white border border-indigo-100 shadow-2xl p-6 sm:p-7"
             onClick={(e) => e.stopPropagation()}
             role="dialog"
             aria-modal="true"
             aria-label="Security architecture"
           >
             <div className="flex items-center justify-between mb-4">
-              <span className="inline-flex items-center gap-1.5 text-[11px] font-bold text-emerald-700 bg-emerald-50 px-3 py-1 rounded-full">
+              <span className="inline-flex items-center gap-1.5 text-[11px] font-bold text-indigo-700 bg-indigo-50 px-3 py-1 rounded-full">
                 ● Live Security Audit
               </span>
               <button
@@ -1550,7 +1898,7 @@ export default function HomePage() {
       {toast && (
         <div className="fixed bottom-5 right-5 z-[120] max-w-sm lum-toast-pop">
           <div className="flex items-start gap-3 px-4 py-3.5 rounded-2xl bg-white/95 backdrop-blur-xl border border-indigo-100 shadow-xl">
-            <span className="w-7 h-7 rounded-full bg-emerald-500 text-white text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">
+            <span className="w-7 h-7 rounded-full bg-indigo-500 text-white text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">
               ✓
             </span>
             <div className="min-w-0">

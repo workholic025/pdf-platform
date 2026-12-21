@@ -40,15 +40,15 @@ export default function PdfToExcelOcrPage() {
     <main className="tool-page">
       <div className="tool-breadcrumb"><Link href="/">DoxPDF</Link><span>›</span><span>PDF to Excel (OCR)</span></div>
       <div className="tool-shell">
-        <div className="tool-accent-bar" style={{ background: "linear-gradient(90deg,#10b981,#f59e0b)" }} />
+        <div className="tool-accent-bar" style={{ background: "linear-gradient(90deg,#6366f1,#4f46e5)" }} />
         <div className="tool-header">
-          <div className="tool-icon" style={{ background: "linear-gradient(135deg,#10b981,#f59e0b)" }}>
+          <div className="tool-icon" style={{ background: "linear-gradient(135deg,#6366f1,#4f46e5)" }}>
             <Table size={26} color="#fff" strokeWidth={2.2} />
           </div>
           <div className="tool-info">
             <h1>PDF to Excel (OCR)</h1>
-            <span className="tool-badge" style={{ background: "rgba(16,185,129,0.1)", color: "#10b981" }}>
-              <span style={{ width: 7, height: 7, borderRadius: "50%", background: "#10b981", flexShrink: 0 }} />
+            <span className="tool-badge" style={{ background: "rgba(99,102,241,0.1)", color: "#6366f1" }}>
+              <span style={{ width: 7, height: 7, borderRadius: "50%", background: "#6366f1", flexShrink: 0 }} />
               Server-side · Tesseract + XLSX
             </span>
             <p className="tool-desc">Table extraction with OCR for scanned PDF spreadsheets. Tesseract reads cell text even when there's no selectable layer.</p>
@@ -82,7 +82,7 @@ export default function PdfToExcelOcrPage() {
               </div>
             </div>
           )}
-          {state === "processing" && <div className="tool-progress"><div className="tool-progress-label"><span>Running OCR on tables (may take 30–60s)…</span></div><div className="tool-progress-track"><div className="tool-progress-fill indeterminate" style={{ background: "linear-gradient(90deg,#10b981,#f59e0b)" }} /></div></div>}
+          {state === "processing" && <div className="tool-progress"><div className="tool-progress-label"><span>Running OCR on tables (may take 30–60s)…</span></div><div className="tool-progress-track"><div className="tool-progress-fill indeterminate" style={{ background: "linear-gradient(90deg,#6366f1,#4f46e5)" }} /></div></div>}
           {state === "error" && err && <div className="tool-err"><AlertCircle size={16} />{err}</div>}
           {state === "done" && dlUrl && (
             <div className="tool-result">
@@ -93,15 +93,15 @@ export default function PdfToExcelOcrPage() {
               </div></div>
             </div>
           )}
-          {file && state !== "done" && <button className="tool-cta" onClick={handleConvert} disabled={state === "processing"} style={{ background: "linear-gradient(135deg,#10b981,#f59e0b)" }}>{state === "processing" ? <><span className="tool-spinner" />OCR + extracting…</> : "Extract to Excel →"}</button>}
-          {!file && <button className="tool-cta" disabled style={{ background: "linear-gradient(135deg,#10b981,#f59e0b)" }}>Select a scanned PDF</button>}
+          {file && state !== "done" && <button className="tool-cta" onClick={handleConvert} disabled={state === "processing"} style={{ background: "linear-gradient(135deg,#6366f1,#4f46e5)" }}>{state === "processing" ? <><span className="tool-spinner" />OCR + extracting…</> : "Extract to Excel →"}</button>}
+          {!file && <button className="tool-cta" disabled style={{ background: "linear-gradient(135deg,#6366f1,#4f46e5)" }}>Select a scanned PDF</button>}
           <p className="tool-priv">🔒 Processed via Tesseract OCR. File auto-deleted from server within 10 minutes.</p>
         </div>
       </div>
       <div className="tool-how">
         <h2 className="tool-how-title">How it works</h2>
         <div className="tool-steps">
-          {[{ n: "1", c: "#10b981", t: "Upload scanned PDF", d: "Drop a PDF with scanned tables — no text layer needed." }, { n: "2", c: "#f59e0b", t: "OCR reads cells", d: "Tesseract identifies table structure and reads each cell with OCR." }, { n: "3", c: "#2563eb", t: "Download Excel", d: "Get a .xlsx with all extracted tables, one per sheet." }].map(s => (
+          {[{ n: "1", c: "#6366f1", t: "Upload scanned PDF", d: "Drop a PDF with scanned tables — no text layer needed." }, { n: "2", c: "#6366f1", t: "OCR reads cells", d: "Tesseract identifies table structure and reads each cell with OCR." }, { n: "3", c: "#2563eb", t: "Download Excel", d: "Get a .xlsx with all extracted tables, one per sheet." }].map(s => (
             <div className="tool-step" key={s.n}><div className="tool-step-n" style={{ background: s.c }}>{s.n}</div><h3>{s.t}</h3><p>{s.d}</p></div>
           ))}
         </div>

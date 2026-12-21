@@ -9,7 +9,7 @@ import { useAuth } from "@/contexts/AuthContext";
 function LoginForm() {
   const router = useRouter();
   const params = useSearchParams();
-  const { login, loginWithGoogle, loginWith2FA } = useAuth();
+  const { user, loading: authLoading, login, loginWithGoogle, loginWith2FA } = useAuth();
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -21,7 +21,17 @@ function LoginForm() {
   const [pendingToken, setPendingToken] = useState("");
   const [totpCode, setTotpCode] = useState("");
 
-  const nextPath = params.get("next") ?? "/dashboard";
+  // Validate next param: must be a relative path (starts with /, no //)
+  const rawNext = params.get("next") ?? "";
+  const nextPath = rawNext.startsWith("/") && !rawNext.startsWith("//") ? rawNext : "/dashboard";
+
+  // Prefetch destination so post-login navigation is instant
+  useEffect(() => { router.prefetch(nextPath); }, [nextPath, router]);
+
+  // Redirect if already logged in — only after session verification completes
+  useEffect(() => {
+    if (!authLoading && user) router.replace(nextPath);
+  }, [authLoading, user, nextPath, router]);
 
   useEffect(() => {
     const googleClientId = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID;
@@ -64,7 +74,7 @@ function LoginForm() {
         setPendingToken(result.pending_token);
         setTotpMode(true);
       } else {
-        router.push(nextPath);
+        router.replace(nextPath);
       }
     } catch (e) {
       setErr(e instanceof Error ? e.message : "Login failed");
@@ -79,13 +89,17 @@ function LoginForm() {
     setErr("");
     try {
       await loginWith2FA(pendingToken, totpCode);
-      router.push(nextPath);
+      router.replace(nextPath);
     } catch (e) {
       setErr(e instanceof Error ? e.message : "Invalid code");
     } finally {
       setLoading(false);
     }
   };
+
+  // All hooks are above. Render nothing while session is being verified to
+  // avoid a form flash that immediately redirects on page load.
+  if (authLoading) return null;
 
   return (
     <div className="auth-page">

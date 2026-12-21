@@ -68,7 +68,8 @@ class TotpDisableRequest(BaseModel):
 
 class TotpValidateRequest(BaseModel):
     pending_token: str
-    code: str
+    code: str = ""
+    backup_code: str | None = None
 
 
 class UserOut(BaseModel):
@@ -105,6 +106,7 @@ class AccessTokenResponse(BaseModel):
 class TotpSetupResponse(BaseModel):
     secret: str
     uri: str
+    backup_codes: list[str] = []
 
 
 class UsageStatsOut(BaseModel):

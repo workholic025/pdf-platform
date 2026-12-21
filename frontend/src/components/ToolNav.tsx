@@ -4,7 +4,8 @@ import { useState, useRef, useEffect } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ACTIVE_TOOLS, PdfToolItem } from "@/config/tools";
-import { ChevronDown, X, Menu, LogIn, LayoutDashboard, LogOut, User, Shield, Grid3X3 } from "lucide-react";
+import { IMAGE_TOOLS, ImageCategory } from "@/config/image-tools";
+import { ChevronDown, X, Menu, LogIn, LayoutDashboard, LogOut, User, Shield, Grid3X3, ImageIcon } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 
 const CATS: Array<{ key: PdfToolItem["category"]; label: string; color: string }> = [
@@ -17,6 +18,14 @@ const CATS: Array<{ key: PdfToolItem["category"]; label: string; color: string }
   { key: "EXTRACT & WORKFLOW", label: "Extract",     color: "#0ea5e9" },
 ];
 
+const IMG_CATS: Array<{ key: ImageCategory; label: string; color: string }> = [
+  { key: "EDIT",     label: "Edit",     color: "#ec4899" },
+  { key: "CONVERT",  label: "Convert",  color: "#059669" },
+  { key: "OPTIMIZE", label: "Optimize", color: "#7c3aed" },
+  { key: "CREATE",   label: "Create",   color: "#f59e0b" },
+  { key: "AI",       label: "AI Tools", color: "#10b981" },
+];
+
 const APP_GRID = [
   { href: "/dashboard",          label: "Dashboard",  icon: "📊" },
   { href: "/#features",          label: "Features",   icon: "⚡" },
@@ -27,20 +36,24 @@ const APP_GRID = [
 ];
 
 export default function ToolNav() {
-  const { user, logout } = useAuth();
+  const { user, loading: authLoading, logout } = useAuth();
   const router = useRouter();
-  const [ddOpen,     setDdOpen]     = useState(false);
-  const [mobOpen,    setMobOpen]    = useState(false);
-  const [activeCat,  setActiveCat]  = useState<PdfToolItem["category"]>("ORGANIZE");
-  const [avatarOpen, setAvatarOpen] = useState(false);
-  const [gridOpen,   setGridOpen]   = useState(false);
+  const [ddOpen,      setDdOpen]      = useState(false);
+  const [imgDdOpen,   setImgDdOpen]   = useState(false);
+  const [mobOpen,     setMobOpen]     = useState(false);
+  const [activeCat,   setActiveCat]   = useState<PdfToolItem["category"]>("ORGANIZE");
+  const [activeImgCat, setActiveImgCat] = useState<ImageCategory>("EDIT");
+  const [avatarOpen,  setAvatarOpen]  = useState(false);
+  const [gridOpen,    setGridOpen]    = useState(false);
   const ddRef     = useRef<HTMLDivElement>(null);
+  const imgDdRef  = useRef<HTMLDivElement>(null);
   const avatarRef = useRef<HTMLDivElement>(null);
   const gridRef   = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const h = (e: MouseEvent) => {
       if (ddRef.current && !ddRef.current.contains(e.target as Node)) setDdOpen(false);
+      if (imgDdRef.current && !imgDdRef.current.contains(e.target as Node)) setImgDdOpen(false);
       if (avatarRef.current && !avatarRef.current.contains(e.target as Node)) setAvatarOpen(false);
       if (gridRef.current && !gridRef.current.contains(e.target as Node)) setGridOpen(false);
     };
@@ -58,7 +71,7 @@ export default function ToolNav() {
 
   const handleLogout = async () => {
     await logout();
-    router.push("/login");
+    router.push("/");
   };
 
   const avatarLetter = user?.full_name?.[0]?.toUpperCase() ?? user?.email?.[0]?.toUpperCase() ?? "U";
@@ -78,9 +91,9 @@ export default function ToolNav() {
           </Link>
 
           {/* Desktop centre links */}
-          <div className="hidden md:flex items-center gap-6" ref={ddRef}>
+          <div className="hidden md:flex items-center gap-6">
             {/* PDF Tools dropdown */}
-            <div className="relative">
+            <div className="relative" ref={ddRef}>
               <button
                 type="button"
                 onClick={() => setDdOpen(v => !v)}
@@ -132,13 +145,72 @@ export default function ToolNav() {
               )}
             </div>
 
+            {/* Image Tools dropdown */}
+            <div className="relative" ref={imgDdRef}>
+              <button
+                type="button"
+                onClick={() => { setImgDdOpen(v => !v); setDdOpen(false); }}
+                className="flex items-center gap-1.5 text-sm font-semibold text-slate-600 hover:text-green-600 transition-colors cursor-pointer"
+              >
+                <ImageIcon size={13} />
+                Image Tools
+                <ChevronDown size={13} className={`transition-transform duration-200 ${imgDdOpen ? "rotate-180" : ""}`} />
+              </button>
+
+              {imgDdOpen && (
+                <div
+                  className="absolute left-0 top-10 z-50 rounded-2xl border border-slate-200/80 shadow-2xl overflow-hidden"
+                  style={{ width: 520, background: "rgba(255,255,255,0.98)", backdropFilter: "blur(20px)", animation: "lum-fade-up 0.18s cubic-bezier(0.22,1,0.36,1) both" }}
+                >
+                  {/* Category tabs */}
+                  <div style={{ display: "flex", gap: 2, padding: "12px 12px 0", borderBottom: "1px solid #f1f5f9" }}>
+                    {IMG_CATS.map(cat => {
+                      const isActive = cat.key === activeImgCat;
+                      return (
+                        <button key={cat.key} type="button" onMouseEnter={() => setActiveImgCat(cat.key)} onClick={() => setActiveImgCat(cat.key)}
+                          style={{ fontSize: 11, fontWeight: 700, padding: "7px 10px", borderRadius: "9px 9px 0 0", border: "none", cursor: "pointer", transition: "all 140ms",
+                            color: isActive ? cat.color : "#64748b", background: isActive ? `${cat.color}0f` : "transparent",
+                            borderBottom: isActive ? `2px solid ${cat.color}` : "2px solid transparent", whiteSpace: "nowrap" }}>
+                          {cat.label}
+                        </button>
+                      );
+                    })}
+                  </div>
+                  {/* Tools grid */}
+                  <div style={{ padding: "14px 16px 10px" }}>
+                    <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: "2px 12px" }}>
+                      {IMAGE_TOOLS.filter(t => t.category === activeImgCat).map(t => {
+                        const catColor = IMG_CATS.find(c => c.key === activeImgCat)?.color ?? "#10b981";
+                        return (
+                          <Link key={t.slug} href={`/${t.slug}`} onClick={() => setImgDdOpen(false)}
+                            style={{ fontSize: 12.5, fontWeight: 500, color: "#334155", padding: "6px 8px", borderRadius: 8, textDecoration: "none", display: "flex", alignItems: "center", gap: 6, transition: "all 120ms", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}
+                            onMouseEnter={e => { (e.currentTarget as HTMLElement).style.background = `${catColor}0d`; (e.currentTarget as HTMLElement).style.color = catColor; }}
+                            onMouseLeave={e => { (e.currentTarget as HTMLElement).style.background = "transparent"; (e.currentTarget as HTMLElement).style.color = "#334155"; }}>
+                            <span style={{ width: 5, height: 5, borderRadius: "50%", background: catColor, flexShrink: 0, opacity: 0.7 }} />
+                            {t.name}
+                          </Link>
+                        );
+                      })}
+                    </div>
+                  </div>
+                  {/* Footer */}
+                  <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "10px 16px 12px", borderTop: "1px solid #f1f5f9", background: "#f0fdf4" }}>
+                    <span style={{ fontSize: 11, color: "#94a3b8", fontWeight: 500 }}>{IMAGE_TOOLS.length} tools · free &amp; unlimited</span>
+                    <Link href="/#image-tools" onClick={() => setImgDdOpen(false)} className="lum-btn-primary text-xs px-4 py-2" style={{ background: "linear-gradient(135deg,#059669,#10b981)" }}>View All</Link>
+                  </div>
+                </div>
+              )}
+            </div>
+
             <Link href="/#features" className="text-sm font-medium text-slate-500 hover:text-indigo-600 transition-colors">Features</Link>
             <Link href="/#faq" className="text-sm font-medium text-slate-500 hover:text-indigo-600 transition-colors">FAQ</Link>
           </div>
 
           {/* Desktop auth section */}
           <div className="hidden md:flex items-center gap-2">
-            {user ? (
+            {authLoading ? (
+              <div style={{ width: 72, height: 32, borderRadius: 999, background: "rgba(0,0,0,0.05)" }} />
+            ) : user ? (
               <>
                 {/* 9-dot app grid */}
                 <div className="relative" ref={gridRef}>
@@ -242,7 +314,7 @@ export default function ToolNav() {
             </button>
           </div>
 
-          {user ? (
+          {!authLoading && user ? (
             <div className="mob-nav-auth">
               <div style={{ display: "flex", alignItems: "center", gap: 10, padding: "0 16px 12px" }}>
                 <div className="w-9 h-9 rounded-full bg-gradient-to-br from-indigo-500 to-violet-600 text-white flex items-center justify-center text-sm font-bold">
@@ -267,8 +339,25 @@ export default function ToolNav() {
           )}
 
           <div className="mob-nav-cats">
+            <p style={{ fontSize: 10, fontWeight: 800, color: "#94a3b8", textTransform: "uppercase", letterSpacing: "0.1em", padding: "0 4px 8px" }}>PDF Tools</p>
             {CATS.map(cat => {
               const tools = ACTIVE_TOOLS.filter(t => t.category === cat.key);
+              return (
+                <div key={cat.key}>
+                  <p className="mob-nav-cat-head" style={{ color: cat.color }}>{cat.label}</p>
+                  <div className="mob-nav-cat-grid">
+                    {tools.map(t => (
+                      <Link key={t.slug} href={`/${t.slug}`} className="mob-nav-tool" onClick={() => setMobOpen(false)}>
+                        {t.name}
+                      </Link>
+                    ))}
+                  </div>
+                </div>
+              );
+            })}
+            <p style={{ fontSize: 10, fontWeight: 800, color: "#94a3b8", textTransform: "uppercase", letterSpacing: "0.1em", padding: "12px 4px 8px", borderTop: "1px solid #f1f5f9", marginTop: 8 }}>Image Tools</p>
+            {IMG_CATS.map(cat => {
+              const tools = IMAGE_TOOLS.filter(t => t.category === cat.key);
               return (
                 <div key={cat.key}>
                   <p className="mob-nav-cat-head" style={{ color: cat.color }}>{cat.label}</p>

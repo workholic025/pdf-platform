@@ -8,6 +8,7 @@ import {
   CreditCard, LogOut, ChevronRight, Menu, X, Zap, FileText,
   PenTool, BookOpen, Send, Inbox, CheckSquare, LayoutTemplate,
   Contact, Bell, Globe, Workflow, MapPin, Receipt, Building2,
+  History, BarChart2,
 } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 
@@ -28,9 +29,11 @@ const NAV: Array<{ section: string; items: NavItem[] }> = [
   {
     section: "Account",
     items: [
-      { href: "/dashboard/profile", label: "Profile", icon: <User size={16} /> },
-      { href: "/dashboard/security", label: "Security", icon: <Shield size={16} /> },
-      { href: "/dashboard/teams", label: "Teams", icon: <Users size={16} /> },
+      { href: "/dashboard/profile",  label: "Profile",       icon: <User size={16} /> },
+      { href: "/dashboard/security", label: "Security",      icon: <Shield size={16} /> },
+      { href: "/dashboard/history",  label: "Task History",  icon: <History size={16} /> },
+      { href: "/dashboard/usage",    label: "Usage",         icon: <BarChart2 size={16} /> },
+      { href: "/dashboard/teams",    label: "Teams",         icon: <Users size={16} /> },
     ],
   },
   {
@@ -70,10 +73,18 @@ const PLAN_COLORS: Record<string, string> = {
 };
 
 export default function DashboardLayout({ children }: { children: React.ReactNode }) {
-  const { user, logout } = useAuth();
+  const { user, loading, logout } = useAuth();
   const pathname = usePathname();
   const router = useRouter();
   const [mobOpen, setMobOpen] = useState(false);
+
+  // Client-side auth guard — middleware can't see the HttpOnly refresh cookie
+  // (it has path="/api/v1/auth" on the backend), so this is the authoritative check.
+  useEffect(() => {
+    if (!loading && !user) {
+      router.replace(`/login?next=${encodeURIComponent(pathname)}`);
+    }
+  }, [loading, user, router, pathname]);
 
   useEffect(() => {
     setMobOpen(false);
@@ -84,23 +95,32 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
     return () => { document.body.style.overflow = ""; };
   }, [mobOpen]);
 
-  const handleLogout = async () => {
-    await logout();
-    router.push("/login");
+  const handleLogout = () => {
+    logout();
+    router.push("/");
   };
 
   const avatarLetter = user?.full_name?.[0]?.toUpperCase() ?? user?.email?.[0]?.toUpperCase() ?? "U";
   const planColor = PLAN_COLORS[user?.plan_tier ?? "free"] ?? "#64748b";
+
+  const planTier = user?.plan_tier ?? "free";
+  const planLabel = planTier.charAt(0).toUpperCase() + planTier.slice(1);
 
   const SidebarContent = () => (
     <div className="dash-sidebar-inner">
       {/* Logo */}
       <Link href="/" className="dash-sidebar-logo">
         <span className="dash-sidebar-logo-icon">D</span>
-        <span>Dox<span style={{ color: "#4f46e5" }}>PDF</span></span>
+        <span className="dash-sidebar-logo-text">Dox<span>PDF</span></span>
       </Link>
 
-      {/* User avatar section */}
+      {/* Status line */}
+      <div className="dash-sidebar-status">
+        <span className="dash-sidebar-status-dot"/>
+        <span>All systems operational</span>
+      </div>
+
+      {/* User block */}
       <div className="dash-user-block">
         <div className="dash-avatar" style={{ background: planColor }}>
           {user?.avatar_url ? (
@@ -112,8 +132,8 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
         <div className="dash-user-info">
           <span className="dash-user-name">{user?.full_name ?? user?.email?.split("@")[0] ?? "User"}</span>
           <span className="dash-user-email">{user?.email}</span>
-          <span className="dash-plan-badge" style={{ background: `${planColor}18`, color: planColor }}>
-            {(user?.plan_tier ?? "free").charAt(0).toUpperCase() + (user?.plan_tier ?? "free").slice(1)}
+          <span className="dash-plan-badge" style={{ borderColor: `${planColor}60`, color: planColor, background: `${planColor}18` }}>
+            {planLabel}
           </span>
         </div>
       </div>
@@ -141,11 +161,17 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
         ))}
       </nav>
 
-      {/* Bottom actions */}
+      {/* Footer */}
       <div className="dash-sidebar-footer">
+        {planTier === "free" && (
+          <Link href="/dashboard/billing/plans" className="dash-footer-upgrade">
+            <Zap size={13} />
+            <span>Upgrade to Pro</span>
+          </Link>
+        )}
         <Link href="/" className="dash-footer-link">
           <FileText size={14} />
-          <span>PDF Tools</span>
+          <span>All Tools</span>
         </Link>
         <button className="dash-logout-btn" onClick={handleLogout}>
           <LogOut size={14} />

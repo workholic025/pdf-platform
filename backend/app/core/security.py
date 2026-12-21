@@ -74,3 +74,25 @@ def hash_refresh_token(token: str) -> str:
 
 def generate_reset_token() -> str:
     return secrets.token_urlsafe(32)
+
+
+def generate_verification_token() -> str:
+    return secrets.token_urlsafe(32)
+
+
+def generate_backup_codes() -> tuple[list[str], list[str]]:
+    """Return (plain_codes, hashed_codes). Plain codes are shown once; hashed are stored."""
+    plain = [
+        secrets.token_hex(4).upper() + "-" + secrets.token_hex(4).upper()
+        for _ in range(8)
+    ]
+    hashed = [hashlib.sha256(c.encode()).hexdigest() for c in plain]
+    return plain, hashed
+
+
+def consume_backup_code(code: str, stored_hashes: list) -> list | None:
+    """Return updated hash list with the matched code removed, or None if no match."""
+    target = hashlib.sha256(code.strip().upper().encode()).hexdigest()
+    if target in stored_hashes:
+        return [h for h in stored_hashes if h != target]
+    return None

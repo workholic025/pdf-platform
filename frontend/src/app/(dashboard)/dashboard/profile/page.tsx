@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import { Save, Loader2, Trash2, AlertTriangle } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { dashApi } from "@/lib/auth-api";
@@ -18,6 +19,7 @@ const LANGUAGES = [
 
 export default function ProfilePage() {
   const { user, updateUser, logout } = useAuth();
+  const router = useRouter();
   const [fullName, setFullName] = useState(user?.full_name ?? "");
   const [language, setLanguage] = useState(user?.preferred_language ?? "en");
   const [saving, setSaving] = useState(false);
@@ -47,7 +49,8 @@ export default function ProfilePage() {
     setDeleting(true);
     try {
       await dashApi.deleteAccount();
-      await logout();
+      logout();
+      router.replace("/");
     } catch (e) {
       setErr(e instanceof Error ? e.message : "Delete failed");
       setDeleting(false);

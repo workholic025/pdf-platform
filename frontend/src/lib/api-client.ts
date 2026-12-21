@@ -1,10 +1,10 @@
+import { getAccessToken } from "@/lib/auth-api";
+
 const API_BASE = (process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000/api/v1");
 const BACKEND_ORIGIN = API_BASE.replace(/\/api\/v1\/?$/, "");
 
 async function post(endpoint: string, body: FormData) {
-  // localStorage मधून लॉगिन टोकन घेणे
-  const token =
-    typeof window !== "undefined" ? localStorage.getItem("doxpdf_token") : null;
+  const token = getAccessToken();
 
   const headers: Record<string, string> = {};
   if (token) {
@@ -26,15 +26,40 @@ async function post(endpoint: string, body: FormData) {
 
 export function getDownloadUrl(path: string): string {
   if (path.startsWith("http")) return path;
-  // Backend returns paths like /api/v1/tasks/{id}/download — prepend origin
-  return `${BACKEND_ORIGIN}${path}`;
+  const base = `${BACKEND_ORIGIN}${path}`;
+  const token = getAccessToken();
+  return token ? `${base}?token=${encodeURIComponent(token)}` : base;
+}
+
+export async function downloadWithAuth(url: string, filename: string): Promise<void> {
+  const token = getAccessToken();
+  const headers: Record<string, string> = {};
+  if (token) headers["Authorization"] = `Bearer ${token}`;
+
+  const res = await fetch(url, { headers });
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    throw new Error(err.detail || `Download failed (${res.status})`);
+  }
+  const blob = await res.blob();
+  const blobUrl = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = blobUrl;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(blobUrl), 10_000);
 }
 
 // ── OPTIMIZE ────────────────────────────────────────────────
-export async function compressPdfRemote(file: File, targetKb?: number) {
+export async function compressPdfRemote(
+  file: File,
+  quality: "high" | "recommended" | "extreme" = "recommended",
+) {
   const fd = new FormData();
   fd.append("file", file);
-  if (targetKb) fd.append("target_kb", String(targetKb));
+  fd.append("quality", quality);
   return post("compress", fd);
 }
 
@@ -74,9 +99,34 @@ export async function excelToPdf(file: File) {
   return post("excel-to-pdf", fd);
 }
 
-export async function webToPdf(url: string) {
-  const fd = new FormData(); fd.append("url", url);
+export async function webToPdf(
+  url: string,
+  opts: { viewportWidth?: number; viewportHeight?: number; pageFormat?: string; landscape?: boolean } = {},
+) {
+  const fd = new FormData();
+  fd.append("url", url);
+  if (opts.viewportWidth  != null) fd.append("viewport_width",  String(opts.viewportWidth));
+  if (opts.viewportHeight != null) fd.append("viewport_height", String(opts.viewportHeight));
+  if (opts.pageFormat     != null) fd.append("page_format",     opts.pageFormat);
+  if (opts.landscape      != null) fd.append("landscape",       String(opts.landscape));
   return post("web-to-pdf", fd);
+}
+
+export async function webPreview(url: string, width = 1280, height = 800): Promise<string> {
+  const token = getAccessToken();
+  const headers: Record<string, string> = {};
+  if (token) headers["Authorization"] = `Bearer ${token}`;
+
+  const params = new URLSearchParams({ url, width: String(width), height: String(height) });
+  const res = await fetch(`${API_BASE}/tasks/web-preview?${params}`, { headers });
+
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    throw new Error(err.detail || `Preview failed (${res.status})`);
+  }
+
+  const blob = await res.blob();
+  return URL.createObjectURL(blob);
 }
 
 export async function scanToPdf(file: File) {

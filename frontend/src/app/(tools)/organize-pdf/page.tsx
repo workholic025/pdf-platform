@@ -114,7 +114,7 @@ export default function OrganizePdfPage() {
                     <div className="tool-page-card-num" style={{ background: removed.has(orig)?"#94a3b8":"linear-gradient(135deg,#2563eb,#4f46e5)" }}>{orig+1}</div>
                     <span className="flex-1 text-sm" style={{ textDecoration: removed.has(orig)?"line-through":"none" }}>Page {orig+1}</span>
                     <button className="tool-icon-btn" onClick={() => toggleRemove(orig)}
-                      style={{ color: removed.has(orig)?"#059669":"#f43f5e", borderColor: removed.has(orig)?"#059669":"#fca5a5" }}
+                      style={{ color: removed.has(orig)?"#4f46e5":"#4f46e5", borderColor: removed.has(orig)?"#4f46e5":"#fca5a5" }}
                       title={removed.has(orig)?"Restore":"Delete"}>
                       {removed.has(orig)?"↩":"✕"}
                     </button>

@@ -44,15 +44,15 @@ export default function ProtectPdfPage() {
     <main className="tool-page">
       <div className="tool-breadcrumb"><Link href="/">DoxPDF</Link><span>›</span><span>Protect PDF</span></div>
       <div className="tool-shell">
-        <div className="tool-accent-bar" style={{ background: "linear-gradient(90deg,#059669,#2563eb)" }} />
+        <div className="tool-accent-bar" style={{ background: "linear-gradient(90deg,#4f46e5,#2563eb)" }} />
         <div className="tool-header">
-          <div className="tool-icon" style={{ background: "linear-gradient(135deg,#059669,#2563eb)" }}>
+          <div className="tool-icon" style={{ background: "linear-gradient(135deg,#4f46e5,#2563eb)" }}>
             <Lock size={26} color="#fff" strokeWidth={2.2} />
           </div>
           <div className="tool-info">
             <h1>Protect PDF (AES-256)</h1>
-            <span className="tool-badge" style={{ background: "rgba(5,150,105,0.1)", color: "#059669" }}>
-              <span style={{ width: 7, height: 7, borderRadius: "50%", background: "#059669", flexShrink: 0 }} />
+            <span className="tool-badge" style={{ background: "rgba(79,70,229,0.1)", color: "#4f46e5" }}>
+              <span style={{ width: 7, height: 7, borderRadius: "50%", background: "#4f46e5", flexShrink: 0 }} />
               Server-side · pikepdf Encrypted
             </span>
             <p className="tool-desc">Encrypt PDFs with AES-256 passwords using pikepdf. Set both open and owner passwords with full permission controls.</p>
@@ -102,7 +102,7 @@ export default function ProtectPdfPage() {
               {passwordsMatch && <p className="text-xs text-green-600 mt-1">✓ Passwords match</p>}
             </div>
           )}
-          {state === "processing" && <div className="tool-progress"><div className="tool-progress-label"><span>Encrypting PDF…</span></div><div className="tool-progress-track"><div className="tool-progress-fill indeterminate" style={{ background: "linear-gradient(90deg,#059669,#2563eb)" }} /></div></div>}
+          {state === "processing" && <div className="tool-progress"><div className="tool-progress-label"><span>Encrypting PDF…</span></div><div className="tool-progress-track"><div className="tool-progress-fill indeterminate" style={{ background: "linear-gradient(90deg,#4f46e5,#2563eb)" }} /></div></div>}
           {state === "error" && err && <div className="tool-err"><AlertCircle size={16} />{err}</div>}
           {state === "done" && dlUrl && (
             <div className="tool-result">
@@ -113,15 +113,15 @@ export default function ProtectPdfPage() {
               </div></div>
             </div>
           )}
-          {file && state !== "done" && <button className="tool-cta" onClick={handleProtect} disabled={state === "processing" || !passwordsMatch} style={{ background: "linear-gradient(135deg,#059669,#2563eb)" }}>{state === "processing" ? <><span className="tool-spinner" />Encrypting…</> : "Encrypt PDF →"}</button>}
-          {!file && <button className="tool-cta" disabled style={{ background: "linear-gradient(135deg,#059669,#2563eb)" }}>Select a PDF first</button>}
+          {file && state !== "done" && <button className="tool-cta" onClick={handleProtect} disabled={state === "processing" || !passwordsMatch} style={{ background: "linear-gradient(135deg,#4f46e5,#2563eb)" }}>{state === "processing" ? <><span className="tool-spinner" />Encrypting…</> : "Encrypt PDF →"}</button>}
+          {!file && <button className="tool-cta" disabled style={{ background: "linear-gradient(135deg,#4f46e5,#2563eb)" }}>Select a PDF first</button>}
           <p className="tool-priv">🔒 Encrypted via pikepdf (AES-256). File auto-deleted from server within 10 minutes.</p>
         </div>
       </div>
       <div className="tool-how">
         <h2 className="tool-how-title">How it works</h2>
         <div className="tool-steps">
-          {[{ n: "1", c: "#059669", t: "Upload PDF", d: "Drop any PDF. Sent securely over HTTPS." }, { n: "2", c: "#2563eb", t: "Set password", d: "Enter a strong password. pikepdf encrypts with AES-256-CBC." }, { n: "3", c: "#4f46e5", t: "Download protected", d: "Anyone opening the PDF will need your password." }].map(s => (
+          {[{ n: "1", c: "#4f46e5", t: "Upload PDF", d: "Drop any PDF. Sent securely over HTTPS." }, { n: "2", c: "#2563eb", t: "Set password", d: "Enter a strong password. pikepdf encrypts with AES-256-CBC." }, { n: "3", c: "#4f46e5", t: "Download protected", d: "Anyone opening the PDF will need your password." }].map(s => (
             <div className="tool-step" key={s.n}><div className="tool-step-n" style={{ background: s.c }}>{s.n}</div><h3>{s.t}</h3><p>{s.d}</p></div>
           ))}
         </div>

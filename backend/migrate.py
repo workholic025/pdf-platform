@@ -19,7 +19,7 @@ ALTER_STATEMENTS = [
     "ALTER TABLE users ADD COLUMN IF NOT EXISTS is_active BOOLEAN NOT NULL DEFAULT TRUE",
     "ALTER TABLE users ADD COLUMN IF NOT EXISTS is_verified BOOLEAN NOT NULL DEFAULT FALSE",
     "ALTER TABLE users ADD COLUMN IF NOT EXISTS updated_at TIMESTAMPTZ DEFAULT NOW()",
-    # New auth/2FA/preferences fields
+    # Auth/2FA/preferences
     "ALTER TABLE users ADD COLUMN IF NOT EXISTS google_id VARCHAR(255) UNIQUE",
     "ALTER TABLE users ADD COLUMN IF NOT EXISTS totp_secret VARCHAR(64)",
     "ALTER TABLE users ADD COLUMN IF NOT EXISTS totp_enabled BOOLEAN NOT NULL DEFAULT FALSE",
@@ -28,6 +28,15 @@ ALTER_STATEMENTS = [
     "ALTER TABLE users ADD COLUMN IF NOT EXISTS reset_token VARCHAR(255)",
     "ALTER TABLE users ADD COLUMN IF NOT EXISTS reset_token_expires TIMESTAMPTZ",
     "CREATE INDEX IF NOT EXISTS ix_users_google_id ON users(google_id)",
+    # Email verification (added 2026-12-19)
+    "ALTER TABLE users ADD COLUMN IF NOT EXISTS verification_token VARCHAR(255)",
+    "ALTER TABLE users ADD COLUMN IF NOT EXISTS verification_token_expires TIMESTAMPTZ",
+    "CREATE INDEX IF NOT EXISTS ix_users_verification_token ON users(verification_token)",
+    # Brute-force lockout (added 2026-12-19)
+    "ALTER TABLE users ADD COLUMN IF NOT EXISTS failed_login_count INTEGER NOT NULL DEFAULT 0",
+    "ALTER TABLE users ADD COLUMN IF NOT EXISTS locked_until TIMESTAMPTZ",
+    # TOTP backup codes — stored as a JSONB array of SHA-256 hashes (added 2026-12-19)
+    "ALTER TABLE users ADD COLUMN IF NOT EXISTS totp_backup_codes JSONB NOT NULL DEFAULT '[]'",
 ]
 
 

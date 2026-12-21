@@ -7,9 +7,10 @@ import uuid
 from datetime import datetime, timezone
 
 from fastapi import APIRouter, Depends, HTTPException
-from sqlalchemy import select
+from sqlalchemy import String, cast, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.config import settings
 from app.core.deps import require_user
 from app.db.models import (
     ActivityLog,
@@ -22,6 +23,7 @@ from app.db.models import (
     TeamMember,
     User,
     UserPreferences,
+    UserSession,
     UserSignature,
     Workflow,
 )
@@ -84,6 +86,11 @@ async def update_profile(
 
 @router.delete("/profile")
 async def delete_account(user: User = Depends(require_user), db: AsyncSession = Depends(get_db)):
+    result = await db.execute(
+        select(UserSession).where(UserSession.user_id == user.id, UserSession.is_active == True)
+    )
+    for session in result.scalars().all():
+        session.is_active = False
     user.is_active = False
     user.email = f"deleted_{user.id}@deleted"
     await db.commit()
@@ -196,11 +203,23 @@ async def invite_member(
     db: AsyncSession = Depends(get_db),
 ):
     result = await db.execute(select(Team).where(Team.id == team_id, Team.owner_id == user.id))
-    if not result.scalar_one_or_none():
+    team = result.scalar_one_or_none()
+    if not team:
         raise HTTPException(404, "Team not found.")
     member = TeamMember(team_id=team_id, invited_email=body.email.lower(), role=body.role, status="pending")
     db.add(member)
     await db.commit()
+
+    from app.api.v1.auth import _send_email
+    invite_link = f"{settings.FRONTEND_URL}/dashboard/invitations"
+    sender_name = user.full_name or user.email
+    _send_email(
+        body.email.lower(),
+        f"You've been invited to join {team.name} on DoxPDF",
+        f"Hi,\n\n{sender_name} has invited you to join the team \"{team.name}\" on DoxPDF.\n\n"
+        f"Sign in or create an account to accept:\n{invite_link}\n\n"
+        f"— DoxPDF",
+    )
     return {"message": f"Invitation sent to {body.email}."}
 
 
@@ -291,11 +310,17 @@ async def get_sig_requests(
     user: User = Depends(require_user),
     db: AsyncSession = Depends(get_db),
 ):
-    q = select(SignatureRequest).where(SignatureRequest.sender_id == user.id)
+    if folder == "inbox":
+        # Recipients see requests where their email appears in recipients_json
+        q = select(SignatureRequest).where(
+            cast(SignatureRequest.recipients_json, String).ilike(f"%{user.email}%")
+        )
+    else:
+        q = select(SignatureRequest).where(SignatureRequest.sender_id == user.id)
+        if folder == "signed":
+            q = q.where(SignatureRequest.status == "completed")
     if status:
         q = q.where(SignatureRequest.status == status)
-    if folder == "signed":
-        q = q.where(SignatureRequest.status == "completed")
     result = await db.execute(q.order_by(SignatureRequest.created_at.desc()))
     return [SignatureRequestOut.model_validate(r) for r in result.scalars().all()]
 

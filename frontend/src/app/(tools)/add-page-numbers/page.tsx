@@ -52,15 +52,15 @@ export default function AddPageNumbersPage() {
     <main className="tool-page">
       <div className="tool-breadcrumb"><Link href="/">DoxPDF</Link><span>›</span><span>Add Page Numbers</span></div>
       <div className="tool-shell">
-        <div className="tool-accent-bar" style={{ background: "linear-gradient(90deg,#f43f5e,#ec4899)" }} />
+        <div className="tool-accent-bar" style={{ background: "linear-gradient(90deg,#4f46e5,#7c3aed)" }} />
         <div className="tool-header">
-          <div className="tool-icon" style={{ background: "linear-gradient(135deg,#f43f5e,#ec4899)" }}>
+          <div className="tool-icon" style={{ background: "linear-gradient(135deg,#4f46e5,#7c3aed)" }}>
             <Hash size={26} color="#fff" strokeWidth={2.2} />
           </div>
           <div className="tool-info">
             <h1>Add Page Numbers</h1>
-            <span className="tool-badge" style={{ background: "rgba(244,63,94,0.1)", color: "#f43f5e" }}>
-              <span style={{ width: 7, height: 7, borderRadius: "50%", background: "#f43f5e", flexShrink: 0 }} />
+            <span className="tool-badge" style={{ background: "rgba(79,70,229,0.1)", color: "#4f46e5" }}>
+              <span style={{ width: 7, height: 7, borderRadius: "50%", background: "#4f46e5", flexShrink: 0 }} />
               Browser-only · Zero upload
             </span>
             <p className="tool-desc">Insert page numbers with custom placement, start number, and prefix. Processed entirely in your browser.</p>
@@ -125,15 +125,15 @@ export default function AddPageNumbersPage() {
               </div></div>
             </div>
           )}
-          {file && state !== "done" && <button className="tool-cta" onClick={handleAdd} disabled={state === "processing"} style={{ background: "linear-gradient(135deg,#f43f5e,#ec4899)" }}>{state === "processing" ? <><span className="tool-spinner" />Adding…</> : "Add page numbers →"}</button>}
-          {!file && <button className="tool-cta" disabled style={{ background: "linear-gradient(135deg,#f43f5e,#ec4899)" }}>Select a PDF first</button>}
+          {file && state !== "done" && <button className="tool-cta" onClick={handleAdd} disabled={state === "processing"} style={{ background: "linear-gradient(135deg,#4f46e5,#7c3aed)" }}>{state === "processing" ? <><span className="tool-spinner" />Adding…</> : "Add page numbers →"}</button>}
+          {!file && <button className="tool-cta" disabled style={{ background: "linear-gradient(135deg,#4f46e5,#7c3aed)" }}>Select a PDF first</button>}
           <p className="tool-priv">🔒 Processed in-browser. No upload. No data retention.</p>
         </div>
       </div>
       <div className="tool-how">
         <h2 className="tool-how-title">How it works</h2>
         <div className="tool-steps">
-          {[{ n: "1", c: "#f43f5e", t: "Upload PDF", d: "Drop any PDF. Everything stays local in your browser." }, { n: "2", c: "#ec4899", t: "Configure numbering", d: "Choose position, start number, and optional prefix like 'Page '." }, { n: "3", c: "#a855f7", t: "Download", d: "Get your PDF with clean page numbers baked in." }].map(s => (
+          {[{ n: "1", c: "#4f46e5", t: "Upload PDF", d: "Drop any PDF. Everything stays local in your browser." }, { n: "2", c: "#7c3aed", t: "Configure numbering", d: "Choose position, start number, and optional prefix like 'Page '." }, { n: "3", c: "#a855f7", t: "Download", d: "Get your PDF with clean page numbers baked in." }].map(s => (
             <div className="tool-step" key={s.n}><div className="tool-step-n" style={{ background: s.c }}>{s.n}</div><h3>{s.t}</h3><p>{s.d}</p></div>
           ))}
         </div>

@@ -41,15 +41,15 @@ export default function UnlockPdfPage() {
     <main className="tool-page">
       <div className="tool-breadcrumb"><Link href="/">DoxPDF</Link><span>›</span><span>Unlock PDF</span></div>
       <div className="tool-shell">
-        <div className="tool-accent-bar" style={{ background: "linear-gradient(90deg,#f59e0b,#059669)" }} />
+        <div className="tool-accent-bar" style={{ background: "linear-gradient(90deg,#6366f1,#4f46e5)" }} />
         <div className="tool-header">
-          <div className="tool-icon" style={{ background: "linear-gradient(135deg,#f59e0b,#059669)" }}>
+          <div className="tool-icon" style={{ background: "linear-gradient(135deg,#6366f1,#4f46e5)" }}>
             <Unlock size={26} color="#fff" strokeWidth={2.2} />
           </div>
           <div className="tool-info">
             <h1>Unlock PDF</h1>
-            <span className="tool-badge" style={{ background: "rgba(245,158,11,0.1)", color: "#f59e0b" }}>
-              <span style={{ width: 7, height: 7, borderRadius: "50%", background: "#f59e0b", flexShrink: 0 }} />
+            <span className="tool-badge" style={{ background: "rgba(99,102,241,0.1)", color: "#6366f1" }}>
+              <span style={{ width: 7, height: 7, borderRadius: "50%", background: "#6366f1", flexShrink: 0 }} />
               Server-side · Auto-purged 10 min
             </span>
             <p className="tool-desc">Remove a known password from a PDF to restore full access. You must provide the correct password — this tool does not crack passwords.</p>
@@ -90,7 +90,7 @@ export default function UnlockPdfPage() {
               <p className="text-xs text-slate-400 mt-1">This tool removes an encryption password you already know. It cannot crack unknown passwords.</p>
             </div>
           )}
-          {state === "processing" && <div className="tool-progress"><div className="tool-progress-label"><span>Removing encryption…</span></div><div className="tool-progress-track"><div className="tool-progress-fill indeterminate" style={{ background: "linear-gradient(90deg,#f59e0b,#059669)" }} /></div></div>}
+          {state === "processing" && <div className="tool-progress"><div className="tool-progress-label"><span>Removing encryption…</span></div><div className="tool-progress-track"><div className="tool-progress-fill indeterminate" style={{ background: "linear-gradient(90deg,#6366f1,#4f46e5)" }} /></div></div>}
           {state === "error" && err && <div className="tool-err"><AlertCircle size={16} />{err}</div>}
           {state === "done" && dlUrl && (
             <div className="tool-result">
@@ -101,15 +101,15 @@ export default function UnlockPdfPage() {
               </div></div>
             </div>
           )}
-          {file && state !== "done" && <button className="tool-cta" onClick={handleUnlock} disabled={state === "processing" || !password} style={{ background: "linear-gradient(135deg,#f59e0b,#059669)" }}>{state === "processing" ? <><span className="tool-spinner" />Unlocking…</> : "Unlock PDF →"}</button>}
-          {!file && <button className="tool-cta" disabled style={{ background: "linear-gradient(135deg,#f59e0b,#059669)" }}>Select a protected PDF</button>}
+          {file && state !== "done" && <button className="tool-cta" onClick={handleUnlock} disabled={state === "processing" || !password} style={{ background: "linear-gradient(135deg,#6366f1,#4f46e5)" }}>{state === "processing" ? <><span className="tool-spinner" />Unlocking…</> : "Unlock PDF →"}</button>}
+          {!file && <button className="tool-cta" disabled style={{ background: "linear-gradient(135deg,#6366f1,#4f46e5)" }}>Select a protected PDF</button>}
           <p className="tool-priv">🔒 Processed via pikepdf. File auto-deleted from server within 10 minutes.</p>
         </div>
       </div>
       <div className="tool-how">
         <h2 className="tool-how-title">How it works</h2>
         <div className="tool-steps">
-          {[{ n: "1", c: "#f59e0b", t: "Upload protected PDF", d: "Drop the password-protected PDF." }, { n: "2", c: "#059669", t: "Enter password", d: "Provide the known password. pikepdf decrypts and strips protection." }, { n: "3", c: "#2563eb", t: "Download unlocked", d: "Get an open PDF with no password required to access." }].map(s => (
+          {[{ n: "1", c: "#6366f1", t: "Upload protected PDF", d: "Drop the password-protected PDF." }, { n: "2", c: "#4f46e5", t: "Enter password", d: "Provide the known password. pikepdf decrypts and strips protection." }, { n: "3", c: "#2563eb", t: "Download unlocked", d: "Get an open PDF with no password required to access." }].map(s => (
             <div className="tool-step" key={s.n}><div className="tool-step-n" style={{ background: s.c }}>{s.n}</div><h3>{s.t}</h3><p>{s.d}</p></div>
           ))}
         </div>

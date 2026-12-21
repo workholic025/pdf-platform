@@ -1,8 +1,7 @@
-"use client";
+﻿"use client";
 
 import React, { useState, useRef, useEffect, useCallback } from "react";
 import Link from "next/link";
-import * as pdfjs from "pdfjs-dist";
 import {
   Upload, X, Download, AlertCircle, ClipboardList,
   MousePointer, Type, CheckSquare, ChevronDown, PenLine,
@@ -11,7 +10,16 @@ import {
 } from "lucide-react";
 import CloudPickButtons from "@/components/CloudPickButtons";
 
-pdfjs.GlobalWorkerOptions.workerSrc = "/pdf.worker.min.mjs";
+// pdfjs-dist is loaded lazily on first use so the page compiles instantly
+let _pdfjsCache: typeof import("pdfjs-dist") | null = null;
+async function getPdfjs() {
+  if (!_pdfjsCache) {
+    const pdfjs = await import("pdfjs-dist");
+    pdfjs.GlobalWorkerOptions.workerSrc = "/pdf.worker.min.mjs";
+    _pdfjsCache = pdfjs;
+  }
+  return _pdfjsCache;
+}
 
 // ─── types ──────────────────────────────────────────────────────────────────
 
@@ -45,8 +53,8 @@ const KIND_LABEL: Record<FieldKind, string> = {
   dropdown: "Dropdown", radio: "Radio", signature: "Signature", label: "Label",
 };
 
-const TOOL_COLOR = "#f43f5e";
-const ACCENT = "linear-gradient(135deg,#f43f5e,#f97316)";
+const TOOL_COLOR = "#4f46e5";
+const ACCENT = "linear-gradient(135deg,#4f46e5,#6366f1)";
 
 // ─── toolbar button style helper ────────────────────────────────────────────
 function tb(active: boolean, accent = TOOL_COLOR): React.CSSProperties {
@@ -98,7 +106,7 @@ export default function PdfFormsPage() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const innerRef  = useRef<HTMLDivElement>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
-  const pdfDocRef = useRef<pdfjs.PDFDocumentProxy | null>(null);
+  const pdfDocRef = useRef<import("pdfjs-dist").PDFDocumentProxy | null>(null);
 
   // ── load PDF ──────────────────────────────────────────────────────────────
   const setFileInput = useCallback(async (f: File | null) => {
@@ -116,7 +124,8 @@ export default function PdfFormsPage() {
 
     try {
       const buf = await f.arrayBuffer();
-      const pdf = await pdfjs.getDocument({ data: buf }).promise;
+      const { getDocument } = await getPdfjs();
+      const pdf = await getDocument({ data: buf }).promise;
       pdfDocRef.current = pdf;
       setPageCount(pdf.numPages);
 
@@ -381,7 +390,7 @@ export default function PdfFormsPage() {
             </div>
             <div className="tool-info">
               <h1>PDF Forms</h1>
-              <span className="tool-badge" style={{ background: "rgba(244,63,94,0.1)", color: TOOL_COLOR }}>
+              <span className="tool-badge" style={{ background: "rgba(79,70,229,0.1)", color: TOOL_COLOR }}>
                 <span style={{ width:7, height:7, borderRadius:"50%", background: TOOL_COLOR, flexShrink:0 }} />
                 Browser-only · Zero upload
               </span>
@@ -489,7 +498,7 @@ export default function PdfFormsPage() {
               </span>
             )}
             {mode === "fill" && !hasExisting && (
-              <span style={{ fontSize:12, color:"#f97316", fontWeight:600 }}>
+              <span style={{ fontSize:12, color:"#64748b", fontWeight:600 }}>
                 No AcroForm fields detected — switch to Edit Form to create fields
               </span>
             )}
@@ -986,8 +995,8 @@ export default function PdfFormsPage() {
           <h2 className="tool-how-title">How it works</h2>
           <div className="tool-steps">
             {[
-              { n:"1", c:"#f43f5e", t:"Open any PDF", d:"Drop a PDF with existing AcroForm fields or a blank document." },
-              { n:"2", c:"#f97316", t:"Fill or design", d:"In Fill mode, type into detected fields. In Edit mode, drag to place text, checkbox, dropdown, and signature widgets." },
+              { n:"1", c:"#4f46e5", t:"Open any PDF", d:"Drop a PDF with existing AcroForm fields or a blank document." },
+              { n:"2", c:"#6366f1", t:"Fill or design", d:"In Fill mode, type into detected fields. In Edit mode, drag to place text, checkbox, dropdown, and signature widgets." },
               { n:"3", c:"#a855f7", t:"Save & download", d:"Click Save PDF — optionally flatten fields for a final, non-editable output." },
             ].map(s => (
               <div className="tool-step" key={s.n}>

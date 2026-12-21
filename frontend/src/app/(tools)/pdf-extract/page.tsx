@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useState, useRef } from "react";
 import Link from "next/link";
@@ -59,15 +59,15 @@ export default function PdfExtractPage() {
     <main className="tool-page">
       <div className="tool-breadcrumb"><Link href="/">DoxPDF</Link><span>›</span><span>PDF Extract</span></div>
       <div className="tool-shell">
-        <div className="tool-accent-bar" style={{ background: "linear-gradient(90deg,#0ea5e9,#10b981)" }} />
+        <div className="tool-accent-bar" style={{ background: "linear-gradient(90deg,#4f46e5,#6366f1)" }} />
         <div className="tool-header">
-          <div className="tool-icon" style={{ background: "linear-gradient(135deg,#0ea5e9,#10b981)" }}>
+          <div className="tool-icon" style={{ background: "linear-gradient(135deg,#4f46e5,#6366f1)" }}>
             <Download size={26} color="#fff" strokeWidth={2.2} />
           </div>
           <div className="tool-info">
             <h1>PDF Extract</h1>
-            <span className="tool-badge" style={{ background: "rgba(14,165,233,0.1)", color: "#0ea5e9" }}>
-              <span style={{ width: 7, height: 7, borderRadius: "50%", background: "#0ea5e9", flexShrink: 0 }} />
+            <span className="tool-badge" style={{ background: "rgba(79,70,229,0.1)", color: "#4f46e5" }}>
+              <span style={{ width: 7, height: 7, borderRadius: "50%", background: "#4f46e5", flexShrink: 0 }} />
               Server-side · pdfplumber
             </span>
             <p className="tool-desc">Pull text and tables from any PDF document. Returns structured JSON with per-page text content and extracted tables.</p>
@@ -105,7 +105,7 @@ export default function PdfExtractPage() {
           {state === "processing" && (
             <div className="tool-progress">
               <div className="tool-progress-label"><span>Extracting content…</span></div>
-              <div className="tool-progress-track"><div className="tool-progress-fill indeterminate" style={{ background: "linear-gradient(90deg,#0ea5e9,#10b981)" }} /></div>
+              <div className="tool-progress-track"><div className="tool-progress-fill indeterminate" style={{ background: "linear-gradient(90deg,#4f46e5,#6366f1)" }} /></div>
             </div>
           )}
           {state === "error" && err && <div className="tool-err"><AlertCircle size={16} />{err}</div>}
@@ -132,8 +132,8 @@ export default function PdfExtractPage() {
               <RelatedTools currentSlug="pdf-extract" />
             </div>
           )}
-          {file && state !== "done" && <button className="tool-cta" onClick={handleExtract} disabled={state === "processing"} style={{ background: "linear-gradient(135deg,#0ea5e9,#10b981)" }}>{state === "processing" ? <><span className="tool-spinner" />Extracting…</> : "Extract content →"}</button>}
-          {!file && <button className="tool-cta" disabled style={{ background: "linear-gradient(135deg,#0ea5e9,#10b981)" }}>Select a PDF first</button>}
+          {file && state !== "done" && <button className="tool-cta" onClick={handleExtract} disabled={state === "processing"} style={{ background: "linear-gradient(135deg,#4f46e5,#6366f1)" }}>{state === "processing" ? <><span className="tool-spinner" />Extracting…</> : "Extract content →"}</button>}
+          {!file && <button className="tool-cta" disabled style={{ background: "linear-gradient(135deg,#4f46e5,#6366f1)" }}>Select a PDF first</button>}
           <p className="tool-priv">🔒 Processed via pdfplumber. File auto-deleted from server within 10 minutes.</p>
 
           {history.length > 0 && (
@@ -160,7 +160,7 @@ export default function PdfExtractPage() {
       <div className="tool-how">
         <h2 className="tool-how-title">How it works</h2>
         <div className="tool-steps">
-          {[{ n: "1", c: "#0ea5e9", t: "Upload PDF", d: "Drop any PDF — text documents, reports, or mixed content." }, { n: "2", c: "#10b981", t: "pdfplumber extracts", d: "Text and table data are extracted page by page with structure preserved." }, { n: "3", c: "#059669", t: "Download JSON", d: "Get a structured JSON file with per-page text and table data." }].map(s => (
+          {[{ n: "1", c: "#4f46e5", t: "Upload PDF", d: "Drop any PDF — text documents, reports, or mixed content." }, { n: "2", c: "#6366f1", t: "pdfplumber extracts", d: "Text and table data are extracted page by page with structure preserved." }, { n: "3", c: "#4f46e5", t: "Download JSON", d: "Get a structured JSON file with per-page text and table data." }].map(s => (
             <div className="tool-step" key={s.n}><div className="tool-step-n" style={{ background: s.c }}>{s.n}</div><h3>{s.t}</h3><p>{s.d}</p></div>
           ))}
         </div>

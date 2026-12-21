@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useState, useRef, useEffect } from "react";
 import Link from "next/link";
@@ -44,7 +44,7 @@ const STAMP_CFG: Record<StampLabel, { color: string; display: string }> = {
 };
 
 const HL_COLORS  = ["#fef08a","#bbf7d0","#bfdbfe","#fecaca","#e9d5ff","#fed7aa"];
-const TEXT_COLORS = ["#000000","#1d4ed8","#15803d","#dc2626","#7c3aed","#d97706","#ffffff"];
+const TEXT_COLORS = ["#000000","#1d4ed8","#15803d","#dc2626","#7c3aed","#4338ca","#ffffff"];
 
 // ── Main component ────────────────────────────────────────────────────────────
 
@@ -231,19 +231,19 @@ export default function EditPdfPage() {
   });
 
   return (
-    <main className="tool-page" style={{ maxWidth: "none" }}>
+    <main className="tool-page" style={file ? { maxWidth: "none" } : undefined}>
       <div className="tool-breadcrumb"><Link href="/">DoxPDF</Link><span>›</span><span>Edit PDF</span></div>
 
-      <div className="tool-shell" style={{ maxWidth: "none" }}>
-        <div className="tool-accent-bar" style={{ background: "linear-gradient(90deg,#f43f5e,#7c3aed)" }} />
+      <div className="tool-shell" style={file ? { maxWidth: "none" } : undefined}>
+        <div className="tool-accent-bar" style={{ background: "linear-gradient(90deg,#4f46e5,#7c3aed)" }} />
         <div className="tool-header">
-          <div className="tool-icon" style={{ background: "linear-gradient(135deg,#f43f5e,#7c3aed)" }}>
+          <div className="tool-icon" style={{ background: "linear-gradient(135deg,#4f46e5,#7c3aed)" }}>
             <Edit3 size={26} color="#fff" strokeWidth={2.2} />
           </div>
           <div className="tool-info">
             <h1>Edit PDF</h1>
-            <span className="tool-badge" style={{ background:"rgba(244,63,94,0.1)", color:"#f43f5e" }}>
-              <span style={{ width:7, height:7, borderRadius:"50%", background:"#f43f5e", flexShrink:0 }} />
+            <span className="tool-badge" style={{ background:"rgba(79,70,229,0.1)", color:"#4f46e5" }}>
+              <span style={{ width:7, height:7, borderRadius:"50%", background:"#4f46e5", flexShrink:0 }} />
               Browser-only · Zero upload
             </span>
             <p className="tool-desc">Add text, highlights, stamps and shapes. Everything processed in-browser — your file never leaves your device.</p>
@@ -306,7 +306,7 @@ export default function EditPdfPage() {
                   <button onClick={()=>setTool("text")} style={tb(tool==="text")} title="Add Text">
                     <Type size={13}/> Text
                   </button>
-                  <button onClick={()=>setTool("highlight")} style={{ ...tb(tool==="highlight","#d97706"), background: tool==="highlight" ? "#fef3c7" : "rgba(255,255,255,0.7)" }} title="Highlight">
+                  <button onClick={()=>setTool("highlight")} style={{ ...tb(tool==="highlight","#4338ca"), background: tool==="highlight" ? "#fef3c7" : "rgba(255,255,255,0.7)" }} title="Highlight">
                     <span style={{ fontSize:14 }}>𝐇</span> Highlight
                   </button>
                   <button onClick={()=>setTool("rect")} style={tb(tool==="rect","#1d4ed8")} title="Rectangle">
@@ -315,7 +315,7 @@ export default function EditPdfPage() {
                   <button onClick={()=>setTool("whiteout")} style={tb(tool==="whiteout","#64748b")} title="Cover / Whiteout">
                     <Eraser size={13}/> Cover
                   </button>
-                  <button onClick={()=>setTool("stamp")} style={tb(tool==="stamp","#f43f5e")} title="Place Stamp">
+                  <button onClick={()=>setTool("stamp")} style={tb(tool==="stamp","#4f46e5")} title="Place Stamp">
                     <span style={{ fontSize:12, fontWeight:900 }}>✓</span> Stamp
                   </button>
                 </div>
@@ -708,7 +708,7 @@ export default function EditPdfPage() {
                                    : "Rectangle"}
                                 </span>
                                 <button onClick={e => { e.stopPropagation(); delEl(el.id); }}
-                                  style={{ background:"none", border:"none", cursor:"pointer", color:"#f43f5e", display:"flex", padding:2 }}>
+                                  style={{ background:"none", border:"none", cursor:"pointer", color:"#4f46e5", display:"flex", padding:2 }}>
                                   <Trash2 size={11}/>
                                 </button>
                               </div>
@@ -733,7 +733,7 @@ export default function EditPdfPage() {
                           display:"flex", alignItems:"center", justifyContent:"center", gap:8,
                           width:"100%", padding:"10px", borderRadius:9, border:"none",
                           cursor: allFilled>0?"pointer":"not-allowed",
-                          background: allFilled>0?"linear-gradient(135deg,#f43f5e,#7c3aed)":"#e2e8f0",
+                          background: allFilled>0?"linear-gradient(135deg,#4f46e5,#7c3aed)":"#e2e8f0",
                           color: allFilled>0?"#fff":"#94a3b8",
                           fontSize:13, fontWeight:800,
                           boxShadow: allFilled>0?"0 3px 14px rgba(124,58,237,0.3)":"none",
@@ -764,7 +764,7 @@ export default function EditPdfPage() {
               </div></div>
             </div>
           )}
-          {!file && <button className="tool-cta" disabled style={{ background:"linear-gradient(135deg,#f43f5e,#7c3aed)" }}>Select a PDF first</button>}
+          {!file && <button className="tool-cta" disabled style={{ background:"linear-gradient(135deg,#4f46e5,#7c3aed)" }}>Select a PDF first</button>}
           <p className="tool-priv" style={{ marginTop:20 }}>🔒 Processed in-browser. No upload. No data retention.</p>
         </div>
       </div>
@@ -773,7 +773,7 @@ export default function EditPdfPage() {
         <h2 className="tool-how-title">How it works</h2>
         <div className="tool-steps">
           {[
-            { n:"1", c:"#f43f5e", t:"Upload PDF",        d:"Drop any PDF — it stays entirely in your browser. Never uploaded." },
+            { n:"1", c:"#4f46e5", t:"Upload PDF",        d:"Drop any PDF — it stays entirely in your browser. Never uploaded." },
             { n:"2", c:"#7c3aed", t:"Add & Edit",        d:"Click to add text, drag to draw highlights or boxes, click to stamp. Style with the right panel." },
             { n:"3", c:"#2563eb", t:"Save & Download",   d:"Hit Save & Download to bake all edits into the PDF and download instantly." },
           ].map(s => (

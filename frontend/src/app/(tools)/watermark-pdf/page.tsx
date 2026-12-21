@@ -47,15 +47,15 @@ export default function WatermarkPdfPage() {
     <main className="tool-page">
       <div className="tool-breadcrumb"><Link href="/">DoxPDF</Link><span>›</span><span>Add Watermark</span></div>
       <div className="tool-shell">
-        <div className="tool-accent-bar" style={{ background: "linear-gradient(90deg,#f43f5e,#f97316)" }} />
+        <div className="tool-accent-bar" style={{ background: "linear-gradient(90deg,#4f46e5,#6366f1)" }} />
         <div className="tool-header">
-          <div className="tool-icon" style={{ background: "linear-gradient(135deg,#f43f5e,#f97316)" }}>
+          <div className="tool-icon" style={{ background: "linear-gradient(135deg,#4f46e5,#6366f1)" }}>
             <Droplets size={26} color="#fff" strokeWidth={2.2} />
           </div>
           <div className="tool-info">
             <h1>Add Watermark</h1>
-            <span className="tool-badge" style={{ background: "rgba(244,63,94,0.1)", color: "#f43f5e" }}>
-              <span style={{ width: 7, height: 7, borderRadius: "50%", background: "#f43f5e", flexShrink: 0 }} />
+            <span className="tool-badge" style={{ background: "rgba(79,70,229,0.1)", color: "#4f46e5" }}>
+              <span style={{ width: 7, height: 7, borderRadius: "50%", background: "#4f46e5", flexShrink: 0 }} />
               Browser-only · Zero upload
             </span>
             <p className="tool-desc">Stamp diagonal text watermarks on every page — custom text, opacity, angle, and font size. All in-browser.</p>
@@ -97,17 +97,17 @@ export default function WatermarkPdfPage() {
                 <div className="flex-1">
                   <div className="tool-slider-top"><span>Opacity</span><span className="font-bold text-rose-500">{opPct}%</span></div>
                   <input type="range" min={5} max={80} step={5} value={opPct} onChange={e => setOpacity(Number(e.target.value) / 100)} className="tool-slider"
-                    style={{ background: `linear-gradient(to right,#f43f5e ${opPct}%,#e2e8f0 ${opPct}%)` }} />
+                    style={{ background: `linear-gradient(to right,#4f46e5 ${opPct}%,#e2e8f0 ${opPct}%)` }} />
                 </div>
                 <div className="flex-1">
                   <div className="tool-slider-top"><span>Angle</span><span className="font-bold text-rose-500">{angle}°</span></div>
                   <input type="range" min={0} max={90} step={5} value={angle} onChange={e => setAngle(Number(e.target.value))} className="tool-slider"
-                    style={{ background: `linear-gradient(to right,#f97316 ${Math.round(angle/90*100)}%,#e2e8f0 ${Math.round(angle/90*100)}%)` }} />
+                    style={{ background: `linear-gradient(to right,#4f46e5 ${Math.round(angle/90*100)}%,#e2e8f0 ${Math.round(angle/90*100)}%)` }} />
                 </div>
                 <div className="flex-1">
                   <div className="tool-slider-top"><span>Font size</span><span className="font-bold text-rose-500">{fontSize}pt</span></div>
                   <input type="range" min={12} max={120} step={4} value={fontSize} onChange={e => setFontSize(Number(e.target.value))} className="tool-slider"
-                    style={{ background: `linear-gradient(to right,#ec4899 ${Math.round((fontSize-12)/108*100)}%,#e2e8f0 ${Math.round((fontSize-12)/108*100)}%)` }} />
+                    style={{ background: `linear-gradient(to right,#7c3aed ${Math.round((fontSize-12)/108*100)}%,#e2e8f0 ${Math.round((fontSize-12)/108*100)}%)` }} />
                 </div>
               </div>
             </div>
@@ -123,15 +123,15 @@ export default function WatermarkPdfPage() {
               </div></div>
             </div>
           )}
-          {file && state !== "done" && <button className="tool-cta" onClick={handleWatermark} disabled={state === "processing" || !text.trim()} style={{ background: "linear-gradient(135deg,#f43f5e,#f97316)" }}>{state === "processing" ? <><span className="tool-spinner" />Applying…</> : "Apply watermark →"}</button>}
-          {!file && <button className="tool-cta" disabled style={{ background: "linear-gradient(135deg,#f43f5e,#f97316)" }}>Select a PDF first</button>}
+          {file && state !== "done" && <button className="tool-cta" onClick={handleWatermark} disabled={state === "processing" || !text.trim()} style={{ background: "linear-gradient(135deg,#4f46e5,#6366f1)" }}>{state === "processing" ? <><span className="tool-spinner" />Applying…</> : "Apply watermark →"}</button>}
+          {!file && <button className="tool-cta" disabled style={{ background: "linear-gradient(135deg,#4f46e5,#6366f1)" }}>Select a PDF first</button>}
           <p className="tool-priv">🔒 Processed in-browser. No upload. No data retention.</p>
         </div>
       </div>
       <div className="tool-how">
         <h2 className="tool-how-title">How it works</h2>
         <div className="tool-steps">
-          {[{ n: "1", c: "#f43f5e", t: "Upload PDF", d: "Drop any PDF. It stays entirely in your browser." }, { n: "2", c: "#f97316", t: "Customize", d: "Set watermark text, opacity, angle, and font size to your preference." }, { n: "3", c: "#ec4899", t: "Download", d: "Download your watermarked PDF instantly with the original filename." }].map(s => (
+          {[{ n: "1", c: "#4f46e5", t: "Upload PDF", d: "Drop any PDF. It stays entirely in your browser." }, { n: "2", c: "#4f46e5", t: "Customize", d: "Set watermark text, opacity, angle, and font size to your preference." }, { n: "3", c: "#7c3aed", t: "Download", d: "Download your watermarked PDF instantly with the original filename." }].map(s => (
             <div className="tool-step" key={s.n}><div className="tool-step-n" style={{ background: s.c }}>{s.n}</div><h3>{s.t}</h3><p>{s.d}</p></div>
           ))}
         </div>

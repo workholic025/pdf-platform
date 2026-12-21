@@ -42,15 +42,15 @@ export default function PdfToMarkdownPage() {
     <main className="tool-page">
       <div className="tool-breadcrumb"><Link href="/">DoxPDF</Link><span>›</span><span>PDF to Markdown</span></div>
       <div className="tool-shell">
-        <div className="tool-accent-bar" style={{ background: "linear-gradient(90deg,#0ea5e9,#4f46e5)" }} />
+        <div className="tool-accent-bar" style={{ background: "linear-gradient(90deg,#6366f1,#4f46e5)" }} />
         <div className="tool-header">
-          <div className="tool-icon" style={{ background: "linear-gradient(135deg,#0ea5e9,#4f46e5)" }}>
+          <div className="tool-icon" style={{ background: "linear-gradient(135deg,#6366f1,#4f46e5)" }}>
             <FileCode size={26} color="#fff" strokeWidth={2.2} />
           </div>
           <div className="tool-info">
             <h1>PDF to Markdown</h1>
-            <span className="tool-badge" style={{ background: "rgba(14,165,233,0.1)", color: "#0ea5e9" }}>
-              <span style={{ width: 7, height: 7, borderRadius: "50%", background: "#0ea5e9", flexShrink: 0 }} />
+            <span className="tool-badge" style={{ background: "rgba(79,70,229,0.1)", color: "#4f46e5" }}>
+              <span style={{ width: 7, height: 7, borderRadius: "50%", background: "#4f46e5", flexShrink: 0 }} />
               Server-side · pymupdf4llm
             </span>
             <p className="tool-desc">Convert PDF content to clean, structured Markdown using pymupdf4llm. Perfect for feeding documents into LLMs or CMS systems.</p>
@@ -84,7 +84,7 @@ export default function PdfToMarkdownPage() {
               </div>
             </div>
           )}
-          {state === "processing" && <div className="tool-progress"><div className="tool-progress-label"><span>Converting to Markdown…</span></div><div className="tool-progress-track"><div className="tool-progress-fill indeterminate" style={{ background: "linear-gradient(90deg,#0ea5e9,#4f46e5)" }} /></div></div>}
+          {state === "processing" && <div className="tool-progress"><div className="tool-progress-label"><span>Converting to Markdown…</span></div><div className="tool-progress-track"><div className="tool-progress-fill indeterminate" style={{ background: "linear-gradient(90deg,#6366f1,#4f46e5)" }} /></div></div>}
           {state === "error" && err && <div className="tool-err"><AlertCircle size={16} />{err}</div>}
           {state === "done" && (
             <div className="tool-result">
@@ -98,15 +98,15 @@ export default function PdfToMarkdownPage() {
               </div>
             </div>
           )}
-          {file && state !== "done" && <button className="tool-cta" onClick={handleConvert} disabled={state === "processing"} style={{ background: "linear-gradient(135deg,#0ea5e9,#4f46e5)" }}>{state === "processing" ? <><span className="tool-spinner" />Converting…</> : "Convert to .md →"}</button>}
-          {!file && <button className="tool-cta" disabled style={{ background: "linear-gradient(135deg,#0ea5e9,#4f46e5)" }}>Select a PDF first</button>}
+          {file && state !== "done" && <button className="tool-cta" onClick={handleConvert} disabled={state === "processing"} style={{ background: "linear-gradient(135deg,#6366f1,#4f46e5)" }}>{state === "processing" ? <><span className="tool-spinner" />Converting…</> : "Convert to .md →"}</button>}
+          {!file && <button className="tool-cta" disabled style={{ background: "linear-gradient(135deg,#6366f1,#4f46e5)" }}>Select a PDF first</button>}
           <p className="tool-priv">🔒 Processed via pymupdf4llm. File auto-deleted from server within 10 minutes.</p>
         </div>
       </div>
       <div className="tool-how">
         <h2 className="tool-how-title">How it works</h2>
         <div className="tool-steps">
-          {[{ n: "1", c: "#0ea5e9", t: "Upload PDF", d: "Drop any text-based PDF — reports, documentation, articles." }, { n: "2", c: "#4f46e5", t: "pymupdf4llm converts", d: "Headings, paragraphs, lists, and tables are converted to proper Markdown syntax." }, { n: "3", c: "#2563eb", t: "Download .md", d: "Get a clean Markdown file ready for Notion, GitHub, or LLM ingestion." }].map(s => (
+          {[{ n: "1", c: "#4f46e5", t: "Upload PDF", d: "Drop any text-based PDF — reports, documentation, articles." }, { n: "2", c: "#4f46e5", t: "pymupdf4llm converts", d: "Headings, paragraphs, lists, and tables are converted to proper Markdown syntax." }, { n: "3", c: "#2563eb", t: "Download .md", d: "Get a clean Markdown file ready for Notion, GitHub, or LLM ingestion." }].map(s => (
             <div className="tool-step" key={s.n}><div className="tool-step-n" style={{ background: s.c }}>{s.n}</div><h3>{s.t}</h3><p>{s.d}</p></div>
           ))}
         </div>

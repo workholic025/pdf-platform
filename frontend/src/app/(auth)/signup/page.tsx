@@ -2,23 +2,28 @@
 
 import { useState, useEffect } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { Eye, EyeOff, Loader2, Check } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
+import { Suspense } from "react";
 
 
-export default function SignupPage() {
+function SignupForm() {
   const router = useRouter();
-  const { signup, loginWithGoogle } = useAuth();
+  const params = useSearchParams();
+  const { user, loading: authLoading, signup, loginWithGoogle } = useAuth();
 
-  const [name, setName] = useState("");
-  const [email, setEmail] = useState("");
+  const [name, setName] = useState(params.get("name") ?? "");
+  const [email, setEmail] = useState(params.get("email") ?? "");
   const [password, setPassword] = useState("");
   const [showPw, setShowPw] = useState(false);
   const [loading, setLoading] = useState(false);
   const [err, setErr] = useState("");
 
   const pwOk = password.length >= 8;
+
+  // Prefetch dashboard so post-signup navigation is instant
+  useEffect(() => { router.prefetch("/dashboard"); }, [router]);
 
   useEffect(() => {
     const googleClientId = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID;
@@ -34,7 +39,7 @@ export default function SignupPage() {
           setErr("");
           try {
             await loginWithGoogle(response.credential);
-            router.push("/dashboard");
+            router.replace("/dashboard");
           } catch (e) {
             setErr(e instanceof Error ? e.message : "Google sign-in failed");
           } finally {
@@ -51,6 +56,13 @@ export default function SignupPage() {
     return () => { script.remove(); };
   }, [loginWithGoogle, router]);
 
+  // Redirect if already logged in
+  useEffect(() => {
+    if (!authLoading && user) {
+      router.replace("/dashboard");
+    }
+  }, [authLoading, user, router]);
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!pwOk) return;
@@ -58,7 +70,7 @@ export default function SignupPage() {
     setErr("");
     try {
       await signup(email, password, name || undefined);
-      router.push("/dashboard");
+      router.replace("/dashboard");
     } catch (e) {
       setErr(e instanceof Error ? e.message : "Sign-up failed");
     } finally {
@@ -175,5 +187,13 @@ export default function SignupPage() {
         </div>
       </div>
     </div>
+  );
+}
+
+export default function SignupPage() {
+  return (
+    <Suspense>
+      <SignupForm />
+    </Suspense>
   );
 }

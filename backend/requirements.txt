@@ -15,6 +15,7 @@ email-validator
 passlib[bcrypt]
 python-jose[cryptography]
 pyotp
+google-auth
 babel
 httpx
 

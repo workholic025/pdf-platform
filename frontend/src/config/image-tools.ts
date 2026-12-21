@@ -1,0 +1,145 @@
+export type ImageCategory = "EDIT" | "CONVERT" | "OPTIMIZE" | "CREATE" | "AI";
+
+export interface ImageToolItem {
+  slug: string;
+  name: string;
+  description: string;
+  category: ImageCategory;
+  engine: "client" | "server";
+  privacyNote: string;
+  color: string;
+  gradient: string;
+}
+
+export const IMAGE_TOOLS: ImageToolItem[] = [
+  {
+    slug: "compress-image",
+    name: "Compress Image",
+    description: "Reduce image file size with adjustable quality. Supports JPEG and WebP output.",
+    category: "OPTIMIZE",
+    engine: "client",
+    privacyNote: "Browser Local",
+    color: "#7c3aed",
+    gradient: "linear-gradient(135deg,#7c3aed,#a855f7)",
+  },
+  {
+    slug: "upscale-image",
+    name: "Upscale Image",
+    description: "Enlarge images up to 4× with high-quality Lanczos-style interpolation.",
+    category: "OPTIMIZE",
+    engine: "client",
+    privacyNote: "Browser Local",
+    color: "#2563eb",
+    gradient: "linear-gradient(135deg,#2563eb,#3b82f6)",
+  },
+  {
+    slug: "remove-background",
+    name: "Remove Background",
+    description: "Automatically remove solid or uniform backgrounds using edge flood-fill.",
+    category: "AI",
+    engine: "client",
+    privacyNote: "Browser Local",
+    color: "#10b981",
+    gradient: "linear-gradient(135deg,#059669,#10b981)",
+  },
+  {
+    slug: "photo-editor",
+    name: "Photo Editor",
+    description: "Adjust brightness, contrast, saturation, blur, hue, grayscale, and sepia.",
+    category: "EDIT",
+    engine: "client",
+    privacyNote: "Browser Local",
+    color: "#ec4899",
+    gradient: "linear-gradient(135deg,#db2777,#ec4899)",
+  },
+  {
+    slug: "meme-generator",
+    name: "Meme Generator",
+    description: "Add bold Impact-font top and bottom text captions to any image.",
+    category: "CREATE",
+    engine: "client",
+    privacyNote: "Browser Local",
+    color: "#f59e0b",
+    gradient: "linear-gradient(135deg,#d97706,#f59e0b)",
+  },
+  {
+    slug: "resize-image",
+    name: "Resize Image",
+    description: "Resize by exact pixels or percentage with optional aspect-ratio lock.",
+    category: "EDIT",
+    engine: "client",
+    privacyNote: "Browser Local",
+    color: "#0ea5e9",
+    gradient: "linear-gradient(135deg,#0284c7,#0ea5e9)",
+  },
+  {
+    slug: "crop-image",
+    name: "Crop Image",
+    description: "Crop images with free-form or fixed aspect ratio presets like 1:1, 16:9.",
+    category: "EDIT",
+    engine: "client",
+    privacyNote: "Browser Local",
+    color: "#64748b",
+    gradient: "linear-gradient(135deg,#475569,#64748b)",
+  },
+  {
+    slug: "rotate-image",
+    name: "Rotate Image",
+    description: "Rotate 90°/180°/270° and flip horizontally or vertically.",
+    category: "EDIT",
+    engine: "client",
+    privacyNote: "Browser Local",
+    color: "#8b5cf6",
+    gradient: "linear-gradient(135deg,#7c3aed,#8b5cf6)",
+  },
+  {
+    slug: "convert-to-jpg",
+    name: "Convert to JPG",
+    description: "Convert PNG, WebP, GIF, or BMP images to JPEG with quality control.",
+    category: "CONVERT",
+    engine: "client",
+    privacyNote: "Browser Local",
+    color: "#059669",
+    gradient: "linear-gradient(135deg,#047857,#059669)",
+  },
+  {
+    slug: "convert-from-jpg",
+    name: "Convert from JPG",
+    description: "Convert JPEG images to PNG (lossless) or WebP (modern compression).",
+    category: "CONVERT",
+    engine: "client",
+    privacyNote: "Browser Local",
+    color: "#0891b2",
+    gradient: "linear-gradient(135deg,#0e7490,#0891b2)",
+  },
+  {
+    slug: "html-to-image",
+    name: "HTML to Image",
+    description: "Render HTML/CSS code as a PNG image. Perfect for OG images and social cards.",
+    category: "CONVERT",
+    engine: "client",
+    privacyNote: "Browser Local",
+    color: "#6366f1",
+    gradient: "linear-gradient(135deg,#4f46e5,#6366f1)",
+  },
+  {
+    slug: "watermark-image",
+    name: "Watermark Image",
+    description: "Stamp text watermarks with custom opacity, position, color, and rotation.",
+    category: "EDIT",
+    engine: "client",
+    privacyNote: "Browser Local",
+    color: "#f43f5e",
+    gradient: "linear-gradient(135deg,#e11d48,#f43f5e)",
+  },
+  {
+    slug: "blur-face",
+    name: "Blur Face",
+    description: "Draw blur zones over faces or sensitive areas. Full privacy, no upload.",
+    category: "AI",
+    engine: "client",
+    privacyNote: "Browser Local",
+    color: "#475569",
+    gradient: "linear-gradient(135deg,#334155,#475569)",
+  },
+];

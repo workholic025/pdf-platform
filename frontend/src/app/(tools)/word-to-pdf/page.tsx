@@ -40,9 +40,9 @@ export default function WordToPdfPage() {
     <main className="tool-page">
       <div className="tool-breadcrumb"><Link href="/">DoxPDF</Link><span>›</span><span>Word to PDF</span></div>
       <div className="tool-shell">
-        <div className="tool-accent-bar" style={{ background: "linear-gradient(90deg,#2563eb,#10b981)" }} />
+        <div className="tool-accent-bar" style={{ background: "linear-gradient(90deg,#2563eb,#4f46e5)" }} />
         <div className="tool-header">
-          <div className="tool-icon" style={{ background: "linear-gradient(135deg,#2563eb,#10b981)" }}>
+          <div className="tool-icon" style={{ background: "linear-gradient(135deg,#2563eb,#4f46e5)" }}>
             <FileText size={26} color="#fff" strokeWidth={2.2} />
           </div>
           <div className="tool-info">
@@ -82,7 +82,7 @@ export default function WordToPdfPage() {
               </div>
             </div>
           )}
-          {state === "processing" && <div className="tool-progress"><div className="tool-progress-label"><span>Converting Word to PDF…</span></div><div className="tool-progress-track"><div className="tool-progress-fill indeterminate" style={{ background: "linear-gradient(90deg,#2563eb,#10b981)" }} /></div></div>}
+          {state === "processing" && <div className="tool-progress"><div className="tool-progress-label"><span>Converting Word to PDF…</span></div><div className="tool-progress-track"><div className="tool-progress-fill indeterminate" style={{ background: "linear-gradient(90deg,#2563eb,#4f46e5)" }} /></div></div>}
           {state === "error" && err && <div className="tool-err"><AlertCircle size={16} />{err}</div>}
           {state === "done" && dlUrl && (
             <div className="tool-result">
@@ -93,15 +93,15 @@ export default function WordToPdfPage() {
               </div></div>
             </div>
           )}
-          {file && state !== "done" && <button className="tool-cta" onClick={handleConvert} disabled={state === "processing"} style={{ background: "linear-gradient(135deg,#2563eb,#10b981)" }}>{state === "processing" ? <><span className="tool-spinner" />Converting…</> : "Convert to PDF →"}</button>}
-          {!file && <button className="tool-cta" disabled style={{ background: "linear-gradient(135deg,#2563eb,#10b981)" }}>Select a Word file</button>}
+          {file && state !== "done" && <button className="tool-cta" onClick={handleConvert} disabled={state === "processing"} style={{ background: "linear-gradient(135deg,#2563eb,#4f46e5)" }}>{state === "processing" ? <><span className="tool-spinner" />Converting…</> : "Convert to PDF →"}</button>}
+          {!file && <button className="tool-cta" disabled style={{ background: "linear-gradient(135deg,#2563eb,#4f46e5)" }}>Select a Word file</button>}
           <p className="tool-priv">🔒 Processed via LibreOffice. File auto-deleted from server within 10 minutes.</p>
         </div>
       </div>
       <div className="tool-how">
         <h2 className="tool-how-title">How it works</h2>
         <div className="tool-steps">
-          {[{ n: "1", c: "#2563eb", t: "Upload Word file", d: "Drop a .docx or .doc file. Sent securely to the server." }, { n: "2", c: "#10b981", t: "LibreOffice renders", d: "LibreOffice headlessly converts the document, preserving all formatting." }, { n: "3", c: "#0ea5e9", t: "Download PDF", d: "Get a pixel-perfect PDF with the same filename." }].map(s => (
+          {[{ n: "1", c: "#2563eb", t: "Upload Word file", d: "Drop a .docx or .doc file. Sent securely to the server." }, { n: "2", c: "#6366f1", t: "LibreOffice renders", d: "LibreOffice headlessly converts the document, preserving all formatting." }, { n: "3", c: "#4f46e5", t: "Download PDF", d: "Get a pixel-perfect PDF with the same filename." }].map(s => (
             <div className="tool-step" key={s.n}><div className="tool-step-n" style={{ background: s.c }}>{s.n}</div><h3>{s.t}</h3><p>{s.d}</p></div>
           ))}
         </div>

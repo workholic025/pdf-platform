@@ -40,15 +40,15 @@ export default function ScanToPdfPage() {
     <main className="tool-page">
       <div className="tool-breadcrumb"><Link href="/">DoxPDF</Link><span>›</span><span>Scan to PDF</span></div>
       <div className="tool-shell">
-        <div className="tool-accent-bar" style={{ background: "linear-gradient(90deg,#10b981,#7c3aed)" }} />
+        <div className="tool-accent-bar" style={{ background: "linear-gradient(90deg,#4f46e5,#7c3aed)" }} />
         <div className="tool-header">
-          <div className="tool-icon" style={{ background: "linear-gradient(135deg,#10b981,#7c3aed)" }}>
+          <div className="tool-icon" style={{ background: "linear-gradient(135deg,#4f46e5,#7c3aed)" }}>
             <Camera size={26} color="#fff" strokeWidth={2.2} />
           </div>
           <div className="tool-info">
             <h1>Scan to PDF</h1>
-            <span className="tool-badge" style={{ background: "rgba(16,185,129,0.1)", color: "#10b981" }}>
-              <span style={{ width: 7, height: 7, borderRadius: "50%", background: "#10b981", flexShrink: 0 }} />
+            <span className="tool-badge" style={{ background: "rgba(99,102,241,0.1)", color: "#6366f1" }}>
+              <span style={{ width: 7, height: 7, borderRadius: "50%", background: "#6366f1", flexShrink: 0 }} />
               Server-side · OpenCV Deskew
             </span>
             <p className="tool-desc">Deskew and clean scanned images, then export as PDF. OpenCV corrects skew, removes noise, and enhances contrast automatically.</p>
@@ -75,14 +75,14 @@ export default function ScanToPdfPage() {
           {file && (
             <div className="tool-file-list">
               <div className="tool-file-row">
-                <span className="tool-file-badge" style={{ background: "rgba(16,185,129,0.1)", color: "#10b981" }}>IMG</span>
+                <span className="tool-file-badge" style={{ background: "rgba(99,102,241,0.1)", color: "#6366f1" }}>IMG</span>
                 <span className="tool-file-name">{file.name}</span>
                 <span className="tool-file-meta">{fmt(file.size)}</span>
                 <button className="tool-file-rm" onClick={reset}><X size={13} /></button>
               </div>
             </div>
           )}
-          {state === "processing" && <div className="tool-progress"><div className="tool-progress-label"><span>Deskewing and converting…</span></div><div className="tool-progress-track"><div className="tool-progress-fill indeterminate" style={{ background: "linear-gradient(90deg,#10b981,#7c3aed)" }} /></div></div>}
+          {state === "processing" && <div className="tool-progress"><div className="tool-progress-label"><span>Deskewing and converting…</span></div><div className="tool-progress-track"><div className="tool-progress-fill indeterminate" style={{ background: "linear-gradient(90deg,#4f46e5,#7c3aed)" }} /></div></div>}
           {state === "error" && err && <div className="tool-err"><AlertCircle size={16} />{err}</div>}
           {state === "done" && dlUrl && (
             <div className="tool-result">
@@ -93,15 +93,15 @@ export default function ScanToPdfPage() {
               </div></div>
             </div>
           )}
-          {file && state !== "done" && <button className="tool-cta" onClick={handleConvert} disabled={state === "processing"} style={{ background: "linear-gradient(135deg,#10b981,#7c3aed)" }}>{state === "processing" ? <><span className="tool-spinner" />Processing…</> : "Deskew and convert →"}</button>}
-          {!file && <button className="tool-cta" disabled style={{ background: "linear-gradient(135deg,#10b981,#7c3aed)" }}>Select a scanned image</button>}
+          {file && state !== "done" && <button className="tool-cta" onClick={handleConvert} disabled={state === "processing"} style={{ background: "linear-gradient(135deg,#4f46e5,#7c3aed)" }}>{state === "processing" ? <><span className="tool-spinner" />Processing…</> : "Deskew and convert →"}</button>}
+          {!file && <button className="tool-cta" disabled style={{ background: "linear-gradient(135deg,#4f46e5,#7c3aed)" }}>Select a scanned image</button>}
           <p className="tool-priv">🔒 Processed via OpenCV. File auto-deleted from server within 10 minutes.</p>
         </div>
       </div>
       <div className="tool-how">
         <h2 className="tool-how-title">How it works</h2>
         <div className="tool-steps">
-          {[{ n: "1", c: "#10b981", t: "Upload scanned image", d: "Drop a JPG or PNG of a scanned document." }, { n: "2", c: "#7c3aed", t: "OpenCV deskews", d: "OpenCV detects the document angle, corrects skew, and enhances contrast." }, { n: "3", c: "#0ea5e9", t: "Download clean PDF", d: "Get a crisp, straight PDF ready for OCR or archiving." }].map(s => (
+          {[{ n: "1", c: "#6366f1", t: "Upload scanned image", d: "Drop a JPG or PNG of a scanned document." }, { n: "2", c: "#7c3aed", t: "OpenCV deskews", d: "OpenCV detects the document angle, corrects skew, and enhances contrast." }, { n: "3", c: "#4f46e5", t: "Download clean PDF", d: "Get a crisp, straight PDF ready for OCR or archiving." }].map(s => (
             <div className="tool-step" key={s.n}><div className="tool-step-n" style={{ background: s.c }}>{s.n}</div><h3>{s.t}</h3><p>{s.d}</p></div>
           ))}
         </div>

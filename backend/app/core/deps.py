@@ -17,13 +17,31 @@ _bearer = HTTPBearer(auto_error=False)
 
 
 async def get_current_user(
+    request: Request,
     credentials: HTTPAuthorizationCredentials | None = Depends(_bearer),
     db: AsyncSession = Depends(get_db),
 ) -> User | None:
-    """Returns the authenticated User or None for anonymous requests."""
-    if not credentials:
-        return None
-    user_id_str = decode_access_token(credentials.credentials)
+    """Returns the authenticated User or None for anonymous requests.
+
+    Checks (in order) and falls back if a token is expired/invalid:
+    1. Authorization: Bearer <token> header  — API / XHR calls
+    2. ?token=<token> query param            — fresh token on browser download links
+    3. doxpdf_token cookie                   — fallback for direct browser GETs
+    """
+    candidates = [
+        credentials.credentials if credentials else None,
+        request.query_params.get("token"),
+        request.cookies.get("doxpdf_token"),
+    ]
+
+    user_id_str: str | None = None
+    for raw_token in candidates:
+        if not raw_token:
+            continue
+        user_id_str = decode_access_token(raw_token)
+        if user_id_str:
+            break
+
     if not user_id_str:
         return None
     try:
@@ -32,7 +50,6 @@ async def get_current_user(
         return None
     result = await db.execute(select(User).where(User.id == uid))
     return result.scalar_one_or_none()
-
 
 async def require_user(
     user: User | None = Depends(get_current_user),

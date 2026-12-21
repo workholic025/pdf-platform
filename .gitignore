@@ -17,3 +17,34 @@ tsconfig.tsbuildinfo
 # Runtime temp files
 backend/temp_storage/*
 !backend/temp_storage/.gitkeep
+
+# Celery
+celerybeat-schedule*
+celerybeat.pid
+
+# Logs
+*.log
+logs/
+
+# Build / dist
+dist/
+build/
+out/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Test / coverage
+.coverage
+htmlcov/
+.pytest_cache/
+
+# Local DB (sqlite dev fallback)
+*.sqlite3
+*.db

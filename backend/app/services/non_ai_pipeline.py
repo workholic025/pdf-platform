@@ -1,3 +1,4 @@
+import logging
 import re
 import os
 import subprocess
@@ -5,11 +6,20 @@ import sys
 import tempfile
 from pathlib import Path
 
+logger = logging.getLogger(__name__)
+
 import openpyxl
 import pdfplumber
 import pymupdf as fitz
 import pymupdf4llm
 from pdf2docx import Converter
+
+
+class LibreOfficeNotFoundError(RuntimeError):
+    """
+    Raised when soffice (LibreOffice) is required but not found on the server.
+    Callers should surface this as a 503 with a user-readable message.
+    """
 
 # ── Paths ─────────────────────────────────────────────────────────────────────
 
@@ -73,198 +83,68 @@ def _ocrmypdf_available() -> bool:
     return bool(_ocrmypdf_exe()) and bool(_tesseract_exe())
 
 
+_SOFFICE_CANDIDATES = [
+    # Windows
+    r"C:\Program Files\LibreOffice\program\soffice.exe",
+    r"C:\Program Files (x86)\LibreOffice\program\soffice.exe",
+    r"C:\Program Files\LibreOffice 7\program\soffice.exe",
+    # Linux (Debian/Ubuntu/RHEL packages)
+    "/usr/bin/soffice",
+    "/usr/lib/libreoffice/program/soffice",
+    "/usr/lib64/libreoffice/program/soffice",
+    "/snap/bin/libreoffice",
+    # macOS
+    "/Applications/LibreOffice.app/Contents/MacOS/soffice",
+]
+
+
 def _soffice_available() -> bool:
     import shutil
     if shutil.which("soffice"):
         return True
-    for p in [
-        r"C:\Program Files\LibreOffice\program\soffice.exe",
-        r"C:\Program Files (x86)\LibreOffice\program\soffice.exe",
-    ]:
-        if os.path.exists(p):
-            return True
-    return False
+    return any(os.path.exists(p) for p in _SOFFICE_CANDIDATES)
 
 
 def _soffice_cmd() -> str:
     import shutil
     if shutil.which("soffice"):
         return "soffice"
-    for p in [
-        r"C:\Program Files\LibreOffice\program\soffice.exe",
-        r"C:\Program Files (x86)\LibreOffice\program\soffice.exe",
-    ]:
+    for p in _SOFFICE_CANDIDATES:
         if os.path.exists(p):
             return p
-    return "soffice"
-
-
-# ── Python-only converters (no LibreOffice needed) ───────────────────────────
-
-def _docx_to_pdf_python(input_path: Path, output_path: Path) -> Path:
-    """Convert .docx to PDF using python-docx + reportlab (no LibreOffice)."""
-    from docx import Document
-    from reportlab.lib.pagesizes import A4
-    from reportlab.lib.styles import getSampleStyleSheet
-    from reportlab.lib.units import cm
-    from reportlab.platypus import Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
-    from reportlab.lib import colors
-
-    doc = Document(str(input_path))
-    styles = getSampleStyleSheet()
-    story = []
-
-    for para in doc.paragraphs:
-        text = para.text.strip()
-        if not text:
-            story.append(Spacer(1, 6))
-            continue
-        name = para.style.name
-        if name.startswith("Heading 1"):
-            story.append(Paragraph(text, styles["Heading1"]))
-        elif name.startswith("Heading 2"):
-            story.append(Paragraph(text, styles["Heading2"]))
-        elif name.startswith("Heading 3"):
-            story.append(Paragraph(text, styles["Heading3"]))
-        else:
-            story.append(Paragraph(text, styles["Normal"]))
-        story.append(Spacer(1, 4))
-
-    for tbl in doc.tables:
-        data = [[cell.text or "" for cell in row.cells] for row in tbl.rows]
-        if data:
-            t = Table(data, repeatRows=1)
-            t.setStyle(TableStyle([
-                ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#4f46e5")),
-                ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
-                ("FONTSIZE", (0, 0), (-1, -1), 8),
-                ("GRID", (0, 0), (-1, -1), 0.4, colors.grey),
-                ("ROWBACKGROUNDS", (0, 1), (-1, -1), [colors.white, colors.HexColor("#f8fafc")]),
-            ]))
-            story.append(t)
-            story.append(Spacer(1, 10))
-
-    pdf = SimpleDocTemplate(str(output_path), pagesize=A4,
-                            leftMargin=2*cm, rightMargin=2*cm,
-                            topMargin=2*cm, bottomMargin=2*cm)
-    pdf.build(story)
-    return output_path
-
-
-def _xlsx_to_pdf_python(input_path: Path, output_path: Path) -> Path:
-    """Convert .xlsx to PDF using openpyxl + reportlab (no LibreOffice)."""
-    from reportlab.lib import colors
-    from reportlab.lib.pagesizes import A4, landscape
-    from reportlab.lib.styles import getSampleStyleSheet
-    from reportlab.lib.units import cm
-    from reportlab.platypus import Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
-
-    wb = openpyxl.load_workbook(str(input_path), data_only=True)
-    styles_rl = getSampleStyleSheet()
-    story = []
-
-    for sheet_name in wb.sheetnames:
-        ws = wb[sheet_name]
-        story.append(Paragraph(f"Sheet: {sheet_name}", styles_rl["Heading2"]))
-        data = []
-        for row in ws.iter_rows(values_only=True):
-            if any(c is not None for c in row):
-                data.append([str(c) if c is not None else "" for c in row])
-        if data:
-            # Limit columns to avoid overflow
-            max_cols = min(len(data[0]), 15)
-            data = [r[:max_cols] for r in data]
-            t = Table(data, repeatRows=1)
-            t.setStyle(TableStyle([
-                ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#059669")),
-                ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
-                ("FONTSIZE", (0, 0), (-1, -1), 7),
-                ("GRID", (0, 0), (-1, -1), 0.3, colors.HexColor("#e2e8f0")),
-                ("ROWBACKGROUNDS", (0, 1), (-1, -1), [colors.white, colors.HexColor("#f0fdf4")]),
-                ("WORDWRAP", (0, 0), (-1, -1), True),
-            ]))
-            story.append(t)
-        story.append(Spacer(1, 16))
-
-    pdf = SimpleDocTemplate(str(output_path), pagesize=landscape(A4),
-                            leftMargin=1.5*cm, rightMargin=1.5*cm,
-                            topMargin=1.5*cm, bottomMargin=1.5*cm)
-    pdf.build(story)
-    return output_path
-
-
-def _pptx_to_pdf_python(input_path: Path, output_path: Path) -> Path:
-    """Convert .pptx to PDF by rendering each slide as an image (python-pptx + PyMuPDF)."""
-    from pptx import Presentation
-    from pptx.util import Inches
-    import io
-
-    prs = Presentation(str(input_path))
-    new_doc = fitz.open()
-
-    with tempfile.TemporaryDirectory() as tmp:
-        tmpdir = Path(tmp)
-        for i, slide in enumerate(prs.slides):
-            # Render slide to image using pptx's XML → build a simple composite
-            slide_w = prs.slide_width.inches
-            slide_h = prs.slide_height.inches
-            dpi = 150
-            px_w = int(slide_w * dpi)
-            px_h = int(slide_h * dpi)
-
-            # Create white background image
-            try:
-                from PIL import Image, ImageDraw, ImageFont
-                img = Image.new("RGB", (px_w, px_h), "white")
-                draw = ImageDraw.Draw(img)
-                y_pos = 20
-                for shape in slide.shapes:
-                    if shape.has_text_frame:
-                        for para in shape.text_frame.paragraphs:
-                            text = para.text.strip()
-                            if text:
-                                draw.text((20, y_pos), text, fill="black")
-                                y_pos += 24
-                img_path = tmpdir / f"slide_{i:04d}.png"
-                img.save(str(img_path))
-            except Exception:
-                # Fallback: blank white slide
-                from PIL import Image
-                img = Image.new("RGB", (px_w, px_h), "white")
-                img_path = tmpdir / f"slide_{i:04d}.png"
-                img.save(str(img_path))
-
-            page = new_doc.new_page(width=slide_w * 72, height=slide_h * 72)
-            page.insert_image(page.rect, filename=str(img_path))
-
-        new_doc.save(str(output_path), garbage=4, deflate=True)
-        new_doc.close()
-    return output_path
+    return "soffice"  # last-resort: let subprocess raise a clear FileNotFoundError
 
 
 # ── Office / LibreOffice conversions ─────────────────────────────────────────
 
 def office_to_pdf(input_path: Path, output_dir: Path) -> Path:
-    """Converts Office files to PDF. Uses LibreOffice if available, else Python fallback."""
-    suffix = input_path.suffix.lower()
-    out_pdf = output_dir / f"{input_path.stem}.pdf"
+    """
+    Convert an Office file to PDF using LibreOffice headless.
 
-    if _soffice_available():
-        cmd = [_soffice_cmd(), "--headless", "--convert-to", "pdf",
-               "--outdir", str(output_dir), str(input_path)]
+    Uses a per-job temp directory for LibreOffice's --outdir to avoid concurrent
+    conversions of files with the same stem clobbering each other's output.
+
+    Raises LibreOfficeNotFoundError (→ HTTP 503) if soffice is not installed.
+    """
+    if not _soffice_available():
+        raise LibreOfficeNotFoundError(
+            "Office to PDF requires LibreOffice, which is not installed on this server. "
+            "Install LibreOffice 7+ and restart the backend service."
+        )
+    with tempfile.TemporaryDirectory() as _job_tmp:
+        job_dir = Path(_job_tmp)
+        cmd = [
+            _soffice_cmd(), "--headless", "--convert-to", "pdf",
+            "--outdir", str(job_dir), str(input_path),
+        ]
         subprocess.run(cmd, check=True, timeout=120)
-        return out_pdf
-
-    # Python-only fallbacks
-    if suffix in (".docx", ".doc"):
-        return _docx_to_pdf_python(input_path, out_pdf)
-    if suffix in (".xlsx", ".xls"):
-        return _xlsx_to_pdf_python(input_path, out_pdf)
-    if suffix in (".pptx", ".ppt"):
-        return _pptx_to_pdf_python(input_path, out_pdf)
-    raise RuntimeError(
-        f"Cannot convert {suffix}: LibreOffice is not installed and no Python fallback exists for this format."
-    )
+        job_pdf = job_dir / f"{input_path.stem}.pdf"
+        if not job_pdf.exists():
+            raise RuntimeError(f"LibreOffice did not produce {job_pdf.name}")
+        final_pdf = output_dir / f"{input_path.stem}.pdf"
+        import shutil
+        shutil.move(str(job_pdf), str(final_pdf))
+    return final_pdf
 
 
 # ── OCR / PDF-A ───────────────────────────────────────────────────────────────
@@ -282,7 +162,13 @@ def run_ocr_pdf(
             "--output-type", "pdfa" if pdfa else "pdf",
             str(input_path), str(output_path),
         ]
-        subprocess.run(cmd, check=True, timeout=300, env=_ocr_env())
+        result = subprocess.run(cmd, timeout=300, env=_ocr_env())
+        if result.returncode == 9:
+            # Exit code 9: all pages already have a text layer — just copy as-is
+            import shutil
+            shutil.copy2(str(input_path), str(output_path))
+        elif result.returncode != 0:
+            raise subprocess.CalledProcessError(result.returncode, cmd)
         return output_path
 
     # Fallback: use PyMuPDF — copies the PDF and adds invisible text layer where text is found
@@ -324,57 +210,399 @@ def pdf_to_word(input_path: Path, output_path: Path, use_ocr: bool = False, lang
 
 
 def pdf_to_excel(input_path: Path, output_path: Path, use_ocr: bool = False, languages: str = "eng+hin+mar") -> Path:
+    from openpyxl.styles import Font, PatternFill, Alignment
+    from openpyxl.utils import get_column_letter
+
     source = input_path
     if use_ocr:
         ocr_tmp = input_path.with_suffix(".ocr.pdf")
         source = run_ocr_pdf(input_path, ocr_tmp, languages=languages)
-    wb = openpyxl.Workbook()
-    ws = wb.active
-    ws.title = "Extracted Tables"
-    with pdfplumber.open(source) as pdf:
-        for page_num, page in enumerate(pdf.pages, start=1):
-            tables = page.extract_tables() or []
-            if tables:
-                for table in tables:
-                    ws.append([f"--- Page {page_num} ---"])
-                    for row in table:
-                        ws.append([cell or "" for cell in row])
+
+    # ── Style helpers ──────────────────────────────────────────────────────────
+    _HEADER_FONT   = Font(bold=True, color="FFFFFF", size=10)
+    _HEADER_FILL   = PatternFill("solid", fgColor="4F46E5")
+    _HEADER_ALIGN  = Alignment(horizontal="center", vertical="center", wrap_text=True)
+    _CELL_ALIGN    = Alignment(vertical="top", wrap_text=True)
+    _MAX_COL_WIDTH = 50
+    _MIN_COL_WIDTH = 8
+
+    def _write_table(ws, rows: list[list[str]]) -> None:
+        """Write a 2-D list of strings to ws starting at next empty row."""
+        if not rows:
+            return
+        start_row = ws.max_row + (1 if ws.max_row > 1 else 0)
+        for r_idx, row in enumerate(rows):
+            excel_row = start_row + r_idx
+            for c_idx, cell_val in enumerate(row, start=1):
+                cell = ws.cell(row=excel_row, column=c_idx, value=str(cell_val) if cell_val else "")
+                if r_idx == 0:
+                    cell.font   = _HEADER_FONT
+                    cell.fill   = _HEADER_FILL
+                    cell.alignment = _HEADER_ALIGN
+                else:
+                    cell.alignment = _CELL_ALIGN
+
+    def _auto_fit(ws) -> None:
+        """Set column widths based on max content length in each column."""
+        col_widths: dict[int, int] = {}
+        for row in ws.iter_rows():
+            for cell in row:
+                if cell.value:
+                    col_widths[cell.column] = max(
+                        col_widths.get(cell.column, _MIN_COL_WIDTH),
+                        min(len(str(cell.value)), _MAX_COL_WIDTH),
+                    )
+        for col_idx, width in col_widths.items():
+            ws.column_dimensions[get_column_letter(col_idx)].width = width + 2
+
+    def _safe_sheet_name(base: str) -> str:
+        """Excel sheet names: max 31 chars, no special chars."""
+        for ch in r'\/:*?[]':
+            base = base.replace(ch, "")
+        return base[:31]
+
+    # ── Extract tables page by page ────────────────────────────────────────────
+    wb   = openpyxl.Workbook()
+    wb.remove(wb.active)          # start with no sheets; we create them explicitly
+
+    fitz_doc = fitz.open(str(source))
+    page_count = fitz_doc.page_count
+
+    text_rows: list[tuple[int, str]] = []  # (page_num, line) for pages with no tables
+    has_raster_images = False               # set True if any page contains embedded images
+
+    with pdfplumber.open(source) as plumber_pdf:
+        for page_num in range(1, page_count + 1):
+            fitz_page    = fitz_doc[page_num - 1]
+            plumber_page = plumber_pdf.pages[page_num - 1]
+            if not has_raster_images and fitz_page.get_images():
+                has_raster_images = True
+
+            all_tables: list[list[list[str]]] = []
+
+            # Pass 1 — PyMuPDF find_tables (best for bordered/lattice tables)
+            try:
+                fitz_tables = fitz_page.find_tables()
+                for tbl in fitz_tables.tables:
+                    rows = tbl.extract()   # list[list[str | None]]
+                    cleaned = [[str(c).strip() if c else "" for c in row] for row in rows if any(c for c in row)]
+                    if len(cleaned) >= 2:  # at least a header + one data row
+                        all_tables.append(cleaned)
+            except Exception:
+                pass
+
+            # Pass 2 — pdfplumber stream mode (best for borderless/whitespace tables)
+            if not all_tables:
+                try:
+                    stream_tables = plumber_page.extract_tables({
+                        "vertical_strategy":   "text",
+                        "horizontal_strategy": "text",
+                        "snap_tolerance":      3,
+                        "join_tolerance":      3,
+                        "min_words_vertical":  3,
+                        "min_words_horizontal": 1,
+                    }) or []
+                    for tbl in stream_tables:
+                        cleaned = [[str(c).strip() if c else "" for c in row] for row in tbl if any(c for c in row)]
+                        if len(cleaned) >= 2:
+                            all_tables.append(cleaned)
+                except Exception:
+                    pass
+
+            if all_tables:
+                for t_idx, table_rows in enumerate(all_tables, start=1):
+                    sheet_name = _safe_sheet_name(
+                        f"P{page_num}" if len(all_tables) == 1 else f"P{page_num}T{t_idx}"
+                    )
+                    ws = wb.create_sheet(title=sheet_name)
+                    _write_table(ws, table_rows)
+                    _auto_fit(ws)
             else:
-                # No tables found — extract raw text rows
-                text = page.extract_text() or ""
-                if text.strip():
-                    ws.append([f"--- Page {page_num} (text) ---"])
-                    for line in text.split("\n"):
-                        if line.strip():
-                            ws.append([line.strip()])
+                # Collect page text for the fallback sheet
+                page_text = plumber_page.extract_text() or ""
+                for line in page_text.splitlines():
+                    line = line.strip()
+                    if line:
+                        text_rows.append((page_num, line))
+
+    fitz_doc.close()
+
+    # ── Fallback: pages with no tables get a plain-text sheet ─────────────────
+    if text_rows:
+        ws_text = wb.create_sheet(title="Extracted Text")
+        ws_text.cell(row=1, column=1, value="Page").font  = Font(bold=True)
+        ws_text.cell(row=1, column=2, value="Text").font  = Font(bold=True)
+        for r_idx, (pg, line) in enumerate(text_rows, start=2):
+            ws_text.cell(row=r_idx, column=1, value=pg)
+            ws_text.cell(row=r_idx, column=2, value=line)
+        ws_text.column_dimensions["A"].width = 6
+        ws_text.column_dimensions["B"].width = 80
+
+    # ── Safety net: workbook must have at least one sheet ─────────────────────
+    if not wb.sheetnames:
+        ws_empty = wb.create_sheet(title="No Tables Found")
+        if has_raster_images:
+            ws_empty["A1"] = (
+                "This PDF is image-only / scanned (no selectable text). "
+                "Run “OCR PDF” first to make it text-searchable, then convert to Excel."
+            )
+        else:
+            ws_empty["A1"] = "No tables or extractable text were found in this PDF."
+        ws_empty["A1"].font = Font(italic=True, color="64748B")
+        ws_empty.column_dimensions["A"].width = 80
+
     wb.save(output_path)
     return output_path
 
 
-# ── PDF → PowerPoint (image-based) ───────────────────────────────────────────
+# ── PDF → PowerPoint (editable slides) ───────────────────────────────────────
 
 def pdf_to_powerpoint(input_path: Path, output_path: Path) -> Path:
-    """Renders each PDF page as an image and inserts it into a PPTX slide."""
+    """
+    Convert PDF to PPTX with editable text boxes and placed images.
+
+    - Slide dimensions match the first page's aspect ratio (13.333 in wide).
+    - Pages with a different orientation are scaled/centered (letterboxed).
+    - Text blocks → TextBox shapes with approximate font size / bold / italic / color.
+    - Embedded images → Picture shapes; /SMask alpha is composited to PNG.
+    - Scanned / image-only pages fall back to a full-page raster image.
+    """
     from pptx import Presentation
-    from pptx.util import Emu
+    from pptx.util import Inches, Pt
+    from pptx.dml.color import RGBColor
+    from pptx.oxml.ns import qn
+    from lxml import etree
+
+    _SLIDE_W_IN = 13.333  # standard widescreen width (inches)
 
     doc = fitz.open(str(input_path))
+
+    # Size the presentation to match the first page's aspect ratio
+    fp = doc[0]
+    slide_w_in = _SLIDE_W_IN
+    slide_h_in = slide_w_in * fp.rect.height / fp.rect.width
+
     prs = Presentation()
-    prs.slide_width  = Emu(9_144_000)
-    prs.slide_height = Emu(6_858_000)
+    prs.slide_width  = Inches(slide_w_in)
+    prs.slide_height = Inches(slide_h_in)
     blank_layout = prs.slide_layouts[6]
+
+    # ── Helpers ───────────────────────────────────────────────────────────────
+
+    def _no_format(shape) -> None:
+        """Transparent fill + no border on a shape."""
+        spPr = shape._element.spPr
+        for tag in (qn("a:solidFill"), qn("a:gradFill"), qn("a:noFill"), qn("a:pattFill")):
+            el = spPr.find(tag)
+            if el is not None:
+                spPr.remove(el)
+        etree.SubElement(spPr, qn("a:noFill"))
+        ln_el = spPr.find(qn("a:ln"))
+        if ln_el is not None:
+            spPr.remove(ln_el)
+        ln_el = etree.SubElement(spPr, qn("a:ln"))
+        etree.SubElement(ln_el, qn("a:noFill"))
+
+    def _fit_page(page_w_pt: float, page_h_pt: float):
+        """
+        Returns (scale, offset_x_in, offset_y_in) to fit a PDF page into the
+        slide without stretching, centered.
+        """
+        page_w_in = page_w_pt / 72
+        page_h_in = page_h_pt / 72
+        scale     = min(slide_w_in / page_w_in, slide_h_in / page_h_in)
+        ox        = (slide_w_in - page_w_in * scale) / 2
+        oy        = (slide_h_in - page_h_in * scale) / 2
+        return scale, ox, oy
+
+    def _map(x_pt, y_pt, pw, ph, scale, ox, oy):
+        """PDF points → slide inches."""
+        return x_pt / 72 * scale + ox, y_pt / 72 * scale + oy
+
+    def _extract_image_png(xref: int, smask: int, page: fitz.Page, rect: fitz.Rect) -> bytes:
+        """PNG bytes for image xref; composites /SMask alpha when present.
+        Falls back to a page-region raster if fitz compositing fails."""
+        try:
+            base = fitz.Pixmap(doc, xref)
+            # Drop existing alpha before compositing; convert to RGB
+            if base.alpha:
+                base = fitz.Pixmap(base, 0)
+            if base.colorspace and base.colorspace.n != 3:
+                base = fitz.Pixmap(fitz.csRGB, base)
+            if smask:
+                mask = fitz.Pixmap(doc, smask)
+                if mask.colorspace and mask.colorspace.n != 1:
+                    mask = fitz.Pixmap(fitz.csGRAY, mask)
+                # Resize mask to match base if dimensions differ
+                if mask.width != base.width or mask.height != base.height:
+                    try:
+                        from PIL import Image
+                        import io as _io
+                        m_img = Image.open(_io.BytesIO(mask.tobytes("png")))
+                        m_img = m_img.resize((base.width, base.height), Image.LANCZOS).convert("L")
+                        buf = _io.BytesIO()
+                        m_img.save(buf, "PNG")
+                        mask = fitz.Pixmap(buf.getvalue())
+                    except Exception as _e:
+                        logger.warning("pdf_to_pptx: SMask resize failed xref=%d smask=%d: %r", xref, smask, _e)
+                        mask = None
+                if mask is not None:
+                    # Two-arg constructor: fitz.Pixmap(base_rgb, gray_mask) → RGBA
+                    base = fitz.Pixmap(base, mask)
+            return base.tobytes("png")
+        except Exception as exc:
+            logger.warning(
+                "pdf_to_pptx: fitz compositing failed xref=%d smask=%d (%r) — falling back to page-region raster",
+                xref, smask, exc,
+            )
+            try:
+                return page.get_pixmap(clip=rect, dpi=200, alpha=False).tobytes("png")
+            except Exception as fb_exc:
+                logger.warning("pdf_to_pptx: page-region raster fallback failed xref=%d: %r", xref, fb_exc)
+                return b""
+
+    # ── Per-page rendering ────────────────────────────────────────────────────
 
     with tempfile.TemporaryDirectory() as tmp:
         tmpdir = Path(tmp)
-        for i, page in enumerate(doc):
-            pix = page.get_pixmap(dpi=150)
-            img_path = tmpdir / f"p{i:04d}.png"
-            pix.save(str(img_path))
-            slide = prs.slides.add_slide(blank_layout)
-            slide.shapes.add_picture(
-                str(img_path), 0, 0,
-                prs.slide_width, prs.slide_height,
-            )
+
+        for page_idx, page in enumerate(doc):
+            pw, ph      = page.rect.width, page.rect.height
+            scale, ox, oy = _fit_page(pw, ph)
+            slide       = prs.slides.add_slide(blank_layout)
+
+            has_text  = bool(page.get_text().strip())
+            has_images = bool(page.get_images())
+
+            # Scanned / image-only page → single full-page raster
+            if not has_text and has_images:
+                pix = page.get_pixmap(dpi=150)
+                scan_path = tmpdir / f"scan_{page_idx:04d}.png"
+                pix.save(str(scan_path))
+                slide.shapes.add_picture(
+                    str(scan_path),
+                    Inches(ox), Inches(oy),
+                    Inches(pw / 72 * scale), Inches(ph / 72 * scale),
+                )
+                continue
+
+            # ── Text blocks ──────────────────────────────────────────────
+            page_dict = page.get_text("dict")
+            for block in page_dict.get("blocks", []):
+                if block.get("type") != 0:
+                    continue
+                bx0, by0, bx1, by1 = block["bbox"]
+                if (bx1 - bx0) < 1 or (by1 - by0) < 1:
+                    continue
+
+                sx0, sy0 = _map(bx0, by0, pw, ph, scale, ox, oy)
+                sx1, sy1 = _map(bx1, by1, pw, ph, scale, ox, oy)
+                s_w = max(sx1 - sx0, 0.1)
+                s_h = max(sy1 - sy0, 0.1)
+
+                try:
+                    txBox = slide.shapes.add_textbox(
+                        Inches(sx0), Inches(sy0), Inches(s_w), Inches(s_h)
+                    )
+                    _no_format(txBox)
+                    tf = txBox.text_frame
+                    tf.word_wrap     = True
+                    tf.margin_left   = Pt(1)
+                    tf.margin_right  = Pt(1)
+                    tf.margin_top    = Pt(1)
+                    tf.margin_bottom = Pt(1)
+
+                    first_para = True
+                    for line in block.get("lines", []):
+                        p = tf.paragraphs[0] if first_para else tf.add_paragraph()
+                        first_para = False
+                        for span in line.get("spans", []):
+                            txt = span.get("text", "")
+                            if not txt:
+                                continue
+                            run = p.add_run()
+                            run.text = txt
+                            flags     = span.get("flags", 0)
+                            font_sz   = span.get("size", 12)
+                            color_int = span.get("color", 0)
+                            if not isinstance(color_int, int):
+                                color_int = 0
+                            run.font.bold   = bool(flags & 16)
+                            run.font.italic = bool(flags & 2)
+                            run.font.size   = Pt(max(6, font_sz * scale))
+                            run.font.color.rgb = RGBColor(
+                                (color_int >> 16) & 0xFF,
+                                (color_int >> 8)  & 0xFF,
+                                color_int & 0xFF,
+                            )
+                except Exception:
+                    continue
+
+            # ── Background fills (large solid-colour rects from drawings) ────
+            try:
+                from pptx.util import Emu
+                from pptx.dml.color import RGBColor as _RGB
+                for drw in page.get_drawings():
+                    if drw.get("type") != "f":          # filled rect only
+                        continue
+                    fill = drw.get("fill")
+                    if not fill or fill == (1, 1, 1):   # skip white fills
+                        continue
+                    r = drw.get("rect")
+                    if not r:
+                        continue
+                    area = (r.x1 - r.x0) * (r.y1 - r.y0)
+                    if area < (pw * ph * 0.01):         # skip tiny decorations (<1% of page)
+                        continue
+                    fx0, fy0 = _map(r.x0, r.y0, pw, ph, scale, ox, oy)
+                    fx1, fy1 = _map(r.x1, r.y1, pw, ph, scale, ox, oy)
+                    fw = max(fx1 - fx0, 0.05)
+                    fh = max(fy1 - fy0, 0.05)
+                    shape = slide.shapes.add_shape(
+                        1,  # MSO_SHAPE_TYPE.RECTANGLE
+                        Inches(fx0), Inches(fy0), Inches(fw), Inches(fh),
+                    )
+                    r_int = int(fill[0] * 255)
+                    g_int = int(fill[1] * 255)
+                    b_int = int(fill[2] * 255)
+                    shape.fill.solid()
+                    shape.fill.fore_color.rgb = _RGB(r_int, g_int, b_int)
+                    shape.line.fill.background()
+                    # Push behind text/images by moving to back in XML
+                    sp_tree = slide.shapes._spTree
+                    sp_tree.remove(shape._element)
+                    sp_tree.insert(2, shape._element)
+            except Exception:
+                pass
+
+            # ── Embedded images ──────────────────────────────────────────
+            seen_xrefs: set[int] = set()
+            for img_info in page.get_images(full=True):
+                xref  = img_info[0]
+                smask = img_info[1]
+                if xref in seen_xrefs:
+                    continue
+                seen_xrefs.add(xref)
+                try:
+                    rects = page.get_image_rects(xref)
+                    if not rects:
+                        continue
+                    r = rects[0]
+                    png = _extract_image_png(xref, smask, page, r)
+                    if not png:
+                        continue
+                    ix0, iy0 = _map(r.x0, r.y0, pw, ph, scale, ox, oy)
+                    ix1, iy1 = _map(r.x1, r.y1, pw, ph, scale, ox, oy)
+                    img_path = tmpdir / f"img_{page_idx:04d}_{xref}.png"
+                    img_path.write_bytes(png)
+                    slide.shapes.add_picture(
+                        str(img_path),
+                        Inches(ix0), Inches(iy0),
+                        Inches(max(ix1 - ix0, 0.05)), Inches(max(iy1 - iy0, 0.05)),
+                    )
+                except Exception as exc:
+                    logger.warning("pdf_to_pptx: could not place image xref=%d on slide %d: %r", xref, page_idx, exc)
+                    continue
 
     doc.close()
     prs.save(output_path)
@@ -400,16 +628,108 @@ def pdf_to_markdown(input_path: Path) -> str:
 
 # ── Web → PDF (Playwright sync) ───────────────────────────────────────────────
 
-def web_to_pdf(url: str, output_path: Path) -> Path:
+_W2P_BLOCKED_HOSTS = (
+    "googlesyndication.com", "doubleclick.net", "googletagmanager.com",
+    "googletagservices.com", "google-analytics.com", "analytics.google.com",
+    "facebook.net", "connect.facebook.net", "ads.twitter.com",
+    "platform.twitter.com", "disqus.com", "cdn.ampproject.org",
+    "hotjar.com", "intercom.io", "crisp.chat", "tpc.googlesyndication.com",
+)
+
+
+def web_to_pdf(
+    url: str,
+    output_path: Path,
+    viewport_width: int = 1440,
+    viewport_height: int = 900,
+    page_format: str = "A4",
+    landscape: bool = False,
+) -> dict:
     from playwright.sync_api import sync_playwright
 
     with sync_playwright() as pw:
-        browser = pw.chromium.launch()
-        page = browser.new_page()
-        page.goto(url, wait_until="networkidle", timeout=30_000)
-        page.pdf(path=str(output_path), format="A4", print_background=True)
+        browser = pw.chromium.launch(
+            args=["--no-sandbox", "--disable-setuid-sandbox",
+                  "--disable-gpu", "--disable-dev-shm-usage"],
+        )
+        ctx = browser.new_context(
+            user_agent=(
+                "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
+                "AppleWebKit/537.36 (KHTML, like Gecko) "
+                "Chrome/121.0.0.0 Safari/537.36"
+            ),
+            viewport={"width": viewport_width, "height": viewport_height},
+        )
+        page = ctx.new_page()
+
+        def _block_ads(route, request):
+            if any(h in request.url for h in _W2P_BLOCKED_HOSTS):
+                route.abort()
+            else:
+                route.continue_()
+
+        page.route("**/*", _block_ads)
+
+        page.goto(url, wait_until="domcontentloaded", timeout=45_000)
+
+        # Give JS a moment, then try networkidle as best-effort
+        try:
+            page.wait_for_load_state("networkidle", timeout=5_000)
+        except Exception:
+            pass
+
+        page.pdf(
+            path=str(output_path),
+            format=page_format,
+            landscape=landscape,
+            print_background=True,
+        )
         browser.close()
-    return output_path
+    return {"format": page_format, "landscape": landscape}
+
+
+def web_screenshot(
+    url: str, output_path: Path,
+    width: int = 1280, height: int = 800,
+) -> None:
+    """Take a JPEG screenshot of *url* at the given viewport and save to output_path."""
+    from playwright.sync_api import sync_playwright
+
+    with sync_playwright() as pw:
+        browser = pw.chromium.launch(
+            args=["--no-sandbox", "--disable-setuid-sandbox",
+                  "--disable-gpu", "--disable-dev-shm-usage"],
+        )
+        ctx = browser.new_context(
+            user_agent=(
+                "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
+                "AppleWebKit/537.36 (KHTML, like Gecko) "
+                "Chrome/121.0.0.0 Safari/537.36"
+            ),
+            viewport={"width": width, "height": height},
+        )
+        page = ctx.new_page()
+
+        def _block_ads(route, request):
+            if any(h in request.url for h in _W2P_BLOCKED_HOSTS):
+                route.abort()
+            else:
+                route.continue_()
+
+        page.route("**/*", _block_ads)
+        page.goto(url, wait_until="domcontentloaded", timeout=25_000)
+        try:
+            page.wait_for_load_state("networkidle", timeout=5_000)
+        except Exception:
+            pass
+
+        page.screenshot(
+            path=str(output_path),
+            type="jpeg",
+            quality=85,
+            full_page=False,
+        )
+        browser.close()
 
 
 # ── Scan → PDF (OpenCV deskew) ────────────────────────────────────────────────

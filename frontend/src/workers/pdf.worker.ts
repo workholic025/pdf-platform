@@ -200,15 +200,30 @@ self.onmessage = async (event: MessageEvent<any>) => {
       // ── CROP_PDF ────────────────────────────────────────────────────────
       case "CROP_PDF": {
         const doc = await PDFDocument.load(msg.file as ArrayBuffer);
-        // support both flat fields and nested margins object
-        const margins = (msg.margins as { top: number; right: number; bottom: number; left: number }) || msg;
-        const { top, right, bottom, left } = margins as { top: number; right: number; bottom: number; left: number };
-        for (const page of doc.getPages()) {
-          const { width, height } = page.getSize();
-          const w = width - left - right;
-          const h = height - top - bottom;
-          if (w <= 0 || h <= 0) throw new Error("Crop margins exceed page dimensions.");
-          page.setCropBox(left, bottom, w, h);
+        type Margins = { top: number; right: number; bottom: number; left: number };
+        if (msg.perPageMargins) {
+          // Per-page mode: each page gets its own margins (1-indexed keys)
+          const perPage = msg.perPageMargins as Record<number, Margins>;
+          const pages = doc.getPages();
+          for (let i = 0; i < pages.length; i++) {
+            const m = perPage[i + 1];
+            if (!m) continue;
+            const { width, height } = pages[i].getSize();
+            const w = width - m.left - m.right;
+            const h = height - m.top - m.bottom;
+            if (w > 0 && h > 0) pages[i].setCropBox(m.left, m.bottom, w, h);
+          }
+        } else {
+          // Uniform crop: same margins applied to all pages
+          const margins = (msg.margins as Margins) || msg;
+          const { top, right, bottom, left } = margins;
+          for (const page of doc.getPages()) {
+            const { width, height } = page.getSize();
+            const w = width - left - right;
+            const h = height - top - bottom;
+            if (w <= 0 || h <= 0) throw new Error("Crop margins exceed page dimensions.");
+            page.setCropBox(left, bottom, w, h);
+          }
         }
         self.postMessage({ status: "success", bytes: await doc.save() });
         break;

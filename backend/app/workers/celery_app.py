@@ -8,9 +8,9 @@ celery_app = Celery(
     include=["app.workers.pdf_tasks", "app.workers.cleanup"],
 )
 celery_app.conf.beat_schedule = {
-    "cleanup-expired-files-every-60-mins": {
+    "cleanup-expired-files-every-60-secs": {
         "task": "app.workers.cleanup.purge_expired_files",
-        "schedule": 3600.0,
+        "schedule": 60.0,
     }
 }
 celery_app.conf.timezone = "UTC"
