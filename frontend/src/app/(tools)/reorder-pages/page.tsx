@@ -1,5 +1,6 @@
 ﻿"use client";
 
+import ToolIcon from "@/components/ToolIcon";
 import { useState, useRef, useEffect } from "react";
 import Link from "next/link";
 import { Upload, X, Download, AlertCircle, ArrowUp, ArrowDown } from "lucide-react";
@@ -56,11 +57,7 @@ export default function ReorderPagesPage() {
       <div className="tool-shell">
         <div className="tool-accent-bar" style={{ background:"linear-gradient(90deg,#2563eb,#4f46e5)" }} />
         <div className="tool-header">
-          <div className="tool-icon" style={{ background:"linear-gradient(135deg,#2563eb,#4f46e5)" }}>
-            <svg width={26} height={26} viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-              <path d="M3 9l4-4 4 4M7 5v14M21 15l-4 4-4-4M17 19V5"/>
-            </svg>
-          </div>
+          <div className="tool-icon"><ToolIcon slug="reorder-pages" size={48} /></div>
           <div className="tool-info">
             <h1>Reorder PDF Pages</h1>
             <span className="tool-badge" style={{ background:"rgba(37,99,235,0.1)",color:"#2563eb" }}>

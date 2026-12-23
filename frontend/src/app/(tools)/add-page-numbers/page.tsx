@@ -1,8 +1,9 @@
 ﻿"use client";
 
+import ToolIcon from "@/components/ToolIcon";
 import { useState, useRef } from "react";
 import Link from "next/link";
-import { Upload, X, Download, AlertCircle, Hash } from "lucide-react";
+import { Upload, X, Download, AlertCircle } from "lucide-react";
 import CloudPickButtons from "@/components/CloudPickButtons";
 
 type State = "idle" | "processing" | "done" | "error";
@@ -54,9 +55,7 @@ export default function AddPageNumbersPage() {
       <div className="tool-shell">
         <div className="tool-accent-bar" style={{ background: "linear-gradient(90deg,#4f46e5,#7c3aed)" }} />
         <div className="tool-header">
-          <div className="tool-icon" style={{ background: "linear-gradient(135deg,#4f46e5,#7c3aed)" }}>
-            <Hash size={26} color="#fff" strokeWidth={2.2} />
-          </div>
+          <div className="tool-icon"><ToolIcon slug="add-page-numbers" size={48} /></div>
           <div className="tool-info">
             <h1>Add Page Numbers</h1>
             <span className="tool-badge" style={{ background: "rgba(79,70,229,0.1)", color: "#4f46e5" }}>

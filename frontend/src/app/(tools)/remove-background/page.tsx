@@ -1,5 +1,6 @@
 ﻿"use client";
 
+import ToolIcon from "@/components/ToolIcon";
 import { useState, useRef, useCallback } from "react";
 import Link from "next/link";
 import { Upload, X, Download, AlertCircle } from "lucide-react";
@@ -150,12 +151,7 @@ export default function RemoveBackgroundPage() {
       <div className="tool-shell">
         <div className="tool-accent-bar" style={{ background: "linear-gradient(90deg,#4f46e5,#6366f1)" }} />
         <div className="tool-header">
-          <div className="tool-icon" style={{ background: "linear-gradient(135deg,#4f46e5,#6366f1)" }}>
-            <svg width={26} height={26} viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-              <rect x="3" y="3" width="18" height="18" rx="3"/><path d="M9 9l6 6M15 9l-6 6" stroke="#ffffff88" strokeWidth="1.5"/>
-              <circle cx="12" cy="12" r="4" fill="#ffffff22"/>
-            </svg>
-          </div>
+          <div className="tool-icon"><ToolIcon slug="remove-background" size={48} /></div>
           <div className="tool-info">
             <h1>Remove Background</h1>
             <span className="tool-badge" style={{ background: "rgba(99,102,241,0.1)", color: "#4f46e5" }}>

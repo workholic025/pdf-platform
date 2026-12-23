@@ -12,6 +12,7 @@ __pycache__/
 # Next.js / Node
 node_modules/
 .next/
+.next-*/
 tsconfig.tsbuildinfo
 
 # Runtime temp files

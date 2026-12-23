@@ -1,5 +1,6 @@
 "use client";
 
+import ToolIcon from "@/components/ToolIcon";
 import { useState, useRef } from "react";
 import Link from "next/link";
 import { Download, AlertCircle, RefreshCw, Code2 } from "lucide-react";
@@ -94,9 +95,7 @@ export default function HtmlToImagePage() {
       <div className="tool-shell">
         <div className="tool-accent-bar" style={{ background: "linear-gradient(90deg,#4f46e5,#6366f1)" }} />
         <div className="tool-header">
-          <div className="tool-icon" style={{ background: "linear-gradient(135deg,#4f46e5,#6366f1)" }}>
-            <Code2 size={26} color="#fff" strokeWidth={2} />
-          </div>
+          <div className="tool-icon"><ToolIcon slug="html-to-image" size={48} /></div>
           <div className="tool-info">
             <h1>HTML to Image</h1>
             <span className="tool-badge" style={{ background: "rgba(99,102,241,0.1)", color: "#6366f1" }}>
@@ -125,14 +124,14 @@ export default function HtmlToImagePage() {
               <div className="img-ctrl-row" style={{ gap: 16 }}>
                 <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
                   <span style={{ fontSize: 12, fontWeight: 600, color: "#64748b" }}>W</span>
-                  <input type="number" value={customW} min={100} max={4000} onChange={e => setCustomW(Number(e.target.value))}
+                  <input type="number" aria-label="Custom width in pixels" value={customW} min={100} max={4000} onChange={e => setCustomW(Number(e.target.value))}
                     style={{ width: 80, padding: "6px 10px", borderRadius: 8, border: "1.5px solid #e2e8f0", fontSize: 13 }} />
                   <span style={{ fontSize: 12, color: "#94a3b8" }}>px</span>
                 </div>
                 <span style={{ color: "#94a3b8" }}>×</span>
                 <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
                   <span style={{ fontSize: 12, fontWeight: 600, color: "#64748b" }}>H</span>
-                  <input type="number" value={customH} min={100} max={4000} onChange={e => setCustomH(Number(e.target.value))}
+                  <input type="number" aria-label="Custom height in pixels" value={customH} min={100} max={4000} onChange={e => setCustomH(Number(e.target.value))}
                     style={{ width: 80, padding: "6px 10px", borderRadius: 8, border: "1.5px solid #e2e8f0", fontSize: 13 }} />
                   <span style={{ fontSize: 12, color: "#94a3b8" }}>px</span>
                 </div>
@@ -141,7 +140,7 @@ export default function HtmlToImagePage() {
 
             <div className="img-ctrl-row">
               <span className="img-ctrl-label">Background</span>
-              <input type="color" value={bgColor} onChange={e => setBgColor(e.target.value)}
+              <input type="color" aria-label="Background colour" value={bgColor} onChange={e => setBgColor(e.target.value)}
                 style={{ width: 36, height: 28, borderRadius: 6, border: "1.5px solid #e2e8f0", cursor: "pointer", padding: 2 }} />
               <span style={{ fontSize: 12, color: "#64748b" }}>{bgColor}</span>
             </div>

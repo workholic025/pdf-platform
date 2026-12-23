@@ -1,4 +1,5 @@
 ﻿import type { Metadata } from "next";
+import ToolSeo from "@/components/ToolSeo";
 
 export const metadata: Metadata = {
   title: "Split PDF - Split Pages from PDF Online Free",
@@ -6,5 +7,10 @@ export const metadata: Metadata = {
 };
 
 export default function Layout({ children }: { children: React.ReactNode }) {
-  return <>{children}</>;
+  return (
+    <>
+      {children}
+      <ToolSeo slug="split-pdf" hasHowItWorks />
+    </>
+  );
 }

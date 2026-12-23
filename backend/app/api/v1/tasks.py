@@ -22,27 +22,31 @@ Pattern
 
 import asyncio
 import json
+import logging
+import subprocess
 import uuid
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Callable, Any
 
 from fastapi import APIRouter, Depends, File, Form, HTTPException, Request, UploadFile
-from fastapi.responses import FileResponse, JSONResponse
-from slowapi import Limiter
-from slowapi.util import get_remote_address
+from fastapi.responses import FileResponse, JSONResponse, Response
+from starlette.background import BackgroundTask
+from app.core.limiter import limiter
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.config import settings
 from app.core.deps import get_client_ip, get_current_user
 from app.core.limits import get_limits
-from app.db.models import ActivityLog, Task, UsageLog, User
+from app.db.models import ActivityLog, Task, UsageLog, User, utcnow
 from app.db.session import get_db
 from app.services.storage import storage
 
 router = APIRouter(prefix="/tasks", tags=["PDF Tasks"])
+log = logging.getLogger("doxpdf.tasks")
 
 # Shared limiter instance — same key_func as main.py so counters are shared.
-limiter = Limiter(key_func=get_remote_address)
 
 # Per-endpoint tighter caps for expensive operations
 _HEAVY_LIMIT = "10/minute"   # OCR, translate, office-convert, web-to-pdf
@@ -109,13 +113,74 @@ def _require_pdf(content: bytes, field: str = "file") -> None:
         raise HTTPException(400, f"{field}: not a valid PDF file.")
 
 
-def _require_pdf_path(path: Path, field: str = "file") -> None:
-    """Check PDF magic bytes from an already-saved file."""
+def _require_pdf_path(
+    path: Path,
+    field: str = "file",
+    *,
+    allow_encrypted: bool = False,
+    allow_corrupt: bool = False,
+) -> None:
+    """Validate an already-saved upload: PDF magic bytes, then structure.
+
+    400 → not a PDF at all · 422 → password-protected or damaged.
+    On any failure the task's directory is deleted so nothing is left behind.
+    """
+    def _reject(status: int, msg: str):
+        storage.discard_path_dir(path)
+        raise HTTPException(status, msg)
+
     with path.open("rb") as f:
-        header = f.read(4)
-    if header != b"%PDF":
-        path.unlink(missing_ok=True)
-        raise HTTPException(400, f"{field}: not a valid PDF file.")
+        header = f.read(1024)
+    if b"%PDF" not in header:
+        _reject(400, f"{field}: not a valid PDF file.")
+    if allow_encrypted and allow_corrupt:
+        return
+    try:
+        import pikepdf
+        with pikepdf.open(path):
+            pass
+    except pikepdf.PasswordError:
+        if not allow_encrypted:
+            _reject(422, f"{field}: this PDF is password-protected. Unlock it first (Unlock PDF tool).")
+    except pikepdf.PdfError:
+        if not allow_corrupt:
+            _reject(422, f"{field}: this PDF is damaged or corrupt. Try the Repair PDF tool first.")
+    except Exception:
+        # Never let the validator itself turn into a 500; the engine will report.
+        pass
+
+
+_MAGIC = {
+    "zip": (b"PK\x03\x04", b"PK\x05\x06"),
+    "ole": (b"\xd0\xcf\x11\xe0\xa1\xb1\x1a\xe1",),
+    "png": (b"\x89PNG\r\n\x1a\n",),
+    "jpg": (b"\xff\xd8\xff",),
+    "tif": (b"II*\x00", b"MM\x00*"),
+    "bmp": (b"BM",),
+    "pdf": (b"%PDF",),
+}
+_EXT_KIND = {
+    ".docx": "zip", ".xlsx": "zip", ".pptx": "zip", ".odt": "zip", ".ods": "zip", ".odp": "zip",
+    ".doc": "ole", ".xls": "ole", ".ppt": "ole",
+    ".png": "png", ".jpg": "jpg", ".jpeg": "jpg", ".tif": "tif", ".tiff": "tif",
+    ".bmp": "bmp", ".pdf": "pdf",
+}
+
+
+def _require_magic(path: Path, filename: str) -> None:
+    """Reject uploads whose bytes don't match their extension (e.g. a .docx that is really a .exe)."""
+    kind = _EXT_KIND.get(Path(filename or "").suffix.lower())
+    if not kind:
+        return
+    with path.open("rb") as f:
+        head = f.read(16)
+    # legacy .doc/.xls/.ppt are sometimes really OOXML/zip files
+    allowed = _MAGIC[kind] + (_MAGIC["zip"] if kind == "ole" else ())
+    if not any(head.startswith(m) for m in allowed):
+        storage.discard_path_dir(path)
+        raise HTTPException(
+            400, f"'{filename}' does not look like a valid {Path(filename).suffix.lower()} file (content does not match its extension)."
+        )
 
 
 def _require_ext(filename: str, *exts: str) -> None:
@@ -155,9 +220,16 @@ async def _save_upload(upload: UploadFile, key: str, max_mb: int) -> int:
                         f"File '{upload.filename or ''}' exceeds the {max_mb} MB limit.",
                     )
                 f.write(chunk)
+        if total == 0:
+            raise HTTPException(400, f"File '{upload.filename or ''}' is empty.")
     except HTTPException:
-        out_path.unlink(missing_ok=True)
+        storage.discard_path_dir(out_path)
         raise
+    except OSError as exc:
+        storage.discard_path_dir(out_path)
+        if "no space left" in str(exc).lower():
+            raise HTTPException(507, "Server storage is full. Please try again later.")
+        raise HTTPException(500, "Could not store the uploaded file.")
     return total
 
 
@@ -209,6 +281,88 @@ def _block_ssrf(url: str) -> None:
         raise
     except _socket.gaierror:
         raise HTTPException(400, f"Cannot resolve hostname: {hostname}")
+
+
+
+# ── Task lifecycle helpers ────────────────────────────────────────────────────
+
+def _ttl_human() -> str:
+    m = settings.FILE_TTL_MINUTES
+    if m % 1440 == 0:
+        d = m // 1440
+        return f"{d} day{'s' if d != 1 else ''}"
+    if m % 60 == 0:
+        h = m // 60
+        return f"{h} hour{'s' if h != 1 else ''}"
+    return f"{m} minutes"
+
+
+def _expired_message() -> str:
+    return f"This file expired and was auto-deleted after {_ttl_human()}. Please process it again."
+
+
+def _times() -> tuple[datetime, datetime]:
+    """(created_at, expires_at) — expires_at = created_at + FILE_TTL_MINUTES."""
+    created = utcnow()
+    return created, created + timedelta(minutes=settings.FILE_TTL_MINUTES)
+
+
+def _task_uuid(*keys: str | None) -> uuid.UUID:
+    """The task id is the per-task directory name (first path segment of its keys)."""
+    for k in keys:
+        if k:
+            try:
+                return uuid.UUID(k.split("/", 1)[0])
+            except ValueError:
+                continue
+    return uuid.uuid4()
+
+
+def _classify_error(exc: BaseException, tool_type: str = "") -> tuple[int, str]:
+    """Map any processing exception to (http_status, readable message). Never a traceback."""
+    try:
+        from app.services.non_ai_pipeline import LibreOfficeNotFoundError
+        if isinstance(exc, LibreOfficeNotFoundError):
+            return 503, str(exc)
+    except Exception:
+        pass
+    if isinstance(exc, (subprocess.TimeoutExpired, TimeoutError, asyncio.TimeoutError)):
+        return 504, "Processing timed out. Try a smaller file or fewer pages."
+    s = str(exc).lower()
+    name = type(exc).__name__
+    if tool_type == "unlock" and ("password" in s or name == "PasswordError"):
+        return 400, "Incorrect password. Please check it and try again."
+    if "password" in s or "encrypted" in s or name in ("PasswordError", "PdfReadError"):
+        return 422, "The PDF is password-protected. Please unlock it first or provide the correct password."
+    if (name in ("PdfError", "PdfStreamError", "FileDataError", "EmptyFileError", "UnidentifiedImageError")
+            or "not a pdf" in s or "cannot open broken" in s or "no objects found" in s
+            or "damaged" in s or "cannot identify image" in s
+            or ("code=" in s and any(w in s for w in ("not a dict", "format error", "syntax error", "broken", "invalid", "corrupt", "no objects", "cannot find", "not a "))) 
+            or name in ("FzErrorArgument", "FzErrorFormat", "FzErrorSyntax")):
+        return 422, "The file looks damaged or is not a supported document. Try the Repair PDF tool or a different file."
+    if "no space left" in s or "disk full" in s:
+        return 507, "Server storage is full. Please try again later."
+    if isinstance(exc, FileNotFoundError) and any(t in s for t in ("tesseract", "ocrmypdf", "soffice", "libreoffice", "chromium")):
+        return 503, "A required processing tool is not installed on the server."
+    if isinstance(exc, subprocess.CalledProcessError):
+        return 422, "The conversion engine could not process this file. It may be corrupt or use an unsupported feature."
+    return 500, f"Processing failed: {str(exc)[:200]}"
+
+
+async def _finish_ok(task_id: uuid.UUID, output_key: str | None) -> None:
+    """Success: drop the input + scratch files now; keep only the final output until it expires."""
+    try:
+        await asyncio.to_thread(storage.delete_scratch, task_id, output_key)
+    except Exception:
+        log.exception("scratch cleanup failed for %s", task_id)
+
+
+async def _finish_failed(task_id: uuid.UUID) -> None:
+    """Failure/timeout: remove every partial file for this task."""
+    try:
+        await asyncio.to_thread(storage.delete_task_dir, task_id)
+    except Exception:
+        log.exception("failed-task cleanup failed for %s", task_id)
 
 
 # ── Activity description builder ─────────────────────────────────────────────
@@ -317,7 +471,8 @@ async def _run(
                     "Upgrade to Pro for unlimited tasks.",
                 )
 
-    task_id = uuid.uuid4()
+    task_id = _task_uuid(input_key, output_key)
+    created_at, expires_at = _times()
 
     task = Task(
         id=task_id,
@@ -328,6 +483,8 @@ async def _run(
         output_key=output_key,
         file_size_bytes=file_size_bytes,
         metadata_json=extra,
+        created_at=created_at,
+        expires_at=expires_at,
     )
     db.add(task)
     db.add(UsageLog(
@@ -340,6 +497,7 @@ async def _run(
 
     timeout_s = _TOOL_TIMEOUTS.get(tool_type, DEFAULT_TASK_TIMEOUT_SECONDS)
 
+    failure: tuple[int, str] | None = None
     try:
         result = await asyncio.wait_for(asyncio.to_thread(fn), timeout=timeout_s)
         task.status = "completed"
@@ -353,33 +511,28 @@ async def _run(
                 ip_address=ip,
             ))
         await db.commit()
+        await _finish_ok(task_id, output_key)
     except asyncio.TimeoutError:
         task.status = "failed"
         task.metadata_json = {**extra, "error": f"Timed out after {timeout_s}s"}
         await db.commit()
+        await _finish_failed(task_id)
         raise HTTPException(
             504,
             f"Processing timed out after {timeout_s} seconds. Try a smaller file or fewer pages.",
         )
     except Exception as exc:
+        status_code, message = _classify_error(exc, tool_type)
+        log.warning("task %s (%s) failed: %s: %s", task_id, tool_type, type(exc).__name__, str(exc)[:300])
         task.status = "failed"
-        task.metadata_json = {**extra, "error": str(exc)}
+        task.metadata_json = {**extra, "error": message}
         await db.commit()
-        from app.services.non_ai_pipeline import LibreOfficeNotFoundError
-        if isinstance(exc, LibreOfficeNotFoundError):
-            raise HTTPException(503, str(exc))
-        # Map well-known library errors to user-friendly messages
-        exc_str = str(exc).lower()
-        exc_type = type(exc).__name__
-        if "password" in exc_str or "encrypted" in exc_str or exc_type in ("PasswordError", "PdfReadError"):
-            raise HTTPException(400, "The PDF is password-protected. Please unlock it first or provide the correct password.")
-        if "not a pdf" in exc_str or exc_type in ("PdfStreamError",):
-            raise HTTPException(400, "The uploaded file does not appear to be a valid PDF.")
-        if "no space left" in exc_str or "disk full" in exc_str:
-            raise HTTPException(507, "Server storage is full. Please try again later.")
-        if "timeout" in exc_str or isinstance(exc, TimeoutError):
-            raise HTTPException(504, "Processing timed out. Try a smaller file.")
-        raise HTTPException(500, f"Processing failed: {exc}")
+        failure = (status_code, message)
+    # Outside the except block the exception/traceback is released, so PDF libraries
+    # have closed their file handles (Windows cannot delete open files).
+    if failure is not None:
+        await _finish_failed(task_id)
+        raise HTTPException(*failure)
 
     dl = f"/api/v1/tasks/{task_id}/download"
     return {"task_id": str(task_id), "status": "completed", "download_url": dl, **task.metadata_json}
@@ -418,14 +571,18 @@ async def _execute_in_bg(
                     ip_address=ip,
                 ))
             await db.commit()
+            await _finish_ok(task_id, task.output_key)
         except asyncio.TimeoutError:
             task.status = "failed"
-            task.metadata_json = {**extra, "error": f"Timed out after {timeout_s}s"}
+            task.metadata_json = {**extra, "error": f"Timed out after {timeout_s}s. Try a smaller file."}
             await db.commit()
+            await _finish_failed(task_id)
         except Exception as exc:
+            log.warning("bg task %s (%s) failed: %s: %s", task_id, tool_type, type(exc).__name__, str(exc)[:300])
             task.status = "failed"
-            task.metadata_json = {**extra, "error": str(exc)}
+            task.metadata_json = {**extra, "error": _classify_error(exc, tool_type)[1]}
             await db.commit()
+            await _finish_failed(task_id)
 
 
 async def _run_async(
@@ -464,7 +621,8 @@ async def _run_async(
                     "Upgrade to Pro for unlimited tasks.",
                 )
 
-    task_id = uuid.uuid4()
+    task_id = _task_uuid(input_key, output_key)
+    created_at, expires_at = _times()
     task = Task(
         id=task_id,
         user_id=user.id if user else None,
@@ -474,6 +632,8 @@ async def _run_async(
         output_key=output_key,
         file_size_bytes=file_size_bytes,
         metadata_json=extra,
+        created_at=created_at,
+        expires_at=expires_at,
     )
     db.add(task)
     db.add(UsageLog(
@@ -496,22 +656,64 @@ async def _run_async(
 
 # ── Status + Download ─────────────────────────────────────────────────────────
 
+async def _expire_now(db: AsyncSession, task: Task) -> None:
+    """Remove a task's files and flip it to 'expired' (idempotent)."""
+    await asyncio.to_thread(storage.delete_task_dir, task.id)
+    if task.output_key:
+        await asyncio.to_thread(storage.delete_file, task.output_key)
+    task.status = "expired"
+    await db.commit()
+
+
+def _check_owner(task: Task, user: User | None) -> None:
+    """Guest tasks (user_id NULL) are open to whoever holds the unguessable id;
+    tasks created while logged in belong to that account only."""
+    if task.user_id is not None and (user is None or user.id != task.user_id):
+        raise HTTPException(403, "You do not have permission to access this task.")
+
+
 @router.get("/{task_id}")
-async def get_task_status(task_id: uuid.UUID, db: AsyncSession = Depends(get_db)):
+async def get_task_status(
+    task_id: uuid.UUID,
+    db: AsyncSession = Depends(get_db),
+    user: User | None = Depends(get_current_user),
+):
     result = await db.execute(select(Task).where(Task.id == task_id))
     task = result.scalar_one_or_none()
     if not task:
         raise HTTPException(404, "Task not found.")
+    _check_owner(task, user)
+
+    if task.status != "expired" and task.expires_at < datetime.now(timezone.utc):
+        await _expire_now(db, task)
+
+    meta = dict(task.metadata_json or {})
+    if task.status == "expired":
+        meta["error"] = _expired_message()
     dl = f"/api/v1/tasks/{task_id}/download" if task.status == "completed" and task.output_key else None
     return {
         "task_id": str(task.id),
         "status": task.status,
         "tool_type": task.tool_type,
         "download_url": dl,
-        "metadata": task.metadata_json,
+        "metadata": meta,
         "created_at": task.created_at.isoformat(),
         "expires_at": task.expires_at.isoformat(),
     }
+
+
+async def _purge_after_download(task_id: uuid.UUID) -> None:
+    """IMMEDIATE_CLEANUP=true: single-use output. Runs on the main loop after the response is sent."""
+    try:
+        await asyncio.to_thread(storage.delete_task_dir, task_id)
+        from app.db.session import AsyncSessionLocal
+        async with AsyncSessionLocal() as db:
+            t = (await db.execute(select(Task).where(Task.id == task_id))).scalar_one_or_none()
+            if t:
+                t.status = "expired"
+                await db.commit()
+    except Exception:
+        log.exception("post-download purge failed for %s", task_id)
 
 
 @router.get("/{task_id}/download")
@@ -520,34 +722,38 @@ async def download_task_output(
     db: AsyncSession = Depends(get_db),
     user: User | None = Depends(get_current_user),
 ):
-    from datetime import timezone as _tz
+    """Auth: `Authorization: Bearer <jwt>` header or `?token=<jwt>` (for plain browser links).
+    Guest tasks need no token. Expired/purged files answer 410 Gone with a JSON message."""
     result = await db.execute(select(Task).where(Task.id == task_id))
     task = result.scalar_one_or_none()
-    if not task or not task.output_key:
-        raise HTTPException(404, "File not found or task not complete.")
-    print("DEBUG DOWNLOAD:", "task.user_id=", repr(task.user_id), "user=", repr(user.id if user else None))
-    # Ownership check: authenticated tasks may only be downloaded by their owner
-    if task.user_id is not None:
-        if user is None or user.id != task.user_id:
-            raise HTTPException(403, "You do not have permission to download this file.")
+    if not task:
+        raise HTTPException(404, "Task not found.")
+    _check_owner(task, user)
 
-    # TTL expiry check (even before filesystem cleanup runs)
-    if task.expires_at < __import__("datetime").datetime.now(_tz.utc):
-        raise HTTPException(410, "Processed file has expired.")
+    # Expired by status, by clock (before the purge loop ran), or already purged from disk.
+    if task.status == "expired" or task.expires_at < datetime.now(timezone.utc):
+        if task.status != "expired":
+            await _expire_now(db, task)
+        raise HTTPException(410, _expired_message())
+    if task.status in ("pending", "processing"):
+        raise HTTPException(409, "This task is still processing. Try again in a moment.")
+    if task.status != "completed" or not task.output_key:
+        err = (task.metadata_json or {}).get("error") or "This task did not finish successfully."
+        raise HTTPException(409, err)
 
     out_path = storage.get_local_path(task.output_key)
     if not out_path.exists():
-        raise HTTPException(410, "Processed file has expired and been purged.")
+        await _expire_now(db, task)
+        raise HTTPException(410, _expired_message())
 
     media_type, filename = _OUTPUT_META.get(task.tool_type, (_PDF, "output.pdf"))
+    disposition = {"Content-Disposition": f'attachment; filename="{filename}"'}
+    cleanup = BackgroundTask(_purge_after_download, task.id) if settings.IMMEDIATE_CLEANUP else None
 
-    if media_type == _JSON:
-        return JSONResponse(content=json.loads(out_path.read_bytes()))
-    if media_type in (_TXT, _MD):
-        from fastapi.responses import Response
-        return Response(content=out_path.read_bytes(), media_type=media_type,
-                        headers={"Content-Disposition": f'attachment; filename="{filename}"'})
-    return FileResponse(path=out_path, media_type=media_type, filename=filename)
+    if media_type in (_JSON, _TXT, _MD):
+        data = await asyncio.to_thread(out_path.read_bytes)
+        return Response(content=data, media_type=media_type, headers=disposition, background=cleanup)
+    return FileResponse(path=out_path, media_type=media_type, filename=filename, background=cleanup)
 
 
 # ── OPTIMIZE ─────────────────────────────────────────────────────────────────
@@ -566,7 +772,7 @@ async def compress_pdf(
         quality = "recommended"
     limits = get_limits(user.plan_tier if user else "free")
     tid = uuid.uuid4()
-    in_key, out_key = f"{tid}_input.pdf", f"{tid}_compressed.pdf"
+    in_key, out_key = f"{tid}/input.pdf", f"{tid}/compressed.pdf"
     file_size_bytes = await _save_upload(file, in_key, limits.max_file_mb)
     _require_pdf_path(storage.get_local_path(in_key))
     return await _run(
@@ -591,9 +797,9 @@ async def repair_pdf_endpoint(
     from app.services.pdf_engines import repair_pdf
     limits = get_limits(user.plan_tier if user else "free")
     tid = uuid.uuid4()
-    in_key, out_key = f"{tid}_input.pdf", f"{tid}_repaired.pdf"
+    in_key, out_key = f"{tid}/input.pdf", f"{tid}/repaired.pdf"
     file_size_bytes = await _save_upload(file, in_key, limits.max_file_mb)
-    _require_pdf_path(storage.get_local_path(in_key))
+    _require_pdf_path(storage.get_local_path(in_key), allow_corrupt=True)
     return await _run(
         db, "repair", in_key, out_key,
         lambda: repair_pdf(storage.get_local_path(in_key), storage.get_local_path(out_key)),
@@ -616,7 +822,7 @@ async def ocr_pdf_endpoint(
     from app.services.non_ai_pipeline import run_ocr_pdf
     limits = get_limits(user.plan_tier if user else "free")
     tid = uuid.uuid4()
-    in_key, out_key = f"{tid}_input.pdf", f"{tid}_ocr.pdf"
+    in_key, out_key = f"{tid}/input.pdf", f"{tid}/ocr.pdf"
     file_size_bytes = await _save_upload(file, in_key, limits.max_file_mb)
     _require_pdf_path(storage.get_local_path(in_key))
     return await _run_async(
@@ -654,8 +860,8 @@ async def ocr_advanced_endpoint(
     ext_map  = {"pdf": ".pdf", "pdfa": ".pdf", "txt": ".txt", "json": ".json"}
     tool_map = {"pdf": "ocr-advanced", "pdfa": "pdfa", "txt": "ocr-txt", "json": "ocr-json"}
     tid = uuid.uuid4()
-    in_key  = f"{tid}_input.pdf"
-    out_key = f"{tid}_ocr{ext_map[output_type]}"
+    in_key  = f"{tid}/input.pdf"
+    out_key = f"{tid}/ocr{ext_map[output_type]}"
     file_size_bytes = await _save_upload(file, in_key, limits.max_file_mb)
     _require_pdf_path(storage.get_local_path(in_key))
     return await _run(
@@ -694,7 +900,7 @@ async def pdf_to_pdfa_endpoint(
     from app.services.non_ai_pipeline import run_ocr_pdf
     limits = get_limits(user.plan_tier if user else "free")
     tid = uuid.uuid4()
-    in_key, out_key = f"{tid}_input.pdf", f"{tid}_pdfa.pdf"
+    in_key, out_key = f"{tid}/input.pdf", f"{tid}/pdfa.pdf"
     file_size_bytes = await _save_upload(file, in_key, limits.max_file_mb)
     _require_pdf_path(storage.get_local_path(in_key))
     return await _run(
@@ -718,8 +924,9 @@ async def office_to_pdf_endpoint(
     limits = get_limits(user.plan_tier if user else "free")
     tid = uuid.uuid4()
     suffix = Path(file.filename or "file.docx").suffix
-    in_key, out_key = f"{tid}_input{suffix}", f"{tid}_converted.pdf"
+    in_key, out_key = f"{tid}/input{suffix}", f"{tid}/converted.pdf"
     file_size_bytes = await _save_upload(file, in_key, limits.max_file_mb)
+    _require_magic(storage.get_local_path(in_key), file.filename or "")
     def _run_office():
         p = storage.get_local_path(out_key)
         office_to_pdf(storage.get_local_path(in_key), p.parent).rename(p)
@@ -732,8 +939,9 @@ async def _office_convert(task_name: str, exts: tuple[str, ...], fallback: str, 
     limits = get_limits(user.plan_tier if user else "free")
     tid = uuid.uuid4()
     suffix = Path(file.filename or fallback).suffix
-    in_key, out_key = f"{tid}_input{suffix}", f"{tid}_converted.pdf"
+    in_key, out_key = f"{tid}/input{suffix}", f"{tid}/converted.pdf"
     file_size_bytes = await _save_upload(file, in_key, limits.max_file_mb)
+    _require_magic(storage.get_local_path(in_key), file.filename or "")
     def _run_convert():
         p = storage.get_local_path(out_key)
         _otp(storage.get_local_path(in_key), p.parent).rename(p)
@@ -776,7 +984,7 @@ async def web_to_pdf_endpoint(
     if not (320 <= viewport_width <= 2560):
         raise HTTPException(400, "viewport_width must be between 320 and 2560")
     tid = uuid.uuid4()
-    out_key = f"{tid}_webpage.pdf"
+    out_key = f"{tid}/webpage.pdf"
     return await _run(
         db, "web-to-pdf", "", out_key,
         lambda: web_to_pdf(
@@ -810,7 +1018,7 @@ async def web_preview_endpoint(
         raise HTTPException(400, "height must be between 200 and 2560")
 
     tid = uuid.uuid4()
-    out_key = f"{tid}_preview.jpg"
+    out_key = f"{tid}/preview.jpg"
     out_path = storage.get_local_path(out_key)
 
     try:
@@ -819,18 +1027,18 @@ async def web_preview_endpoint(
             timeout=30,
         )
     except asyncio.TimeoutError:
+        storage.delete_task_dir(tid)
         raise HTTPException(504, "Screenshot timed out after 30 s")
     except Exception as exc:
-        raise HTTPException(500, f"Screenshot failed: {exc}")
+        storage.delete_task_dir(tid)
+        status_code, message = _classify_error(exc)
+        raise HTTPException(status_code, message)
 
     if not out_path.exists():
         raise HTTPException(500, "Screenshot was not generated")
 
     img_bytes = out_path.read_bytes()
-    try:
-        out_path.unlink()
-    except Exception:
-        pass
+    storage.delete_task_dir(tid)
 
     return FastResponse(content=img_bytes, media_type="image/jpeg")
 
@@ -848,8 +1056,9 @@ async def scan_to_pdf_endpoint(
     limits = get_limits(user.plan_tier if user else "free")
     tid = uuid.uuid4()
     suffix = Path(file.filename or "scan.pdf").suffix
-    in_key, out_key = f"{tid}_input{suffix}", f"{tid}_deskewed.pdf"
+    in_key, out_key = f"{tid}/input{suffix}", f"{tid}/deskewed.pdf"
     file_size_bytes = await _save_upload(file, in_key, limits.max_file_mb)
+    _require_magic(storage.get_local_path(in_key), file.filename or "")
     return await _run(
         db, "scan-to-pdf", in_key, out_key,
         lambda: scan_to_pdf(storage.get_local_path(in_key), storage.get_local_path(out_key)),
@@ -869,7 +1078,7 @@ async def pdf_to_word_endpoint(
     from app.services.non_ai_pipeline import pdf_to_word
     limits = get_limits(user.plan_tier if user else "free")
     tid = uuid.uuid4()
-    in_key, out_key = f"{tid}_input.pdf", f"{tid}_converted.docx"
+    in_key, out_key = f"{tid}/input.pdf", f"{tid}/converted.docx"
     file_size_bytes = await _save_upload(file, in_key, limits.max_file_mb)
     _require_pdf_path(storage.get_local_path(in_key))
     return await _run(
@@ -891,7 +1100,7 @@ async def pdf_to_word_ocr_endpoint(
     from app.services.non_ai_pipeline import pdf_to_word
     limits = get_limits(user.plan_tier if user else "free")
     tid = uuid.uuid4()
-    in_key, out_key = f"{tid}_input.pdf", f"{tid}_converted_ocr.docx"
+    in_key, out_key = f"{tid}/input.pdf", f"{tid}/converted_ocr.docx"
     file_size_bytes = await _save_upload(file, in_key, limits.max_file_mb)
     _require_pdf_path(storage.get_local_path(in_key))
     return await _run_async(
@@ -911,7 +1120,7 @@ async def pdf_to_powerpoint_endpoint(
     from app.services.non_ai_pipeline import pdf_to_powerpoint
     limits = get_limits(user.plan_tier if user else "free")
     tid = uuid.uuid4()
-    in_key, out_key = f"{tid}_input.pdf", f"{tid}_converted.pptx"
+    in_key, out_key = f"{tid}/input.pdf", f"{tid}/converted.pptx"
     file_size_bytes = await _save_upload(file, in_key, limits.max_file_mb)
     _require_pdf_path(storage.get_local_path(in_key))
     return await _run(
@@ -931,7 +1140,7 @@ async def pdf_to_excel_endpoint(
     from app.services.non_ai_pipeline import pdf_to_excel
     limits = get_limits(user.plan_tier if user else "free")
     tid = uuid.uuid4()
-    in_key, out_key = f"{tid}_input.pdf", f"{tid}_converted.xlsx"
+    in_key, out_key = f"{tid}/input.pdf", f"{tid}/converted.xlsx"
     file_size_bytes = await _save_upload(file, in_key, limits.max_file_mb)
     _require_pdf_path(storage.get_local_path(in_key))
     return await _run(
@@ -953,7 +1162,7 @@ async def pdf_to_excel_ocr_endpoint(
     from app.services.non_ai_pipeline import pdf_to_excel
     limits = get_limits(user.plan_tier if user else "free")
     tid = uuid.uuid4()
-    in_key, out_key = f"{tid}_input.pdf", f"{tid}_converted_ocr.xlsx"
+    in_key, out_key = f"{tid}/input.pdf", f"{tid}/converted_ocr.xlsx"
     file_size_bytes = await _save_upload(file, in_key, limits.max_file_mb)
     _require_pdf_path(storage.get_local_path(in_key))
     return await _run(
@@ -973,7 +1182,7 @@ async def pdf_to_markdown_endpoint(
     from app.services.non_ai_pipeline import pdf_to_markdown
     limits = get_limits(user.plan_tier if user else "free")
     tid = uuid.uuid4()
-    in_key, out_key = f"{tid}_input.pdf", f"{tid}_converted.md"
+    in_key, out_key = f"{tid}/input.pdf", f"{tid}/converted.md"
     file_size_bytes = await _save_upload(file, in_key, limits.max_file_mb)
     _require_pdf_path(storage.get_local_path(in_key))
     def _md():
@@ -999,7 +1208,7 @@ async def protect_pdf_endpoint(
     from app.services.security_sign import protect_pdf
     limits = get_limits(user.plan_tier if user else "free")
     tid = uuid.uuid4()
-    in_key, out_key = f"{tid}_input.pdf", f"{tid}_protected.pdf"
+    in_key, out_key = f"{tid}/input.pdf", f"{tid}/protected.pdf"
     file_size_bytes = await _save_upload(file, in_key, limits.max_file_mb)
     _require_pdf_path(storage.get_local_path(in_key))
     return await _run(
@@ -1024,9 +1233,9 @@ async def unlock_pdf_endpoint(
     from app.services.security_sign import unlock_pdf
     limits = get_limits(user.plan_tier if user else "free")
     tid = uuid.uuid4()
-    in_key, out_key = f"{tid}_input.pdf", f"{tid}_unlocked.pdf"
+    in_key, out_key = f"{tid}/input.pdf", f"{tid}/unlocked.pdf"
     file_size_bytes = await _save_upload(file, in_key, limits.max_file_mb)
-    _require_pdf_path(storage.get_local_path(in_key))
+    _require_pdf_path(storage.get_local_path(in_key), allow_encrypted=True)
     return await _run(
         db, "unlock", in_key, out_key,
         lambda: unlock_pdf(storage.get_local_path(in_key), storage.get_local_path(out_key), password=password),
@@ -1050,7 +1259,7 @@ async def redact_pdf_endpoint(
         raise HTTPException(400, "rects_json must be JSON array of [page_index, [x0,y0,x1,y1]]")
     limits = get_limits(user.plan_tier if user else "free")
     tid = uuid.uuid4()
-    in_key, out_key = f"{tid}_input.pdf", f"{tid}_redacted.pdf"
+    in_key, out_key = f"{tid}/input.pdf", f"{tid}/redacted.pdf"
     file_size_bytes = await _save_upload(file, in_key, limits.max_file_mb)
     _require_pdf_path(storage.get_local_path(in_key))
     return await _run(
@@ -1075,7 +1284,7 @@ async def redact_text_endpoint(
     from app.services.security_sign import text_redact_pdf
     limits = get_limits(user.plan_tier if user else "free")
     tid = uuid.uuid4()
-    in_key, out_key = f"{tid}_input.pdf", f"{tid}_redacted.pdf"
+    in_key, out_key = f"{tid}/input.pdf", f"{tid}/redacted.pdf"
     file_size_bytes = await _save_upload(file, in_key, limits.max_file_mb)
     _require_pdf_path(storage.get_local_path(in_key))
     return await _run(
@@ -1098,7 +1307,7 @@ async def esign_simple_endpoint(
     from app.services.security_sign import esign_simple
     limits = get_limits(user.plan_tier if user else "free")
     tid = uuid.uuid4()
-    in_key, sig_key, out_key = f"{tid}_input.pdf", f"{tid}_signature.png", f"{tid}_signed.pdf"
+    in_key, sig_key, out_key = f"{tid}/input.pdf", f"{tid}/signature.png", f"{tid}/signed.pdf"
     file_size_bytes = await _save_upload(pdf_file, in_key, limits.max_file_mb)
     _require_pdf_path(storage.get_local_path(in_key))
     sig_bytes = await sig_image.read()
@@ -1129,7 +1338,7 @@ async def esign_visual_endpoint(
     from app.services.security_sign import visual_sign_pdf
     limits = get_limits(user.plan_tier if user else "free")
     tid = uuid.uuid4()
-    in_key, sig_key, out_key = f"{tid}_input.pdf", f"{tid}_signature.png", f"{tid}_signed.pdf"
+    in_key, sig_key, out_key = f"{tid}/input.pdf", f"{tid}/signature.png", f"{tid}/signed.pdf"
     file_size_bytes = await _save_upload(pdf_file, in_key, limits.max_file_mb)
     _require_pdf_path(storage.get_local_path(in_key))
     sig_bytes = await sig_image.read()
@@ -1160,7 +1369,7 @@ async def esign_pkcs12_endpoint(
     from app.services.security_sign import digital_sign_pdf_pkcs12
     limits = get_limits(user.plan_tier if user else "free")
     tid = uuid.uuid4()
-    in_key, pfx_key, out_key = f"{tid}_input.pdf", f"{tid}_cert.pfx", f"{tid}_signed_pkcs12.pdf"
+    in_key, pfx_key, out_key = f"{tid}/input.pdf", f"{tid}/cert.pfx", f"{tid}/signed_pkcs12.pdf"
     file_size_bytes = await _save_upload(pdf_file, in_key, limits.max_file_mb)
     _require_pdf_path(storage.get_local_path(in_key))
     pfx_bytes = await pfx_file.read()
@@ -1191,7 +1400,7 @@ async def compare_pdfs_endpoint(
     from app.services.pdf_engines import compare_pdfs
     limits = get_limits(user.plan_tier if user else "free")
     tid = uuid.uuid4()
-    k1, k2, out_key = f"{tid}_doc1.pdf", f"{tid}_doc2.pdf", f"{tid}_comparison.json"
+    k1, k2, out_key = f"{tid}/doc1.pdf", f"{tid}/doc2.pdf", f"{tid}/comparison.json"
     sz1 = await _save_upload(file1, k1, limits.max_file_mb)
     _require_pdf_path(storage.get_local_path(k1), "file1")
     sz2 = await _save_upload(file2, k2, limits.max_file_mb)
@@ -1217,7 +1426,7 @@ async def extract_pdf_endpoint(
     from app.services.pdf_engines import extract_pdf_content
     limits = get_limits(user.plan_tier if user else "free")
     tid = uuid.uuid4()
-    in_key, out_key = f"{tid}_input.pdf", f"{tid}_extracted.json"
+    in_key, out_key = f"{tid}/input.pdf", f"{tid}/extracted.json"
     file_size_bytes = await _save_upload(file, in_key, limits.max_file_mb)
     _require_pdf_path(storage.get_local_path(in_key))
     def _extract():
@@ -1244,7 +1453,7 @@ async def translate_pdf_endpoint(
     from app.services.non_ai_pipeline import translate_pdf
     limits = get_limits(user.plan_tier if user else "free")
     tid = uuid.uuid4()
-    in_key, out_key = f"{tid}_input.pdf", f"{tid}_translated.pdf"
+    in_key, out_key = f"{tid}/input.pdf", f"{tid}/translated.pdf"
     file_size_bytes = await _save_upload(file, in_key, limits.max_file_mb)
     _require_pdf_path(storage.get_local_path(in_key))
     return await _run_async(
@@ -1327,26 +1536,41 @@ async def batch_process(
     }
     need_pdf_check = tool_type in _PDF_TOOLS
 
-    # Read and validate all files upfront
-    file_data: list[tuple[str, bytes]] = []
-    for f in files:
-        content = await f.read()
-        _check_size(content, limits.max_file_mb, f.filename or "")
-        if need_pdf_check:
-            _require_pdf(content, f.filename or "file")
-        file_data.append((f.filename or "file", content))
+    # Stream every upload straight to disk (never the whole batch in RAM), enforcing the
+    # per-file cap and a total-batch cap while reading. On any rejection, discard what
+    # was already saved so nothing is left behind.
+    total_cap = settings.MAX_BATCH_TOTAL_MB * 1024 * 1024
+    saved: list[tuple[str, uuid.UUID, str, int]] = []   # (filename, task id, input key, bytes)
+    total_bytes = 0
+    try:
+        for f in files:
+            fname = f.filename or "file"
+            tid = uuid.uuid4()
+            key = f"{tid}/input{Path(fname).suffix or '.pdf'}"
+            size = await _save_upload(f, key, limits.max_file_mb)
+            saved.append((fname, tid, key, size))
+            total_bytes += size
+            if total_bytes > total_cap:
+                raise HTTPException(
+                    413,
+                    f"The batch is larger than {settings.MAX_BATCH_TOTAL_MB} MB in total. "
+                    "Split it into smaller batches.",
+                )
+            if need_pdf_check:
+                _require_pdf_path(storage.get_local_path(key), fname, allow_encrypted=True, allow_corrupt=True)
+    except BaseException:
+        for _, t, _, _ in saved:
+            storage.delete_task_dir(t)
+        raise
 
     timeout_s = _TOOL_TIMEOUTS.get(tool_type, DEFAULT_TASK_TIMEOUT_SECONDS)
     sem = asyncio.Semaphore(4)
     db_lock = asyncio.Lock()
 
-    async def _process_one(filename: str, content: bytes) -> dict:
-        tid = uuid.uuid4()
-        suffix = Path(filename).suffix or ".pdf"
-        in_key  = f"{tid}_input{suffix}"
-        out_key = f"{tid}_output{out_ext}"
-        storage.save_bytes(in_key, content)
+    async def _process_one(filename: str, tid: uuid.UUID, in_key: str, size: int) -> dict:
+        out_key = f"{tid}/output{out_ext}"
 
+        created_at, expires_at = _times()
         task = Task(
             id=tid,
             user_id=user.id if user else None,
@@ -1354,8 +1578,10 @@ async def batch_process(
             status="processing",
             input_key=in_key,
             output_key=out_key,
-            file_size_bytes=len(content),
+            file_size_bytes=size,
             metadata_json={"original_name": filename, "batch": True},
+            created_at=created_at,
+            expires_at=expires_at,
         )
         async with db_lock:
             db.add(task)
@@ -1363,7 +1589,7 @@ async def batch_process(
                 user_id=user.id if user else None,
                 ip_address=ip,
                 tool_type=tool_type,
-                file_size_bytes=len(content),
+                file_size_bytes=size,
             ))
             await db.commit()
 
@@ -1385,10 +1611,11 @@ async def batch_process(
                     db.add(ActivityLog(
                         user_id=user.id,
                         action=tool_type,
-                        description=_activity_desc(tool_type, task.metadata_json, len(content)),
+                        description=_activity_desc(tool_type, task.metadata_json, size),
                         ip_address=ip,
                     ))
                 await db.commit()
+            await _finish_ok(tid, out_key)
             return {
                 "task_id": str(tid),
                 "file": filename,
@@ -1401,15 +1628,18 @@ async def batch_process(
                 task.status = "failed"
                 task.metadata_json = {"original_name": filename, "error": f"Timed out after {timeout_s}s"}
                 await db.commit()
+            await _finish_failed(tid)
             return {"task_id": str(tid), "file": filename, "status": "failed", "error": f"Timed out after {timeout_s}s"}
         except Exception as exc:
+            message = _classify_error(exc, tool_type)[1]
             async with db_lock:
                 task.status = "failed"
-                task.metadata_json = {"original_name": filename, "error": str(exc)}
+                task.metadata_json = {"original_name": filename, "error": message}
                 await db.commit()
-            return {"task_id": str(tid), "file": filename, "status": "failed", "error": str(exc)}
+            await _finish_failed(tid)
+            return {"task_id": str(tid), "file": filename, "status": "failed", "error": message}
 
-    results = list(await asyncio.gather(*[_process_one(fn, ct) for fn, ct in file_data]))
+    results = list(await asyncio.gather(*[_process_one(fn, t, k, sz) for fn, t, k, sz in saved]))
     completed = sum(1 for r in results if r["status"] == "completed")
 
     return {

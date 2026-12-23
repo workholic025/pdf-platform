@@ -1,8 +1,9 @@
 ﻿"use client";
 
+import ToolIcon from "@/components/ToolIcon";
 import { useState, useRef } from "react";
 import Link from "next/link";
-import { Upload, X, Download, AlertCircle, FileSearch } from "lucide-react";
+import { Upload, X, Download, AlertCircle } from "lucide-react";
 import { pdfToWordOcr, getDownloadUrl, downloadWithAuth } from "@/lib/api-client";
 import { useTaskPolling } from "@/hooks/useTaskPolling";
 import { usePdfMeta } from "@/hooks/usePdfMeta";
@@ -49,9 +50,7 @@ export default function PdfToWordOcrPage() {
       <div className="tool-shell">
         <div className="tool-accent-bar" style={{ background: "linear-gradient(90deg,#4f46e5,#7c3aed)" }} />
         <div className="tool-header">
-          <div className="tool-icon" style={{ background: "linear-gradient(135deg,#4f46e5,#7c3aed)" }}>
-            <FileSearch size={26} color="#fff" strokeWidth={2.2} />
-          </div>
+          <div className="tool-icon"><ToolIcon slug="pdf-to-word-ocr" size={48} /></div>
           <div className="tool-info">
             <h1>PDF to Word (OCR)</h1>
             <span className="tool-badge" style={{ background: "rgba(99,102,241,0.1)", color: "#6366f1" }}>
@@ -113,7 +112,7 @@ export default function PdfToWordOcrPage() {
           )}
           {file && !done && <button className="tool-cta" onClick={handleConvert} disabled={isProcessing} style={{ background: "linear-gradient(135deg,#4f46e5,#7c3aed)" }}>{isProcessing ? <><span className="tool-spinner" />OCR + converting…</> : "Convert to Word →"}</button>}
           {!file && <button className="tool-cta" disabled style={{ background: "linear-gradient(135deg,#4f46e5,#7c3aed)" }}>Select a scanned PDF</button>}
-          <p className="tool-priv">🔒 Processed via Tesseract OCR. File auto-deleted from server within 10 minutes.</p>
+          <p className="tool-priv">🔒 Processed via Tesseract OCR. File auto-deleted from server within 2 days (48 hours).</p>
         </div>
       </div>
       <div className="tool-how">

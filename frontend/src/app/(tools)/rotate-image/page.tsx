@@ -1,8 +1,9 @@
 "use client";
 
+import ToolIcon from "@/components/ToolIcon";
 import { useState, useRef, useCallback } from "react";
 import Link from "next/link";
-import { Upload, X, Download, AlertCircle, RotateCw, FlipHorizontal } from "lucide-react";
+import { Upload, X, Download, AlertCircle, FlipHorizontal } from "lucide-react";
 import { useConversionHistory, timeAgo } from "@/hooks/useConversionHistory";
 
 type State = "idle" | "processing" | "done" | "error";
@@ -92,9 +93,7 @@ export default function RotateImagePage() {
       <div className="tool-shell">
         <div className="tool-accent-bar" style={{ background: "linear-gradient(90deg,#8b5cf6,#a78bfa)" }} />
         <div className="tool-header">
-          <div className="tool-icon" style={{ background: "linear-gradient(135deg,#7c3aed,#8b5cf6)" }}>
-            <RotateCw size={26} color="#fff" strokeWidth={2} />
-          </div>
+          <div className="tool-icon"><ToolIcon slug="rotate-image" size={48} /></div>
           <div className="tool-info">
             <h1>Rotate Image</h1>
             <span className="tool-badge" style={{ background: "rgba(139,92,246,0.1)", color: "#7c3aed" }}>

@@ -32,6 +32,13 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       localStorage.removeItem("doxpdf_refresh");
     }
 
+    // Guests have no cached user: skip /auth/refresh so every anonymous page load
+    // doesn't produce a 401 request + console error.
+    if (typeof window !== "undefined" && !localStorage.getItem("doxpdf_user")) {
+      setLoading(false);
+      return;
+    }
+
     // Try to restore a previous session using the HttpOnly refresh cookie
     authApi.refresh()
       .then(({ access_token }) => {

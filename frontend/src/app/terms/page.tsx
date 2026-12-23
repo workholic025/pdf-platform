@@ -48,7 +48,7 @@ export default function TermsPage() {
           </Section>
 
           <Section title="2. Description of Service">
-            <p>DoxPDF provides 38 PDF processing tools including merging, splitting, compressing, converting, OCR, signing, and more. Many tools operate entirely in your browser with no data sent to our servers. Server-side tools process files securely with automatic deletion within 10 minutes.</p>
+            <p>DoxPDF provides 38 PDF processing tools including merging, splitting, compressing, converting, OCR, signing, and more. Many tools operate entirely in your browser with no data sent to our servers. Server-side tools process files securely with automatic deletion within 2 days (48 hours).</p>
           </Section>
 
           <Section title="3. Acceptable Use">

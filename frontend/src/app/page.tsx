@@ -8,6 +8,8 @@ import { ACTIVE_TOOLS, PdfToolItem } from "@/config/tools";
 import { IMAGE_TOOLS, ImageCategory } from "@/config/image-tools";
 import { ChevronDown, LogIn, LogOut, LayoutDashboard, Menu, X, ImageIcon } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
+import ToolIcon from "@/components/ToolIcon";
+import { CountUp, RotatingVerb } from "@/components/HomeLive";
 
 const CATEGORIES: Array<"ALL" | PdfToolItem["category"]> = [
   "ALL",
@@ -149,7 +151,7 @@ const POPULAR_STUDIOS = [
 const FAQS = [
   {
     q: "Are my uploaded PDF files private and secure?",
-    a: "Yes. Everyday tools (merge, split, rotate, organize) run 100% inside your browser so your files never leave your device. Heavy server jobs use TLS 1.3 encryption and auto-purge files within 10 minutes.",
+    a: "Yes. Everyday tools (merge, split, rotate, organize) run 100% inside your browser so your files never leave your device. Heavy server jobs use TLS 1.3 encryption and auto-purge files within 2 days (48 hours).",
   },
   {
     q: "Which languages does DoxPDF OCR support?",
@@ -369,7 +371,7 @@ function ImageToolsSection() {
   return (
     <section id="image-tools" className="relative max-w-6xl mx-auto px-5 pb-28">
       {/* Ambient blob */}
-      <div style={{ position: "absolute", top: -40, right: "10%", width: 320, height: 320, borderRadius: "50%", background: "radial-gradient(circle, rgba(99,102,241,0.07), transparent 70%)", filter: "blur(50px)", pointerEvents: "none" }} />
+      <div style={{ position: "absolute", top: -40, right: "10%", width: 320, height: 320, borderRadius: "50%", background: "radial-gradient(circle, rgba(99,102,241,0.07), transparent 70%)", pointerEvents: "none" }} />
 
       {/* Header */}
       <div className="flex flex-wrap items-end justify-between gap-4 mb-8 lum-sec-head">
@@ -437,10 +439,13 @@ function ImageToolsSection() {
               }}
             >
               <div className="mc-bar" style={{ background: `linear-gradient(90deg, ${catColor} 0%, ${catColor}bb 60%, ${catColor}44 100%)`, boxShadow: `0 3px 12px ${catColor}50` }} />
-              <span className="mc-badge" style={{ background: `${catColor}12`, color: catColor }}>
-                <span className="mc-dot" style={{ background: catColor, boxShadow: `0 0 5px ${catColor}80` }} />
-                {catLabel}
-              </span>
+              <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 8, marginBottom: 12, position: "relative", zIndex: 2 }}>
+                <ToolIcon slug={tool.slug} size={40} />
+                <span className="mc-badge" style={{ background: `${catColor}12`, color: catColor, marginBottom: 0 }}>
+                  <span className="mc-dot" style={{ background: catColor, boxShadow: `0 0 5px ${catColor}80` }} />
+                  {catLabel}
+                </span>
+              </div>
               <p className="mc-name">{tool.name}</p>
               <div className="mc-footer">
                 <span className="mc-free">Free · no signup</span>
@@ -457,35 +462,8 @@ function ImageToolsSection() {
 /* ================================================================== */
 /* Main Landing Page                                                    */
 /* ================================================================== */
-function useCountUp(target: number, duration = 1200) {
-  const [value, setValue] = useState(0);
-  const ref = useRef<HTMLElement>(null);
-  const fired = useRef(false);
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    const obs = new IntersectionObserver(([entry]) => {
-      if (!entry.isIntersecting || fired.current) return;
-      fired.current = true;
-      obs.disconnect();
-      const start = performance.now();
-      const tick = (now: number) => {
-        const p = Math.min((now - start) / duration, 1);
-        const eased = 1 - Math.pow(1 - p, 3);
-        setValue(Math.round(eased * target));
-        if (p < 1) requestAnimationFrame(tick);
-      };
-      requestAnimationFrame(tick);
-    }, { threshold: 0.4 });
-    obs.observe(el);
-    return () => obs.disconnect();
-  }, [target, duration]);
-  return { value, ref };
-}
-
 export default function HomePage() {
   const [selectedCategory, setSelectedCategory] = useState<"ALL" | PdfToolItem["category"]>("ALL");
-  const [searchQuery, setSearchQuery] = useState("");
   const [activeOp, setActiveOp] = useState(0);
   const [animKey, setAnimKey] = useState(0);
   const [openFaq, setOpenFaq] = useState<number | null>(0);
@@ -519,9 +497,8 @@ export default function HomePage() {
   const [mobOpen, setMobOpen] = useState(false);
 
   // Animated counters for bento stat cards
-  const cntPdf = useCountUp(ACTIVE_TOOLS.length, 1100);
-  const cntImg = useCountUp(IMAGE_TOOLS.length, 900);
 
+  // Tools-grid header: rotating action word + live counters
   const showToast = (title: string, subtitle: string) => {
     setToast({ title, subtitle });
   };
@@ -598,16 +575,8 @@ export default function HomePage() {
   }, []);
 
   const filteredTools = useMemo(() => {
-    return ACTIVE_TOOLS.filter((tool) => {
-      const catMatch = selectedCategory === "ALL" || tool.category === selectedCategory;
-      const q = searchQuery.trim().toLowerCase();
-      const textMatch =
-        !q ||
-        titleFromSlug(tool.slug).toLowerCase().includes(q) ||
-        tool.category.toLowerCase().includes(q);
-      return catMatch && textMatch;
-    });
-  }, [selectedCategory, searchQuery]);
+    return ACTIVE_TOOLS.filter((tool) => selectedCategory === "ALL" || tool.category === selectedCategory);
+  }, [selectedCategory]);
 
   const handleFilesAdded = (files: FileList | null) => {
     if (!files || files.length === 0) return;
@@ -675,7 +644,7 @@ export default function HomePage() {
                             style={{ fontSize: 12.5, fontWeight: 500, color: "#334155", padding: "6px 8px", borderRadius: 8, textDecoration: "none", display: "flex", alignItems: "center", gap: 6, transition: "all 120ms", whiteSpace: "nowrap" as const, overflow: "hidden", textOverflow: "ellipsis" }}
                             onMouseEnter={e => { const el = e.currentTarget as HTMLElement; el.style.background = `${catColor}0d`; el.style.color = catColor; }}
                             onMouseLeave={e => { const el = e.currentTarget as HTMLElement; el.style.background = "transparent"; el.style.color = "#334155"; }}>
-                            <span style={{ width: 5, height: 5, borderRadius: "50%", background: catColor, flexShrink: 0, opacity: 0.7 }} />
+                            <ToolIcon slug={t.slug} size={20} />
                             {t.name}
                           </Link>
                         );
@@ -727,7 +696,7 @@ export default function HomePage() {
                             style={{ fontSize: 12.5, fontWeight: 500, color: "#334155", padding: "6px 8px", borderRadius: 8, textDecoration: "none", display: "flex", alignItems: "center", gap: 6, transition: "all 120ms", whiteSpace: "nowrap" as const, overflow: "hidden", textOverflow: "ellipsis" }}
                             onMouseEnter={e => { const el = e.currentTarget as HTMLElement; el.style.background = `${catColor}0d`; el.style.color = catColor; }}
                             onMouseLeave={e => { const el = e.currentTarget as HTMLElement; el.style.background = "transparent"; el.style.color = "#334155"; }}>
-                            <span style={{ width: 5, height: 5, borderRadius: "50%", background: catColor, flexShrink: 0, opacity: 0.7 }} />
+                            <ToolIcon slug={t.slug} size={20} />
                             {t.name}
                           </Link>
                         );
@@ -866,6 +835,7 @@ export default function HomePage() {
                 <div className="mob-nav-cat-grid">
                   {ACTIVE_TOOLS.filter(t => t.category === cat.key).map(t => (
                     <Link key={t.slug} href={`/${t.slug}`} className="mob-nav-tool" onClick={() => setMobOpen(false)}>
+                      <ToolIcon slug={t.slug} size={20} />
                       {t.name}
                     </Link>
                   ))}
@@ -881,6 +851,7 @@ export default function HomePage() {
                   <div className="mob-nav-cat-grid">
                     {tools.map(t => (
                       <Link key={t.slug} href={`/${t.slug}`} className="mob-nav-tool" onClick={() => setMobOpen(false)}>
+                      <ToolIcon slug={t.slug} size={20} />
                         {t.name}
                       </Link>
                     ))}
@@ -898,15 +869,171 @@ export default function HomePage() {
         </div>
       )}
 
+      {/* ── Universal Matrix — Premium Animated Tool Grid ──────────── */}
+      <section id="tools" className="relative max-w-6xl mx-auto px-5 pt-8 pb-20" style={{ overflowX: "clip", overflowY: "visible" }}>
+
+        {/* Floating ambient blobs */}
+        <div style={{ position: "absolute", top: -40, left: "8%",   width: 360, height: 360, borderRadius: "50%", background: "radial-gradient(circle, rgba(79,70,229,0.07), transparent 70%)", pointerEvents: "none" }} />
+        <div style={{ position: "absolute", top: "30%", right: "4%", width: 280, height: 280, borderRadius: "50%", background: "radial-gradient(circle, rgba(124,58,237,0.06), transparent 70%)", pointerEvents: "none" }} />
+        <div style={{ position: "absolute", bottom: "15%", left: "35%", width: 220, height: 220, borderRadius: "50%", background: "radial-gradient(circle, rgba(99,102,241,0.05), transparent 70%)", pointerEvents: "none" }} />
+
+        <div style={{ position: "relative", zIndex: 1 }}>
+
+          {/* ── Compact animated header (keeps the first rows of cards above the fold) ── */}
+          <div className="text-center max-w-3xl mx-auto mb-4">
+            <h2 className="lum-display font-extrabold text-slate-900 lum-hero-enter-1"
+              style={{ fontSize: "clamp(1.7rem,3.8vw,2.6rem)", lineHeight: 1.12, letterSpacing: "-0.025em" }}>
+              <span className="block sm:inline">Pick a tool.</span>{" "}
+              <RotatingVerb />
+            </h2>
+            <p className="lum-hero-enter-2 lum-head-para">
+              Merge, split, compress, convert and sign PDFs in seconds. Everyday tools run right in
+              your browser, so your files stay on your device.
+            </p>
+            <p className="lum-hero-enter-3 lum-head-sub">
+              <span className="lum-head-stat"><CountUp as="b" target={ACTIVE_TOOLS.length} duration={1300} /> PDF tools</span>
+              <i aria-hidden="true" />
+              <span className="lum-head-stat"><CountUp as="b" target={IMAGE_TOOLS.length} duration={1100} /> image tools</span>
+              <i aria-hidden="true" />
+              <span className="lum-head-stat lum-head-live"><em aria-hidden="true" />Free forever</span>
+            </p>
+          </div>
+
+          {/* ── Controls ── */}
+          <div style={{ display: "flex", flexDirection: "column" as const, gap: 10, marginBottom: 16 }}>
+
+            {/* Category pills */}
+            <div style={{ display: "flex", flexWrap: "wrap" as const, alignItems: "center", justifyContent: "center", gap: 8 }}>
+              {/* ALL pill */}
+              <button type="button" onClick={() => setSelectedCategory("ALL")}
+                style={{
+                  padding: "9px 22px", borderRadius: 999, fontSize: 12.5, fontWeight: 800,
+                  letterSpacing: "0.01em", border: "none", cursor: "pointer",
+                  transition: "all 0.22s cubic-bezier(0.22,1,0.36,1)",
+                  transform: selectedCategory === "ALL" ? "scale(1.05)" : "scale(1)",
+                  background: selectedCategory === "ALL"
+                    ? "linear-gradient(135deg,#4f46e5 0%,#7c3aed 100%)"
+                    : "white",
+                  color: selectedCategory === "ALL" ? "white" : "#64748b",
+                  boxShadow: selectedCategory === "ALL"
+                    ? "0 6px 22px rgba(79,70,229,0.38), inset 0 1px 0 rgba(255,255,255,0.22)"
+                    : "0 2px 6px rgba(0,0,0,0.08), 0 0 0 1.5px rgba(0,0,0,0.07)",
+                }}>
+                ✦ All Tools
+              </button>
+
+              {NAV_CATS.map(cat => {
+                const active = selectedCategory === cat.key;
+                return (
+                  <button key={cat.key} type="button" onClick={() => setSelectedCategory(cat.key)}
+                    style={{
+                      padding: "8px 18px", borderRadius: 999, fontSize: 12, fontWeight: 700,
+                      letterSpacing: "0.01em", cursor: "pointer",
+                      transition: "all 0.22s cubic-bezier(0.22,1,0.36,1)",
+                      transform: active ? "scale(1.05)" : "scale(1)",
+                      border: active ? "none" : `1.5px solid ${cat.color}30`,
+                      background: active ? cat.color : `${cat.color}08`,
+                      color: active ? "white" : cat.color,
+                      boxShadow: active
+                        ? `0 6px 22px ${cat.color}42, inset 0 1px 0 rgba(255,255,255,0.18)`
+                        : "none",
+                    }}>
+                    {cat.label}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* ── Tool Cards ── */}
+          {filteredTools.length === 0 ? (
+            <div style={{ textAlign: "center" as const, padding: "72px 20px" }}>
+              <div style={{ fontSize: 44, marginBottom: 14 }}>🔍</div>
+              <p style={{ fontSize: 16, fontWeight: 700, color: "#1e293b", marginBottom: 6 }}>No tools match</p>
+              <p style={{ fontSize: 12.5, color: "#94a3b8", marginBottom: 22 }}>Try a different category or reset filters</p>
+              <button type="button" onClick={() => setSelectedCategory("ALL")}
+                className="lum-btn-secondary text-xs px-5 py-2.5 cursor-pointer">
+                Reset all filters
+              </button>
+            </div>
+          ) : (
+            <div key={selectedCategory} className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
+              {filteredTools.map((tool, idx) => {
+                const catMeta  = NAV_CATS.find(c => c.key === tool.category);
+                const catColor = catMeta?.color ?? "#4f46e5";
+                const catLabel = catMeta?.label ?? "Tool";
+                return (
+                  <Link
+                    key={tool.slug}
+                    href={`/${tool.slug}`}
+                    className="matrix-card"
+                    style={{
+                      padding: "20px 18px 16px",
+                      borderRadius: 20,
+                      background: `linear-gradient(160deg, #ffffff 55%, ${catColor}09 100%)`,
+                      border: `1.5px solid #eff1f5`,
+                      boxShadow: "0 2px 10px rgba(0,0,0,0.055), 0 1px 3px rgba(0,0,0,0.04)",
+                      animation: `matrixCardIn 0.48s cubic-bezier(0.22,1,0.36,1) ${Math.min(idx * 30, 560)}ms both`,
+                    }}
+                    onMouseEnter={e => {
+                      const el = e.currentTarget as HTMLAnchorElement;
+                      el.style.boxShadow = `0 24px 56px ${catColor}28, 0 8px 20px rgba(0,0,0,0.08)`;
+                      el.style.borderColor = `${catColor}55`;
+                      const arrow = el.querySelector(".mc-arrow") as HTMLElement | null;
+                      if (arrow) { arrow.style.background = catColor; arrow.style.color = "white"; arrow.style.boxShadow = `0 4px 14px ${catColor}60`; }
+                    }}
+                    onMouseLeave={e => {
+                      const el = e.currentTarget as HTMLAnchorElement;
+                      el.style.boxShadow = "0 2px 10px rgba(0,0,0,0.055), 0 1px 3px rgba(0,0,0,0.04)";
+                      el.style.borderColor = "#eff1f5";
+                      const arrow = el.querySelector(".mc-arrow") as HTMLElement | null;
+                      if (arrow) { arrow.style.background = `${catColor}14`; arrow.style.color = catColor; arrow.style.boxShadow = "none"; }
+                    }}
+                  >
+                    {/* Glowing top bar */}
+                    <div className="mc-bar" style={{
+                      background: `linear-gradient(90deg, ${catColor} 0%, ${catColor}bb 60%, ${catColor}44 100%)`,
+                      boxShadow: `0 3px 12px ${catColor}50`,
+                    }} />
+
+                    {/* Category badge */}
+                    <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 8, marginBottom: 12, position: "relative", zIndex: 2 }}>
+                      <ToolIcon slug={tool.slug} size={40} />
+                      <span className="mc-badge" style={{ background: `${catColor}12`, color: catColor, marginBottom: 0 }}>
+                        <span className="mc-dot" style={{ background: catColor, boxShadow: `0 0 5px ${catColor}80` }} />
+                        {catLabel}
+                      </span>
+                    </div>
+
+                    {/* Tool name */}
+                    <p className="mc-name">{titleFromSlug(tool.slug)}</p>
+
+                    {/* Footer */}
+                    <div className="mc-footer">
+                      <span className="mc-free">Free · no signup</span>
+                      <span className="mc-arrow" style={{ background: `${catColor}14`, color: catColor }}>
+                        →
+                      </span>
+                    </div>
+                  </Link>
+                );
+              })}
+            </div>
+          )}
+        </div>
+      </section>
+
+      {/* ── First screen: hero + tool ticker fill 100% of the viewport below the navbar ── */}
+      <div className="lum-hero-screen">
       {/* ── Hero Section ───────────────────────────────────────────── */}
-      <section className="relative max-w-6xl mx-auto px-5 pt-14 pb-20 text-center">
+      <section className="lum-hero-section">
         {/* Premium aurora gradient mesh */}
         <div className="lum-hero-aurora" aria-hidden="true" />
         {/* Subtle dot grid */}
         <div className="lum-hero-dots" aria-hidden="true" />
 
         {/* Ambient Floating Glass Pills (Desktop) */}
-        <div className="hidden lg:flex items-center gap-2.5 px-3.5 py-2 rounded-2xl lum-glass absolute left-4 top-20 lum-float-a lum-hero-pill">
+        <div className="hidden lg:flex items-center gap-2.5 px-3.5 py-2 rounded-2xl lum-glass absolute left-6 xl:left-[7%] top-[24%] lum-float-a lum-hero-pill">
           <span className="w-7 h-7 rounded-lg bg-rose-50 text-rose-600 flex items-center justify-center text-xs font-bold">
             PDF
           </span>
@@ -916,7 +1043,7 @@ export default function HomePage() {
           </div>
         </div>
 
-        <div className="hidden lg:flex items-center gap-2.5 px-3.5 py-2 rounded-2xl lum-glass absolute right-4 top-24 lum-float-b lum-hero-pill">
+        <div className="hidden lg:flex items-center gap-2.5 px-3.5 py-2 rounded-2xl lum-glass absolute right-6 xl:right-[7%] top-[30%] lum-float-b lum-hero-pill">
           <span className="w-7 h-7 rounded-lg bg-violet-50 text-violet-600 flex items-center justify-center text-xs font-bold">
             OCR
           </span>
@@ -962,7 +1089,7 @@ export default function HomePage() {
       </section>
 
       {/* ── Marquee Tool Band ──────────────────────────────────────── */}
-      <div className="py-4 overflow-hidden border-y border-slate-100/80" style={{ background: "linear-gradient(180deg,#fbfcff,#f8f9ff)" }}>
+      <div className="lum-hero-ticker py-4 overflow-hidden border-y border-slate-100/80" style={{ background: "linear-gradient(180deg,#fbfcff,#f8f9ff)" }}>
         <div className="lum-marquee-wrap">
           <div className="lum-marquee-track">
             {[...ACTIVE_TOOLS.map(t => t.name), ...IMAGE_TOOLS.map(t => t.name),
@@ -972,6 +1099,7 @@ export default function HomePage() {
           </div>
         </div>
       </div>
+      </div>{/* /lum-hero-screen */}
 
       {/* ── Platform Bento Stats ───────────────────────────────────── */}
       <section id="workspace" className="max-w-6xl mx-auto px-5 pb-16">
@@ -993,7 +1121,7 @@ export default function HomePage() {
           <div className="lum-card p-6 relative overflow-hidden group" style={{ background: "linear-gradient(145deg,#ffffff,#f5f3ff)" }}>
             <div style={{ position: "absolute", top: 0, left: 0, right: 0, height: 3, background: "linear-gradient(90deg,#4f46e5,#7c3aed)" }} />
             <p style={{ fontSize: 11, fontWeight: 800, textTransform: "uppercase", letterSpacing: "0.1em", color: "#7c3aed", marginBottom: 8 }}>PDF Suite</p>
-            <p ref={cntPdf.ref as React.RefObject<HTMLParagraphElement>} style={{ fontSize: 56, fontWeight: 900, lineHeight: 1, background: "linear-gradient(135deg,#4f46e5,#7c3aed)", WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent", fontFamily: "var(--font-display, inherit)" }}>{cntPdf.value}+</p>
+            <CountUp as="p" target={ACTIVE_TOOLS.length} duration={1100} suffix="+" style={{ fontSize: 56, fontWeight: 900, lineHeight: 1, background: "linear-gradient(135deg,#4f46e5,#7c3aed)", WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent", fontFamily: "var(--font-display, inherit)" }} />
             <p style={{ fontSize: 15, fontWeight: 700, color: "#0f172a", marginTop: 4 }}>PDF Tools</p>
             <p style={{ fontSize: 12, color: "#64748b", marginTop: 4, lineHeight: 1.5 }}>Merge, compress, convert, OCR, sign, protect &amp; more — all free.</p>
             <div style={{ display: "flex", flexWrap: "wrap", gap: 6, marginTop: 14 }}>
@@ -1010,7 +1138,7 @@ export default function HomePage() {
           <div className="lum-card p-6 relative overflow-hidden" style={{ background: "linear-gradient(145deg,#ffffff,#f5f3ff)" }}>
             <div style={{ position: "absolute", top: 0, left: 0, right: 0, height: 3, background: "linear-gradient(90deg,#4f46e5,#7c3aed)" }} />
             <p style={{ fontSize: 11, fontWeight: 800, textTransform: "uppercase", letterSpacing: "0.1em", color: "#4f46e5", marginBottom: 8 }}>Image Suite</p>
-            <p ref={cntImg.ref as React.RefObject<HTMLParagraphElement>} style={{ fontSize: 56, fontWeight: 900, lineHeight: 1, background: "linear-gradient(135deg,#4f46e5,#7c3aed)", WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent", fontFamily: "var(--font-display, inherit)" }}>{cntImg.value}</p>
+            <CountUp as="p" target={IMAGE_TOOLS.length} duration={900} style={{ fontSize: 56, fontWeight: 900, lineHeight: 1, background: "linear-gradient(135deg,#4f46e5,#7c3aed)", WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent", fontFamily: "var(--font-display, inherit)" }} />
             <p style={{ fontSize: 15, fontWeight: 700, color: "#0f172a", marginTop: 4 }}>Image Tools</p>
             <p style={{ fontSize: 12, color: "#64748b", marginTop: 4, lineHeight: 1.5 }}>Compress, crop, blur, remove BG, convert &amp; create memes.</p>
             <div style={{ display: "flex", flexWrap: "wrap", gap: 6, marginTop: 14 }}>
@@ -1125,8 +1253,8 @@ export default function HomePage() {
               color: "#4f46e5",
               grad: "linear-gradient(135deg,#4338ca,#4f46e5)",
               title: "Download instantly",
-              desc: "Get your result in seconds. Files auto-delete from our servers in 10 minutes — guaranteed.",
-              items: ["No watermarks", "Original quality", "Auto-purge in 10 min", "No account needed"],
+              desc: "Get your result in seconds. Files auto-delete from our servers in 2 days (48 hours) — guaranteed.",
+              items: ["No watermarks", "Original quality", "Auto-delete in 2 days", "No account needed"],
               cta: { label: "Start for free", href: "/signup" },
             },
           ].map((s, i) => (
@@ -1158,211 +1286,6 @@ export default function HomePage() {
               </Link>
             </div>
           ))}
-        </div>
-      </section>
-
-      {/* ── Universal Matrix — Premium Animated Tool Grid ──────────── */}
-      <section id="tools" className="relative max-w-6xl mx-auto px-5 pb-28" style={{ overflow: "visible" }}>
-
-        {/* Floating ambient blobs */}
-        <div style={{ position: "absolute", top: -40, left: "8%",   width: 360, height: 360, borderRadius: "50%", background: "radial-gradient(circle, rgba(79,70,229,0.07), transparent 70%)", filter: "blur(50px)", pointerEvents: "none" }} />
-        <div style={{ position: "absolute", top: "30%", right: "4%", width: 280, height: 280, borderRadius: "50%", background: "radial-gradient(circle, rgba(124,58,237,0.06), transparent 70%)", filter: "blur(60px)", pointerEvents: "none" }} />
-        <div style={{ position: "absolute", bottom: "15%", left: "35%", width: 220, height: 220, borderRadius: "50%", background: "radial-gradient(circle, rgba(99,102,241,0.05), transparent 70%)", filter: "blur(55px)", pointerEvents: "none" }} />
-
-        <div style={{ position: "relative", zIndex: 1 }}>
-
-          {/* ── Section Header ── */}
-          <div className="text-center max-w-3xl mx-auto mb-12 lum-sec-head">
-            {/* Eyebrow */}
-            <div className="inline-flex items-center gap-2.5 px-5 py-2.5 rounded-full mb-5"
-              style={{ background: "linear-gradient(135deg,rgba(79,70,229,0.09),rgba(124,58,237,0.06))", border: "1px solid rgba(99,102,241,0.22)", backdropFilter: "blur(8px)" }}>
-              <span style={{ width: 7, height: 7, borderRadius: "50%", background: "linear-gradient(135deg,#4f46e5,#7c3aed)", flexShrink: 0, boxShadow: "0 0 8px rgba(79,70,229,0.6)", animation: "mcDotPulse 2s ease-in-out infinite" }} />
-              <span style={{ fontSize: 11, fontWeight: 800, letterSpacing: "0.1em", textTransform: "uppercase" as const, color: "#4f46e5" }}>Universal Matrix</span>
-            </div>
-
-            {/* Headline */}
-            <h2 className="lum-display font-extrabold text-slate-900" style={{ fontSize: "clamp(2rem,5vw,3.4rem)", lineHeight: 1.08, letterSpacing: "-0.02em" }}>
-              All{" "}
-              <span style={{
-                background: "linear-gradient(135deg,#4f46e5 0%,#7c3aed 50%,#a855f7 100%)",
-                WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent",
-              }}>{ACTIVE_TOOLS.length} PDF Tools</span>
-              <br className="hidden sm:block" /> in One Place
-            </h2>
-
-            <p style={{ fontSize: 14, color: "#64748b", marginTop: 16, maxWidth: 420, margin: "16px auto 0", lineHeight: 1.65 }}>
-              Filter by category, search any workflow, and launch directly — zero friction.
-            </p>
-
-            {/* Live stats chips */}
-            <div style={{ display: "flex", flexWrap: "wrap" as const, alignItems: "center", justifyContent: "center", gap: 10, marginTop: 20 }}>
-              {[
-                { icon: "↗", color: "#4f46e5", bg: "rgba(79,70,229,0.08)", text: `${filteredTools.length} tools visible` },
-                { icon: "✓", color: "#4f46e5", bg: "rgba(79,70,229,0.08)",  text: "All free · no signup" },
-                { icon: "⚡", color: "#6366f1", bg: "rgba(99,102,241,0.08)", text: "Instant browser launch" },
-              ].map(chip => (
-                <span key={chip.text} style={{
-                  display: "inline-flex", alignItems: "center", gap: 6,
-                  padding: "5px 12px", borderRadius: 999,
-                  background: chip.bg, fontSize: 11.5, fontWeight: 600, color: chip.color,
-                }}>
-                  <span style={{ fontWeight: 800 }}>{chip.icon}</span> {chip.text}
-                </span>
-              ))}
-            </div>
-          </div>
-
-          {/* ── Controls ── */}
-          <div style={{ display: "flex", flexDirection: "column" as const, gap: 14, marginBottom: 36 }}>
-
-            {/* Category pills */}
-            <div style={{ display: "flex", flexWrap: "wrap" as const, alignItems: "center", justifyContent: "center", gap: 8 }}>
-              {/* ALL pill */}
-              <button type="button" onClick={() => setSelectedCategory("ALL")}
-                style={{
-                  padding: "9px 22px", borderRadius: 999, fontSize: 12.5, fontWeight: 800,
-                  letterSpacing: "0.01em", border: "none", cursor: "pointer",
-                  transition: "all 0.22s cubic-bezier(0.22,1,0.36,1)",
-                  transform: selectedCategory === "ALL" ? "scale(1.05)" : "scale(1)",
-                  background: selectedCategory === "ALL"
-                    ? "linear-gradient(135deg,#4f46e5 0%,#7c3aed 100%)"
-                    : "white",
-                  color: selectedCategory === "ALL" ? "white" : "#64748b",
-                  boxShadow: selectedCategory === "ALL"
-                    ? "0 6px 22px rgba(79,70,229,0.38), inset 0 1px 0 rgba(255,255,255,0.22)"
-                    : "0 2px 6px rgba(0,0,0,0.08), 0 0 0 1.5px rgba(0,0,0,0.07)",
-                }}>
-                ✦ All Tools
-              </button>
-
-              {NAV_CATS.map(cat => {
-                const active = selectedCategory === cat.key;
-                return (
-                  <button key={cat.key} type="button" onClick={() => setSelectedCategory(cat.key)}
-                    style={{
-                      padding: "8px 18px", borderRadius: 999, fontSize: 12, fontWeight: 700,
-                      letterSpacing: "0.01em", cursor: "pointer",
-                      transition: "all 0.22s cubic-bezier(0.22,1,0.36,1)",
-                      transform: active ? "scale(1.05)" : "scale(1)",
-                      border: active ? "none" : `1.5px solid ${cat.color}30`,
-                      background: active ? cat.color : `${cat.color}08`,
-                      color: active ? "white" : cat.color,
-                      boxShadow: active
-                        ? `0 6px 22px ${cat.color}42, inset 0 1px 0 rgba(255,255,255,0.18)`
-                        : "none",
-                    }}>
-                    {cat.label}
-                  </button>
-                );
-              })}
-            </div>
-
-            {/* Search bar */}
-            <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 12 }}>
-              <div style={{ position: "relative" }}>
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" strokeWidth="2.2" strokeLinecap="round"
-                  style={{ position: "absolute", left: 14, top: "50%", transform: "translateY(-50%)", pointerEvents: "none", zIndex: 2 }}>
-                  <circle cx="11" cy="11" r="8" /><path d="m21 21-4.35-4.35" />
-                </svg>
-                <input
-                  type="search"
-                  value={searchQuery}
-                  onChange={e => setSearchQuery(e.target.value)}
-                  placeholder="Search tools — OCR, Merge, Sign…"
-                  className="mc-search"
-                  style={{
-                    paddingLeft: 40, paddingRight: 20, paddingTop: 11, paddingBottom: 11,
-                    borderRadius: 999, background: "white",
-                    border: "1.5px solid #e2e8f0", fontSize: 13, width: 288,
-                    color: "#1e293b", boxShadow: "0 2px 8px rgba(0,0,0,0.06)",
-                    transition: "border-color 0.18s, box-shadow 0.18s",
-                  }}
-                />
-              </div>
-              <span style={{
-                display: "inline-flex", alignItems: "center", gap: 4,
-                padding: "6px 13px", borderRadius: 999,
-                background: "linear-gradient(135deg,rgba(79,70,229,0.08),rgba(124,58,237,0.06))",
-                border: "1px solid rgba(79,70,229,0.14)",
-                fontSize: 12, fontWeight: 600, color: "#4f46e5", whiteSpace: "nowrap" as const,
-              }}>
-                <span style={{ fontWeight: 800 }}>{filteredTools.length}</span> tools
-              </span>
-            </div>
-          </div>
-
-          {/* ── Tool Cards ── */}
-          {filteredTools.length === 0 ? (
-            <div style={{ textAlign: "center" as const, padding: "72px 20px" }}>
-              <div style={{ fontSize: 44, marginBottom: 14 }}>🔍</div>
-              <p style={{ fontSize: 16, fontWeight: 700, color: "#1e293b", marginBottom: 6 }}>No tools match</p>
-              <p style={{ fontSize: 12.5, color: "#94a3b8", marginBottom: 22 }}>Try a different keyword or reset filters</p>
-              <button type="button" onClick={() => { setSearchQuery(""); setSelectedCategory("ALL"); }}
-                className="lum-btn-secondary text-xs px-5 py-2.5 cursor-pointer">
-                Reset all filters
-              </button>
-            </div>
-          ) : (
-            <div key={selectedCategory} className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
-              {filteredTools.map((tool, idx) => {
-                const catMeta  = NAV_CATS.find(c => c.key === tool.category);
-                const catColor = catMeta?.color ?? "#4f46e5";
-                const catLabel = catMeta?.label ?? "Tool";
-                return (
-                  <Link
-                    key={tool.slug}
-                    href={`/${tool.slug}`}
-                    className="matrix-card"
-                    style={{
-                      padding: "20px 18px 16px",
-                      borderRadius: 20,
-                      background: `linear-gradient(160deg, #ffffff 55%, ${catColor}09 100%)`,
-                      border: `1.5px solid #eff1f5`,
-                      boxShadow: "0 2px 10px rgba(0,0,0,0.055), 0 1px 3px rgba(0,0,0,0.04)",
-                      animation: `matrixCardIn 0.48s cubic-bezier(0.22,1,0.36,1) ${Math.min(idx * 30, 560)}ms both`,
-                    }}
-                    onMouseEnter={e => {
-                      const el = e.currentTarget as HTMLAnchorElement;
-                      el.style.boxShadow = `0 24px 56px ${catColor}28, 0 8px 20px rgba(0,0,0,0.08)`;
-                      el.style.borderColor = `${catColor}55`;
-                      const arrow = el.querySelector(".mc-arrow") as HTMLElement | null;
-                      if (arrow) { arrow.style.background = catColor; arrow.style.color = "white"; arrow.style.boxShadow = `0 4px 14px ${catColor}60`; }
-                    }}
-                    onMouseLeave={e => {
-                      const el = e.currentTarget as HTMLAnchorElement;
-                      el.style.boxShadow = "0 2px 10px rgba(0,0,0,0.055), 0 1px 3px rgba(0,0,0,0.04)";
-                      el.style.borderColor = "#eff1f5";
-                      const arrow = el.querySelector(".mc-arrow") as HTMLElement | null;
-                      if (arrow) { arrow.style.background = `${catColor}14`; arrow.style.color = catColor; arrow.style.boxShadow = "none"; }
-                    }}
-                  >
-                    {/* Glowing top bar */}
-                    <div className="mc-bar" style={{
-                      background: `linear-gradient(90deg, ${catColor} 0%, ${catColor}bb 60%, ${catColor}44 100%)`,
-                      boxShadow: `0 3px 12px ${catColor}50`,
-                    }} />
-
-                    {/* Category badge */}
-                    <span className="mc-badge" style={{ background: `${catColor}12`, color: catColor }}>
-                      <span className="mc-dot" style={{ background: catColor, boxShadow: `0 0 5px ${catColor}80` }} />
-                      {catLabel}
-                    </span>
-
-                    {/* Tool name */}
-                    <p className="mc-name">{titleFromSlug(tool.slug)}</p>
-
-                    {/* Footer */}
-                    <div className="mc-footer">
-                      <span className="mc-free">Free · no signup</span>
-                      <span className="mc-arrow" style={{ background: `${catColor}14`, color: catColor }}>
-                        →
-                      </span>
-                    </div>
-                  </Link>
-                );
-              })}
-            </div>
-          )}
         </div>
       </section>
 
@@ -1498,10 +1421,10 @@ export default function HomePage() {
             </h2>
             <p className="text-sm text-slate-500 mt-3 leading-relaxed">
               Browser-side tools process locally without touching a server. Cloud-assisted jobs
-              are encrypted with TLS 1.3 + AES-256 and cryptographically purged after 10 minutes.
+              are encrypted with TLS 1.3 + AES-256 and cryptographically purged after 2 days (48 hours).
             </p>
             <div className="flex flex-wrap gap-2 mt-5">
-              {["Zero Upload Mode", "10-Min Auto-Purge", "Metadata Scrubbing", "PKCS#12 Ready"].map((b) => (
+              {["Zero Upload Mode", "2-Day Auto-Delete", "Metadata Scrubbing", "PKCS#12 Ready"].map((b) => (
                 <span
                   key={b}
                   className="text-[11px] font-semibold px-3 py-1 rounded-full bg-slate-100 text-slate-600"
@@ -1530,7 +1453,7 @@ export default function HomePage() {
                   Auto-Delete Timer
                 </p>
                 <p className="lum-display text-lg font-extrabold text-indigo-600 mt-1">
-                  10:00 min
+                  2 days (48 h)
                 </p>
                 <p className="text-[11px] text-slate-500 mt-1">
                   Temporary server files wiped automatically.
@@ -1707,7 +1630,7 @@ export default function HomePage() {
               </Link>
               <p className="text-xs text-slate-500 leading-relaxed max-w-xs">
                 {ACTIVE_TOOLS.length} local-first PDF tools in one clean workspace. Browser-side
-                edits never upload; server files auto-purge in 10 minutes.
+                edits never upload; server files auto-purge in 2 days (48 hours).
               </p>
               <div className="inline-flex items-center gap-2 mt-4 px-3 py-1 rounded-full bg-indigo-50 border border-indigo-200 text-[11px] font-semibold text-indigo-700">
                 <span className="w-2 h-2 rounded-full bg-indigo-500" />
@@ -1871,7 +1794,7 @@ export default function HomePage() {
             <div className="mt-5 space-y-2.5">
               {[
                 ["Browser-Only Core", "Merge, split, and rotate run 100% client-side."],
-                ["10-Minute Auto-Purge", "Server jobs are wiped immediately after completion."],
+                ["2-Day Auto-Delete", "Server jobs are wiped from our servers 2 days (48 hours) after completion."],
                 ["No Tracking or Ads", "Zero third-party file analytics or data retention."],
               ].map(([title, desc]) => (
                 <div key={title} className="p-3.5 rounded-xl bg-slate-50 border border-slate-100">

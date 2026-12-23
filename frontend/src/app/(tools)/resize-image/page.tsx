@@ -1,8 +1,9 @@
 ﻿"use client";
 
+import ToolIcon from "@/components/ToolIcon";
 import { useState, useRef, useCallback } from "react";
 import Link from "next/link";
-import { Upload, X, Download, AlertCircle, Maximize } from "lucide-react";
+import { Upload, X, Download, AlertCircle } from "lucide-react";
 import { useConversionHistory, timeAgo } from "@/hooks/useConversionHistory";
 
 type State = "idle" | "processing" | "done" | "error";
@@ -114,9 +115,7 @@ export default function ResizeImagePage() {
       <div className="tool-shell">
         <div className="tool-accent-bar" style={{ background: "linear-gradient(90deg,#4f46e5,#818cf8)" }} />
         <div className="tool-header">
-          <div className="tool-icon" style={{ background: "linear-gradient(135deg,#4338ca,#4f46e5)" }}>
-            <Maximize size={26} color="#fff" strokeWidth={2} />
-          </div>
+          <div className="tool-icon"><ToolIcon slug="resize-image" size={48} /></div>
           <div className="tool-info">
             <h1>Resize Image</h1>
             <span className="tool-badge" style={{ background: "rgba(79,70,229,0.1)", color: "#4f46e5" }}>

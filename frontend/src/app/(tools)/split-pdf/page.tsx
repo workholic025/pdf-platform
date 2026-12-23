@@ -1,8 +1,9 @@
 "use client";
 
+import ToolIcon from "@/components/ToolIcon";
 import { useState, useRef, useEffect } from "react";
 import Link from "next/link";
-import { Upload, X, Download, AlertCircle, Scissors } from "lucide-react";
+import { Upload, X, Download, AlertCircle } from "lucide-react";
 import CloudPickButtons from "@/components/CloudPickButtons";
 
 type State = "idle" | "processing" | "done" | "error";
@@ -61,9 +62,7 @@ export default function SplitPdfPage() {
       <div className="tool-shell">
         <div className="tool-accent-bar" style={{ background: "linear-gradient(90deg,#2563eb,#4f46e5)" }} />
         <div className="tool-header">
-          <div className="tool-icon" style={{ background: "linear-gradient(135deg,#2563eb,#4f46e5)" }}>
-            <Scissors size={26} color="#fff" strokeWidth={2.2} />
-          </div>
+          <div className="tool-icon"><ToolIcon slug="split-pdf" size={48} /></div>
           <div className="tool-info">
             <h1>Split PDF</h1>
             <span className="tool-badge" style={{ background: "rgba(37,99,235,0.1)", color: "#2563eb" }}>

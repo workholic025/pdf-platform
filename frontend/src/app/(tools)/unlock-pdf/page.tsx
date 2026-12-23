@@ -1,5 +1,6 @@
 ﻿"use client";
 
+import ToolIcon from "@/components/ToolIcon";
 import { useState, useRef } from "react";
 import Link from "next/link";
 import { Upload, X, Download, AlertCircle, Unlock } from "lucide-react";
@@ -43,14 +44,12 @@ export default function UnlockPdfPage() {
       <div className="tool-shell">
         <div className="tool-accent-bar" style={{ background: "linear-gradient(90deg,#6366f1,#4f46e5)" }} />
         <div className="tool-header">
-          <div className="tool-icon" style={{ background: "linear-gradient(135deg,#6366f1,#4f46e5)" }}>
-            <Unlock size={26} color="#fff" strokeWidth={2.2} />
-          </div>
+          <div className="tool-icon"><ToolIcon slug="unlock-pdf" size={48} /></div>
           <div className="tool-info">
             <h1>Unlock PDF</h1>
             <span className="tool-badge" style={{ background: "rgba(99,102,241,0.1)", color: "#6366f1" }}>
               <span style={{ width: 7, height: 7, borderRadius: "50%", background: "#6366f1", flexShrink: 0 }} />
-              Server-side · Auto-purged 10 min
+              Server-side · Auto-deleted after 2 days
             </span>
             <p className="tool-desc">Remove a known password from a PDF to restore full access. You must provide the correct password — this tool does not crack passwords.</p>
           </div>
@@ -103,7 +102,7 @@ export default function UnlockPdfPage() {
           )}
           {file && state !== "done" && <button className="tool-cta" onClick={handleUnlock} disabled={state === "processing" || !password} style={{ background: "linear-gradient(135deg,#6366f1,#4f46e5)" }}>{state === "processing" ? <><span className="tool-spinner" />Unlocking…</> : "Unlock PDF →"}</button>}
           {!file && <button className="tool-cta" disabled style={{ background: "linear-gradient(135deg,#6366f1,#4f46e5)" }}>Select a protected PDF</button>}
-          <p className="tool-priv">🔒 Processed via pikepdf. File auto-deleted from server within 10 minutes.</p>
+          <p className="tool-priv">🔒 Processed via pikepdf. File auto-deleted from server within 2 days (48 hours).</p>
         </div>
       </div>
       <div className="tool-how">

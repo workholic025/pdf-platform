@@ -1,8 +1,9 @@
 ﻿"use client";
 
+import ToolIcon from "@/components/ToolIcon";
 import { useState, useRef, useCallback, useEffect } from "react";
 import Link from "next/link";
-import { Upload, X, Download, AlertCircle, Smile } from "lucide-react";
+import { Upload, X, Download, AlertCircle } from "lucide-react";
 import { useConversionHistory, timeAgo } from "@/hooks/useConversionHistory";
 
 type State = "idle" | "done" | "error";
@@ -103,9 +104,7 @@ export default function MemeGeneratorPage() {
       <div className="tool-shell">
         <div className="tool-accent-bar" style={{ background: "linear-gradient(90deg,#4f46e5,#818cf8)" }} />
         <div className="tool-header">
-          <div className="tool-icon" style={{ background: "linear-gradient(135deg,#4338ca,#4f46e5)" }}>
-            <Smile size={26} color="#fff" strokeWidth={2} />
-          </div>
+          <div className="tool-icon"><ToolIcon slug="meme-generator" size={48} /></div>
           <div className="tool-info">
             <h1>Meme Generator</h1>
             <span className="tool-badge" style={{ background: "rgba(99,102,241,0.1)", color: "#4338ca" }}>

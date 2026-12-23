@@ -222,6 +222,13 @@ export const dashApi = {
 
   getActivity: (limit = 20) => request<ActivityLog[]>(`/dashboard/activity?limit=${limit}`),
 
+  /** Report a completed browser-only tool run (slug only — no file data). */
+  logToolUse: (tool_type: string, file_size_bytes = 0) =>
+    request<void>("/dashboard/log-usage", {
+      method: "POST",
+      body: JSON.stringify({ tool_type, file_size_bytes }),
+    }),
+
   getTeams: () => request<Team[]>("/dashboard/teams"),
   createTeam: (name: string, description?: string) =>
     request<Team>("/dashboard/teams", { method: "POST", body: JSON.stringify({ name, description }) }),
@@ -323,6 +330,7 @@ export interface TaskRecord {
   created_at: string;
   expires_at: string;
   download_url: string | null;
+  file_size_bytes: number | null;
   metadata: Record<string, unknown> | null;
 }
 

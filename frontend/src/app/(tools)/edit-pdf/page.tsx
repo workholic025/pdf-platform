@@ -1,12 +1,12 @@
 ﻿"use client";
 
+import ToolIcon from "@/components/ToolIcon";
 import { useState, useRef, useEffect } from "react";
 import Link from "next/link";
 import {
-  Upload, X, Download, AlertCircle, Edit3, ChevronLeft, ChevronRight,
+  Upload, X, Download, AlertCircle, ChevronLeft, ChevronRight,
   MousePointer, Type, Square, Eraser, Trash2, Minus, Plus, Layers,
-  ZoomIn, ZoomOut, AlignLeft, AlignCenter, AlignRight,
-} from "lucide-react";
+  ZoomIn, ZoomOut, AlignLeft, AlignCenter, AlignRight } from "lucide-react";
 import CloudPickButtons from "@/components/CloudPickButtons";
 
 // ── Types ────────────────────────────────────────────────────────────────────
@@ -40,8 +40,7 @@ const STAMP_CFG: Record<StampLabel, { color: string; display: string }> = {
   APPROVED:     { color: "#16a34a", display: "✓ APPROVED" },
   CONFIDENTIAL: { color: "#dc2626", display: "CONFIDENTIAL" },
   DRAFT:        { color: "#d97706", display: "DRAFT" },
-  PAID:         { color: "#2563eb", display: "PAID" },
-};
+  PAID:         { color: "#2563eb", display: "PAID" } };
 
 const HL_COLORS  = ["#fef08a","#bbf7d0","#bfdbfe","#fecaca","#e9d5ff","#fed7aa"];
 const TEXT_COLORS = ["#000000","#1d4ed8","#15803d","#dc2626","#7c3aed","#4338ca","#ffffff"];
@@ -89,8 +88,7 @@ export default function EditPdfPage() {
         const r = rect(); if (!r) return;
         const { id, sx, sy, ofx, ofy } = dragRef.current;
         setElements(prev => prev.map(el => el.id !== id ? el : {
-          ...el, fx: clamp(ofx + (e.clientX - sx) / r.width, 0, 0.95), fy: clamp(ofy + (e.clientY - sy) / r.height, 0, 0.95),
-        }));
+          ...el, fx: clamp(ofx + (e.clientX - sx) / r.width, 0, 0.95), fy: clamp(ofy + (e.clientY - sy) / r.height, 0, 0.95) }));
       }
       if (drawRef.current) {
         const { fx: curFx, fy: curFy } = frac(e);
@@ -207,9 +205,7 @@ export default function EditPdfPage() {
         ...(el.kind === "rect"  ? { strokeColor: hexToRgb(el.color), fillColor: null } : {}),
         ...(el.kind === "highlight" || el.kind === "rect" || el.kind === "whiteout" ? {
           fw: (el as RectEl).fw * pW / pW, fh: (el as RectEl).fh * pH / pH,  // already fractions
-        } : {}),
-      })),
-    }));
+        } : {}) })) }));
   };
 
   const reset = () => { setFile(null); setDlUrl(null); setAppState("idle"); setErr(null); setElements([]); setSelId(null); setPageNum(1); setZoom(1); pdfDocRef.current = null; };
@@ -227,8 +223,7 @@ export default function EditPdfPage() {
     background: active ? (accent ? `${accent}18` : "#7c3aedc") : "rgba(255,255,255,0.7)",
     color: active ? (accent || "#7c3aed") : "#475569",
     fontSize: 12, fontWeight: 700, cursor: "pointer",
-    backdropFilter: "blur(8px)",
-  });
+    backdropFilter: "blur(8px)" });
 
   return (
     <main className="tool-page" style={file ? { maxWidth: "none" } : undefined}>
@@ -237,9 +232,7 @@ export default function EditPdfPage() {
       <div className="tool-shell" style={file ? { maxWidth: "none" } : undefined}>
         <div className="tool-accent-bar" style={{ background: "linear-gradient(90deg,#4f46e5,#7c3aed)" }} />
         <div className="tool-header">
-          <div className="tool-icon" style={{ background: "linear-gradient(135deg,#4f46e5,#7c3aed)" }}>
-            <Edit3 size={26} color="#fff" strokeWidth={2.2} />
-          </div>
+          <div className="tool-icon"><ToolIcon slug="edit-pdf" size={48} /></div>
           <div className="tool-info">
             <h1>Edit PDF</h1>
             <span className="tool-badge" style={{ background:"rgba(79,70,229,0.1)", color:"#4f46e5" }}>
@@ -296,8 +289,7 @@ export default function EditPdfPage() {
                 backdropFilter:"blur(20px)",
                 border:"1px solid rgba(255,255,255,0.6)",
                 borderRadius:14,
-                boxShadow:"0 2px 20px rgba(0,0,0,0.07), 0 1px 4px rgba(0,0,0,0.04)",
-              }}>
+                boxShadow:"0 2px 20px rgba(0,0,0,0.07), 0 1px 4px rgba(0,0,0,0.04)" }}>
                 {/* Tools group */}
                 <div style={{ display:"flex", gap:4, alignItems:"center" }}>
                   <button onClick={()=>setTool("select")} style={tb(tool==="select","#334155")} title="Select / Move">
@@ -372,8 +364,7 @@ export default function EditPdfPage() {
                     overflow:"auto", borderRadius:10, border:"1.5px solid #e2e8f0",
                     boxShadow:"0 4px 24px rgba(0,0,0,0.1)", background:"#cbd5e1",
                     display:"flex", flexDirection:"column", alignItems:"center",
-                    padding:"16px", minHeight:400,
-                  }}>
+                    padding:"16px", minHeight:400 }}>
                     {appState === "loading" && (
                       <div style={{ flex:1, display:"flex", alignItems:"center", justifyContent:"center", gap:10, minHeight:360 }}>
                         <div className="tool-spinner" style={{ width:24, height:24, borderTopColor:"#7c3aed" }} />
@@ -391,8 +382,7 @@ export default function EditPdfPage() {
                         borderRadius:2,
                         cursor: tool==="text"||tool==="stamp" ? "crosshair"
                               : ["highlight","rect","whiteout"].includes(tool) ? "cell"
-                              : "default",
-                      }}>
+                              : "default" }}>
                       <canvas ref={canvasRef} style={{ display:"block" }} />
 
                       {/* Draw preview rect */}
@@ -403,8 +393,7 @@ export default function EditPdfPage() {
                           width:`${drawBounds.fw*100}%`, height:`${drawBounds.fh*100}%`,
                           border: tool==="whiteout" ? "2px dashed #94a3b8" : tool==="rect" ? "2px dashed #1d4ed8" : `2px dashed ${hlColor}`,
                           background: tool==="whiteout" ? "rgba(255,255,255,0.6)" : tool==="rect" ? "rgba(29,78,216,0.05)" : `${hlColor}55`,
-                          pointerEvents:"none", zIndex:50,
-                        }} />
+                          pointerEvents:"none", zIndex:50 }} />
                       )}
 
                       {/* Element overlays */}
@@ -455,8 +444,7 @@ export default function EditPdfPage() {
                                   fontStyle: te.italic ? "italic" : "normal",
                                   textAlign: te.align,
                                   color: te.color,
-                                  cursor:"text", resize:"both", lineHeight:1.3,
-                                }} />
+                                  cursor:"text", resize:"both", lineHeight:1.3 }} />
                             </div>
                           );
                         }
@@ -482,8 +470,7 @@ export default function EditPdfPage() {
                                       : "none",
                                 outline: isSel && el.kind!=="rect" ? "2px solid #7c3aed" : "none",
                                 cursor:"move", zIndex: isSel?20:10,
-                                boxSizing:"border-box",
-                              }}>
+                                boxSizing:"border-box" }}>
                               {isSel && (
                                 <button onClick={e => { e.stopPropagation(); delEl(el.id); }}
                                   style={{ position:"absolute", top:-10, right:-10, width:20, height:20, borderRadius:"50%", background:"#ef4444", border:"none", color:"#fff", cursor:"pointer", display:"flex", alignItems:"center", justifyContent:"center", zIndex:30 }}>
@@ -513,8 +500,7 @@ export default function EditPdfPage() {
                                 whiteSpace:"nowrap", cursor:"move", userSelect:"none",
                                 outline: isSel ? `2px solid #7c3aed` : "none",
                                 outlineOffset:2,
-                                background: `${cfg.color}10`,
-                              }}>
+                                background: `${cfg.color}10` }}>
                               {cfg.display}
                               {isSel && (
                                 <button onClick={e => { e.stopPropagation(); delEl(el.id); }}
@@ -538,8 +524,7 @@ export default function EditPdfPage() {
                       padding:"7px 16px",
                       background:"rgba(15,23,42,0.88)",
                       backdropFilter:"blur(14px)",
-                      borderRadius:50, boxShadow:"0 4px 20px rgba(0,0,0,0.2)",
-                    }}>
+                      borderRadius:50, boxShadow:"0 4px 20px rgba(0,0,0,0.2)" }}>
                       {/* Page nav */}
                       <button onClick={() => { setPageNum(p=>Math.max(1,p-1)); setSelId(null); }} disabled={pageNum<=1}
                         style={{ background:"none", border:"none", color: pageNum>1?"#fff":"rgba(255,255,255,0.3)", cursor:pageNum>1?"pointer":"default", display:"flex", padding:"2px 6px" }}>
@@ -736,8 +721,7 @@ export default function EditPdfPage() {
                           background: allFilled>0?"linear-gradient(135deg,#4f46e5,#7c3aed)":"#e2e8f0",
                           color: allFilled>0?"#fff":"#94a3b8",
                           fontSize:13, fontWeight:800,
-                          boxShadow: allFilled>0?"0 3px 14px rgba(124,58,237,0.3)":"none",
-                        }}>
+                          boxShadow: allFilled>0?"0 3px 14px rgba(124,58,237,0.3)":"none" }}>
                         <Download size={15}/>
                         {allFilled>0 ? `Save & Download PDF` : "Add content first"}
                       </button>

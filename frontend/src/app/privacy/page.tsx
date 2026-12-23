@@ -40,14 +40,14 @@ export default function PrivacyPage() {
             </div>
           </div>
           <p style={{ fontSize: 14, color: "var(--lum-ink-secondary)", lineHeight: 1.7, margin: 0 }}>
-            DoxPDF is built on a simple promise: <strong style={{ color: "var(--lum-ink)" }}>your files are yours</strong>. We process documents locally in your browser whenever possible, and when server-side processing is required, your files are auto-deleted within 10 minutes. We collect only what&apos;s necessary to run the service.
+            DoxPDF is built on a simple promise: <strong style={{ color: "var(--lum-ink)" }}>your files are yours</strong>. We process documents locally in your browser whenever possible, and when server-side processing is required, your files are auto-deleted within 2 days (48 hours). We collect only what&apos;s necessary to run the service.
           </p>
         </div>
 
         {/* Content */}
         <div style={{ animation: "lum-fade-up 0.65s 0.2s cubic-bezier(0.22,1,0.36,1) both" }}>
           <Section title="1. Information We Collect">
-            <p><strong>Files you upload:</strong> When a tool requires server-side processing (Compress, PDF to Word, OCR, etc.), your file is uploaded over HTTPS to our servers, processed, and auto-deleted within 10 minutes. Files are never stored permanently.</p>
+            <p><strong>Files you upload:</strong> When a tool requires server-side processing (Compress, PDF to Word, OCR, etc.), your file is uploaded over HTTPS to our servers, processed, and auto-deleted within 2 days (48 hours). Files are never stored permanently.</p>
             <p style={{ marginTop: 10 }}><strong>Browser-only tools:</strong> For tools marked &quot;Browser-only · Zero upload&quot; (Merge, Split, Rotate, Watermark, etc.), your file never leaves your device. Processing happens entirely in a Web Worker in your browser.</p>
             <p style={{ marginTop: 10 }}><strong>Usage data:</strong> We collect anonymous analytics (page views, tool usage counts, error rates) to improve the product. This data contains no personally identifiable information and cannot be linked to you or your files.</p>
             <p style={{ marginTop: 10 }}><strong>Account data (optional):</strong> If you create an account, we store your email address, hashed password, and account preferences. Email is used only for authentication and product updates you opt into.</p>
@@ -55,7 +55,7 @@ export default function PrivacyPage() {
 
           <Section title="2. How We Use Your Data">
             <ul style={{ paddingLeft: 20, margin: 0 }}>
-              {["Process the PDF operations you request", "Auto-delete uploaded files within 10 minutes of processing", "Improve tool reliability through anonymous error tracking", "Send account-related emails (password reset, billing receipts)"].map(item => (
+              {["Process the PDF operations you request", "Auto-delete uploaded files within 2 days (48 hours) of processing", "Improve tool reliability through anonymous error tracking", "Send account-related emails (password reset, billing receipts)"].map(item => (
                 <li key={item} style={{ marginBottom: 6 }}>{item}</li>
               ))}
             </ul>
@@ -64,7 +64,7 @@ export default function PrivacyPage() {
 
           <Section title="3. File Security">
             <p>All file transfers use TLS 1.3 encryption. Uploaded files are stored in isolated, ephemeral storage and are never accessible to other users. Access keys are scoped per-operation and expire with the file.</p>
-            <p style={{ marginTop: 10 }}>Files are automatically and permanently deleted within 10 minutes of processing, with no backups or logs retained beyond that window. Our infrastructure is hosted in the EU/US with SOC 2 compliant providers.</p>
+            <p style={{ marginTop: 10 }}>Files are automatically and permanently deleted within 2 days (48 hours) of processing, with no backups or logs retained beyond that window. Our infrastructure is hosted in the EU/US with SOC 2 compliant providers.</p>
           </Section>
 
           <Section title="4. Cookies &amp; Tracking">
@@ -72,7 +72,7 @@ export default function PrivacyPage() {
           </Section>
 
           <Section title="5. Your Rights">
-            <p>Depending on your location, you may have rights to access, correct, or delete your personal data. To exercise any of these rights, email us at <strong>privacy@doxpdf.com</strong>. For file data: since files are auto-deleted within 10 minutes, there is typically no file data remaining to request deletion of.</p>
+            <p>Depending on your location, you may have rights to access, correct, or delete your personal data. To exercise any of these rights, email us at <strong>privacy@doxpdf.com</strong>. For file data: since files are auto-deleted within 2 days (48 hours), there is typically no file data remaining to request deletion of.</p>
           </Section>
 
           <Section title="6. Children">

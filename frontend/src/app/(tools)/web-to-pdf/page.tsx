@@ -1,5 +1,6 @@
 "use client";
 
+import ToolIcon from "@/components/ToolIcon";
 import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import {
@@ -130,9 +131,7 @@ export default function WebToPdfPage() {
         <div className="tool-shell">
           <div className="tool-accent-bar" style={{ background: "linear-gradient(90deg,#4f46e5,#7c3aed)" }} />
           <div className="tool-header">
-            <div className="tool-icon" style={{ background: "linear-gradient(135deg,#4f46e5,#7c3aed)" }}>
-              <Globe size={26} color="#fff" strokeWidth={2.2} />
-            </div>
+            <div className="tool-icon"><ToolIcon slug="web-to-pdf" size={48} /></div>
             <div className="tool-info">
               <h1>Web to PDF</h1>
               <span className="tool-badge" style={{ background: "rgba(79,70,229,0.1)", color: "#4f46e5" }}>
@@ -172,7 +171,7 @@ export default function WebToPdfPage() {
               <Globe size={16} /> Open Preview →
             </button>
 
-            <p className="tool-priv">🔒 Rendered server-side via headless Chromium. Output PDF auto-deleted within 10 minutes.</p>
+            <p className="tool-priv">🔒 Rendered server-side via headless Chromium. Output PDF auto-deleted within 2 days (48 hours).</p>
           </div>
         </div>
 
@@ -460,7 +459,7 @@ export default function WebToPdfPage() {
               )}
             </button>
           )}
-          <p className="w2p-footer-note">🔒 Auto-deleted within 10 minutes</p>
+          <p className="w2p-footer-note">🔒 Auto-deleted within 2 days (48 hours)</p>
         </div>
       </aside>
     </div>

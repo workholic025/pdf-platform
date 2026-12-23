@@ -1,4 +1,5 @@
 ﻿import type { Metadata } from "next";
+import ToolSeo from "@/components/ToolSeo";
 
 export const metadata: Metadata = {
   title: "Add Page Numbers to PDF - Free Online Tool",
@@ -6,5 +7,10 @@ export const metadata: Metadata = {
 };
 
 export default function Layout({ children }: { children: React.ReactNode }) {
-  return <>{children}</>;
+  return (
+    <>
+      {children}
+      <ToolSeo slug="add-page-numbers" hasHowItWorks />
+    </>
+  );
 }

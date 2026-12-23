@@ -6,12 +6,13 @@ All routes require authentication via require_user.
 import uuid
 from datetime import datetime, timezone
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Request
+from pydantic import BaseModel, Field
 from sqlalchemy import String, cast, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import settings
-from app.core.deps import require_user
+from app.core.deps import get_client_ip, require_user
 from app.db.models import (
     ActivityLog,
     BillingProfile,
@@ -24,6 +25,7 @@ from app.db.models import (
     User,
     UserPreferences,
     UserSession,
+    UsageLog,
     UserSignature,
     Workflow,
 )
@@ -155,6 +157,54 @@ async def get_activity(
         .offset(offset)
     )
     return [ActivityLogOut.model_validate(r) for r in result.scalars().all()]
+
+
+# ── Browser-only tool usage ───────────────────────────────────────────────────
+# Tools that run entirely in the browser never reach the backend, so the client
+# reports a completed run here. Only the tool slug and an optional size are sent
+# — never file content. Values are self-reported, so only known slugs are accepted.
+
+CLIENT_TOOLS = {
+    "merge-pdf", "split-pdf", "remove-pages", "reorder-pages", "organize-pdf",
+    "rotate-pdf", "jpg-to-pdf", "pdf-to-jpg", "edit-pdf", "add-page-numbers",
+    "watermark-pdf", "crop-pdf", "pdf-forms", "copy-pdf",
+    "compress-image", "upscale-image", "remove-background", "photo-editor",
+    "meme-generator", "resize-image", "crop-image", "rotate-image",
+    "convert-to-jpg", "convert-from-jpg", "html-to-image", "watermark-image",
+    "blur-face",
+}
+
+
+class ClientUsageIn(BaseModel):
+    tool_type: str = Field(min_length=2, max_length=50)
+    file_size_bytes: int = Field(default=0, ge=0, le=2_000_000_000)
+
+
+@router.post("/log-usage", status_code=204)
+async def log_client_usage(
+    body: ClientUsageIn,
+    request: Request,
+    user: User = Depends(require_user),
+    db: AsyncSession = Depends(get_db),
+):
+    if body.tool_type not in CLIENT_TOOLS:
+        raise HTTPException(400, "Unknown browser tool.")
+    ip = get_client_ip(request)
+    db.add(UsageLog(
+        user_id=user.id,
+        ip_address=ip,
+        tool_type=body.tool_type,
+        file_size_bytes=body.file_size_bytes,
+    ))
+    name = body.tool_type.replace("-", " ").title()
+    db.add(ActivityLog(
+        user_id=user.id,
+        action=body.tool_type,
+        description=f"{name} completed in browser",
+        ip_address=ip,
+        metadata_json={"engine": "client"},
+    ))
+    await db.commit()
 
 
 # ── Teams ─────────────────────────────────────────────────────────────────────

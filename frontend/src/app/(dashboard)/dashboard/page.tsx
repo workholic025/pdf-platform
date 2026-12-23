@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useState, useRef, useMemo } from "react";
+import ErrorNotice from "@/components/ErrorNotice";
+import { useCallback, useEffect, useState, useRef, useMemo } from "react";
 import Link from "next/link";
 import {
   FileText, Zap, Shield, ArrowRight, TrendingUp, Grid3X3,
@@ -15,6 +16,7 @@ import {
 import { useAuth } from "@/contexts/AuthContext";
 import { authApi, dashApi, UsageStats, ActivityLog } from "@/lib/auth-api";
 import { IMAGE_TOOLS } from "@/config/image-tools";
+import ToolIcon from "@/components/ToolIcon";
 
 // ── Tool-type icon (for top-tools row) ───────────────────────────────────────
 function getToolIcon(slug: string) {
@@ -218,11 +220,11 @@ export default function DashboardPage() {
     return () => window.removeEventListener("keydown", handler);
   }, []);
 
-  useEffect(() => {
-    // Wait until the auth context has finished reading from localStorage
-    if (authLoading) return;
+  const [loadError, setLoadError] = useState(false);
 
+  const loadDashboard = useCallback(() => {
     setLoading(true);
+    setLoadError(false);
     Promise.allSettled([
       authApi.getUsage(),
       dashApi.getActivity(6),
@@ -231,8 +233,15 @@ export default function DashboardPage() {
       if (activityRes.status === "fulfilled") setActivity(activityRes.value);
       if (usageRes.status    === "rejected")  console.error("Usage fetch failed:", usageRes.reason);
       if (activityRes.status === "rejected")  console.error("Activity fetch failed:", activityRes.reason);
+      if (usageRes.status === "rejected" || activityRes.status === "rejected") setLoadError(true);
     }).finally(() => setLoading(false));
-  }, [authLoading]);
+  }, []);
+
+  useEffect(() => {
+    // Wait until the auth context has finished reading from localStorage
+    if (authLoading) return;
+    loadDashboard();
+  }, [authLoading, loadDashboard]);
 
   // Scroll-reveal with stagger for tool group cards + bottom cards
   useEffect(() => {
@@ -253,6 +262,7 @@ export default function DashboardPage() {
 
   return (
     <div className="dp-wrap">
+      {loadError && <ErrorNotice message="We couldn't load your usage and recent activity. Your files are safe — please try again." onRetry={loadDashboard} />}
 
       {/* ── Banner header ─────────────────────────────────── */}
       <div className="dp-banner">
@@ -371,7 +381,7 @@ export default function DashboardPage() {
             return (
               <Link key={q.href} href={q.href} className="dp-quick"
                 style={{ "--qc": c, "--qb": `${c}18`, "--qi-delay": `${qi * 55}ms` } as React.CSSProperties}>
-                <div className="dp-quick-ic">{q.icon}</div>
+                <div className="dp-quick-ic" style={{ background: "transparent", boxShadow: "none" }}><ToolIcon slug={q.href.slice(1)} size={46} /></div>
                 <span className="dp-quick-lbl">{q.label}</span>
                 <ArrowRight size={12} className="dp-quick-arr" />
               </Link>
@@ -408,7 +418,7 @@ export default function DashboardPage() {
                   {g.tools.map(t => (
                     <Link key={t.slug} href={`/${t.slug}`} className="dp-tool-btn"
                       style={{ "--tc": c } as React.CSSProperties}>
-                      <span className="dp-tool-ic" style={{ background: `${c}12`, color: c }}>{t.icon}</span>
+                      <span className="dp-tool-ic" style={{ background: "transparent" }}><ToolIcon slug={t.slug} size={28} /></span>
                       <span className="dp-tool-nm">{t.name}</span>
                       <span className="dp-tool-free">FREE</span>
                     </Link>
@@ -448,7 +458,7 @@ export default function DashboardPage() {
                       return (
                         <Link key={slug} href={`/${slug}`} className="dp-tool-btn"
                           style={{ "--tc": c } as React.CSSProperties}>
-                          <span className="dp-tool-ic" style={{ background: `${c}12`, color: c }}><Image size={14} /></span>
+                          <span className="dp-tool-ic" style={{ background: "transparent" }}><ToolIcon slug={slug} size={28} /></span>
                           <span className="dp-tool-nm">{tool?.name ?? slug}</span>
                           <span className="dp-tool-free">FREE</span>
                         </Link>

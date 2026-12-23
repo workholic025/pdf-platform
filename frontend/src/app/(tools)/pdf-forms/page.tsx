@@ -1,5 +1,6 @@
 ﻿"use client";
 
+import ToolIcon from "@/components/ToolIcon";
 import React, { useState, useRef, useEffect, useCallback } from "react";
 import Link from "next/link";
 import {
@@ -385,9 +386,7 @@ export default function PdfFormsPage() {
         <div className="tool-shell">
           <div className="tool-accent-bar" style={{ background: ACCENT }} />
           <div className="tool-header">
-            <div className="tool-icon" style={{ background: ACCENT }}>
-              <ClipboardList size={26} color="#fff" strokeWidth={2.2} />
-            </div>
+            <div className="tool-icon"><ToolIcon slug="pdf-forms" size={48} /></div>
             <div className="tool-info">
               <h1>PDF Forms</h1>
               <span className="tool-badge" style={{ background: "rgba(79,70,229,0.1)", color: TOOL_COLOR }}>

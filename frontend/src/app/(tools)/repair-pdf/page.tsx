@@ -1,8 +1,9 @@
 ﻿"use client";
 
+import ToolIcon from "@/components/ToolIcon";
 import { useState, useRef } from "react";
 import Link from "next/link";
-import { Upload, X, Download, AlertCircle, Wrench } from "lucide-react";
+import { Upload, X, Download, AlertCircle } from "lucide-react";
 import { repairPdf, getDownloadUrl } from "@/lib/api-client";
 import CloudPickButtons from "@/components/CloudPickButtons";
 
@@ -42,14 +43,12 @@ export default function RepairPdfPage() {
       <div className="tool-shell">
         <div className="tool-accent-bar" style={{ background: "linear-gradient(90deg,#7c3aed,#a855f7)" }} />
         <div className="tool-header">
-          <div className="tool-icon" style={{ background: "linear-gradient(135deg,#7c3aed,#a855f7)" }}>
-            <Wrench size={26} color="#fff" strokeWidth={2.2} />
-          </div>
+          <div className="tool-icon"><ToolIcon slug="repair-pdf" size={48} /></div>
           <div className="tool-info">
             <h1>Repair PDF</h1>
             <span className="tool-badge" style={{ background: "rgba(124,58,237,0.1)", color: "#7c3aed" }}>
               <span style={{ width: 7, height: 7, borderRadius: "50%", background: "#7c3aed", flexShrink: 0 }} />
-              Server-side · Auto-purged 10 min
+              Server-side · Auto-deleted after 2 days
             </span>
             <p className="tool-desc">Recover and rebuild corrupted or damaged PDF files using PyMuPDF. Opens files that other tools refuse to read.</p>
           </div>
@@ -95,7 +94,7 @@ export default function RepairPdfPage() {
           )}
           {file && state !== "done" && <button className="tool-cta" onClick={handleRepair} disabled={state === "processing"} style={{ background: "linear-gradient(135deg,#7c3aed,#a855f7)" }}>{state === "processing" ? <><span className="tool-spinner" />Repairing…</> : "Repair PDF →"}</button>}
           {!file && <button className="tool-cta" disabled style={{ background: "linear-gradient(135deg,#7c3aed,#a855f7)" }}>Select a damaged PDF</button>}
-          <p className="tool-priv">🔒 Processed via PyMuPDF. File auto-deleted from server within 10 minutes.</p>
+          <p className="tool-priv">🔒 Processed via PyMuPDF. File auto-deleted from server within 2 days (48 hours).</p>
         </div>
       </div>
       <div className="tool-how">

@@ -1,5 +1,6 @@
 "use client";
 
+import ToolIcon from "@/components/ToolIcon";
 import { useState, useRef } from "react";
 import Link from "next/link";
 import { Upload, X, Download, AlertCircle, Gauge } from "lucide-react";
@@ -96,16 +97,12 @@ export default function CompressPdfPage() {
       <div className="tool-shell">
         <div className="tool-accent-bar" style={{ background: "linear-gradient(90deg,#4f46e5,#7c3aed)" }} />
         <div className="tool-header">
-          <div className="tool-icon" style={{ background: "linear-gradient(135deg,#4f46e5,#7c3aed)" }}>
-            <svg width={26} height={26} viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-              <path d="M4 14h4v7H4zM10 9h4v12h-4zM16 4h4v17h-4z" />
-            </svg>
-          </div>
+          <div className="tool-icon"><ToolIcon slug="compress-pdf" size={48} /></div>
           <div className="tool-info">
             <h1>Compress PDF</h1>
             <span className="tool-badge" style={{ background: "rgba(79,70,229,0.1)", color: "#4f46e5" }}>
               <span style={{ width: 7, height: 7, borderRadius: "50%", background: "#4f46e5", flexShrink: 0 }} />
-              Server-side · Auto-purged 10 min
+              Server-side · Auto-deleted after 2 days
             </span>
             <p className="tool-desc">
               Reduce PDF file size without rasterising text. Choose your quality level — vectors and
@@ -296,7 +293,7 @@ export default function CompressPdfPage() {
               Select a PDF to compress
             </button>
           )}
-          <p className="tool-priv">🔒 Processed server-side via PyMuPDF. Text and vectors are never rasterised. File auto-deleted within 10 minutes.</p>
+          <p className="tool-priv">🔒 Processed server-side via PyMuPDF. Text and vectors are never rasterised. File auto-deleted within 2 days (48 hours).</p>
 
           {/* History */}
           {history.filter(h => h.toolSlug === "compress-pdf").length > 0 && (
@@ -329,7 +326,7 @@ export default function CompressPdfPage() {
           {[
             { n: "1", c: "#4f46e5", t: "Upload PDF",        d: "Drop any PDF. Sent over HTTPS to the server." },
             { n: "2", c: "#6366f1", t: "Pick quality level", d: "Extreme resamples images aggressively. High Quality deflates streams only — text stays razor-sharp." },
-            { n: "3", c: "#7c3aed", t: "Download & done",   d: "Compressed PDF returned. Original deleted from server within 10 min." },
+            { n: "3", c: "#7c3aed", t: "Download & done",   d: "Compressed PDF returned. Original deleted right after processing; the result is kept for 2 days (48 hours)." },
           ].map(s => (
             <div className="tool-step" key={s.n}>
               <div className="tool-step-n" style={{ background: s.c }}>{s.n}</div>

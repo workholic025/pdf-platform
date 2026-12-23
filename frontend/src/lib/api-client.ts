@@ -1,46 +1,113 @@
-import { getAccessToken } from "@/lib/auth-api";
+import { getAccessToken, setAccessToken } from "@/lib/auth-api";
 
 const API_BASE = (process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000/api/v1");
 const BACKEND_ORIGIN = API_BASE.replace(/\/api\/v1\/?$/, "");
 
+/** True when the JWT is missing/undecodable or expires within `skewSec` seconds. */
+function tokenExpiresSoon(token: string, skewSec = 60): boolean {
+  try {
+    const payload = JSON.parse(atob(token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/")));
+    return !payload.exp || payload.exp * 1000 - Date.now() < skewSec * 1000;
+  } catch {
+    return true;
+  }
+}
+
+/** AuthContext caches the signed-in user in localStorage; absent means "guest". */
+function hasSessionHint(): boolean {
+  try { return typeof window !== "undefined" && !!localStorage.getItem("doxpdf_user"); } catch { return false; }
+}
+
+let refreshing: Promise<string | null> | null = null;
+
+/**
+ * A valid access token, or null for guests.
+ * Access tokens are short-lived, so refresh through the HttpOnly cookie shortly before
+ * expiry. Guests (no cached user) never call /auth/refresh, avoiding a 401 on every page.
+ */
+export async function getFreshToken(): Promise<string | null> {
+  const current = getAccessToken();
+  if (current && !tokenExpiresSoon(current)) return current;
+  if (!hasSessionHint()) return null;
+  if (!refreshing) {
+    refreshing = (async () => {
+      try {
+        const res = await fetch(`${API_BASE}/auth/refresh`, { method: "POST", credentials: "include" });
+        if (!res.ok) return null;
+        const data = await res.json();
+        setAccessToken(data.access_token);
+        return data.access_token as string;
+      } catch {
+        return null; // offline
+      } finally {
+        refreshing = null;
+      }
+    })();
+  }
+  return refreshing;
+}
+
+const getToken = getFreshToken;
+
 async function post(endpoint: string, body: FormData) {
-  const token = getAccessToken();
+  const token = await getToken();
 
   const headers: Record<string, string> = {};
   if (token) {
     headers["Authorization"] = `Bearer ${token}`;
   }
 
-  const res = await fetch(`${API_BASE}/tasks/${endpoint}`, {
-    method: "POST",
-    headers,
-    body,
-  });
-
-  if (!res.ok) {
-    const err = await res.json().catch(() => ({}));
-    throw new Error(err.detail || `Operation failed (${res.status})`);
+  // Abort after 10 min so a hung server can never leave the UI loading forever.
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), 10 * 60 * 1000);
+  let res: Response;
+  try {
+    res = await fetch(`${API_BASE}/tasks/${endpoint}`, {
+      method: "POST",
+      headers,
+      body,
+      signal: ctrl.signal,
+    });
+  } catch (e) {
+    throw new Error(
+      e instanceof DOMException && e.name === "AbortError"
+        ? "The server took too long to respond. Please try again with a smaller file."
+        : "Could not reach the server — check your connection and try again.",
+    );
+  } finally {
+    clearTimeout(timer);
   }
+
+  if (!res.ok) throw new Error(await readError(res, "Operation failed"));
   return res.json();
+}
+
+/** Turn any backend error response (FastAPI JSON, rate-limit, proxy page) into a readable message. */
+async function readError(res: Response, fallback: string): Promise<string> {
+  const body = await res.json().catch(() => null);
+  const detail = body?.detail ?? body?.error ?? body?.message;
+  if (typeof detail === "string" && detail) return detail;
+  if (Array.isArray(detail) && typeof detail[0]?.msg === "string") return detail[0].msg;
+  if (res.status === 413) return "That file is too large.";
+  if (res.status === 429) return "Too many requests — please wait a minute and try again.";
+  if (res.status === 410) return "This file expired and was auto-deleted after 2 days.";
+  return `${fallback} (${res.status})`;
 }
 
 export function getDownloadUrl(path: string): string {
   if (path.startsWith("http")) return path;
-  const base = `${BACKEND_ORIGIN}${path}`;
-  const token = getAccessToken();
-  return token ? `${base}?token=${encodeURIComponent(token)}` : base;
+  // Never put the JWT in the URL (it would leak into logs/history). Links to owned files are
+  // fetched with an Authorization header by DownloadButton / AuthedDownloadLinks instead.
+  return `${BACKEND_ORIGIN}${path}`;
 }
 
 export async function downloadWithAuth(url: string, filename: string): Promise<void> {
-  const token = getAccessToken();
+  const token = await getFreshToken();
   const headers: Record<string, string> = {};
   if (token) headers["Authorization"] = `Bearer ${token}`;
 
   const res = await fetch(url, { headers });
-  if (!res.ok) {
-    const err = await res.json().catch(() => ({}));
-    throw new Error(err.detail || `Download failed (${res.status})`);
-  }
+  if (!res.ok) throw new Error(await readError(res, "Download failed"));
   const blob = await res.blob();
   const blobUrl = URL.createObjectURL(blob);
   const a = document.createElement("a");

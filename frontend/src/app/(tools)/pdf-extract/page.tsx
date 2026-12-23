@@ -1,5 +1,6 @@
 ﻿"use client";
 
+import ToolIcon from "@/components/ToolIcon";
 import { useState, useRef } from "react";
 import Link from "next/link";
 import { Upload, X, Download, AlertCircle, Copy, Check } from "lucide-react";
@@ -61,9 +62,7 @@ export default function PdfExtractPage() {
       <div className="tool-shell">
         <div className="tool-accent-bar" style={{ background: "linear-gradient(90deg,#4f46e5,#6366f1)" }} />
         <div className="tool-header">
-          <div className="tool-icon" style={{ background: "linear-gradient(135deg,#4f46e5,#6366f1)" }}>
-            <Download size={26} color="#fff" strokeWidth={2.2} />
-          </div>
+          <div className="tool-icon"><ToolIcon slug="pdf-extract" size={48} /></div>
           <div className="tool-info">
             <h1>PDF Extract</h1>
             <span className="tool-badge" style={{ background: "rgba(79,70,229,0.1)", color: "#4f46e5" }}>
@@ -134,7 +133,7 @@ export default function PdfExtractPage() {
           )}
           {file && state !== "done" && <button className="tool-cta" onClick={handleExtract} disabled={state === "processing"} style={{ background: "linear-gradient(135deg,#4f46e5,#6366f1)" }}>{state === "processing" ? <><span className="tool-spinner" />Extracting…</> : "Extract content →"}</button>}
           {!file && <button className="tool-cta" disabled style={{ background: "linear-gradient(135deg,#4f46e5,#6366f1)" }}>Select a PDF first</button>}
-          <p className="tool-priv">🔒 Processed via pdfplumber. File auto-deleted from server within 10 minutes.</p>
+          <p className="tool-priv">🔒 Processed via pdfplumber. File auto-deleted from server within 2 days (48 hours).</p>
 
           {history.length > 0 && (
             <div className="tool-history">

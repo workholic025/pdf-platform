@@ -79,7 +79,7 @@ export default function Footer() {
 
         <div className="site-footer-bottom">
           <span className="site-footer-copy">
-            © {year} DoxPDF · 38 PDF tools · Files auto-deleted within 10 min
+            © {year} DoxPDF · 38 PDF tools · Files auto-deleted within 2 days (48 hours)
           </span>
           <div className="site-footer-links">
             <Link href="/privacy">Privacy</Link>

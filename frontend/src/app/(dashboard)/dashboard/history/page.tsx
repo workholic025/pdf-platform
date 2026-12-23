@@ -5,7 +5,9 @@ import {
   FileText, Download, ChevronLeft, ChevronRight,
   Clock, CheckCircle2, XCircle, Loader2, AlertCircle,
 } from "lucide-react";
-import { authApi, getAccessToken, TaskRecord } from "@/lib/auth-api";
+import { authApi, TaskRecord } from "@/lib/auth-api";
+import { getFreshToken } from "@/lib/api-client";
+import ErrorNotice from "@/components/ErrorNotice";
 
 const API_HOST = (process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000/api/v1").replace(/\/api\/v1\/?$/, "");
 const PAGE_SIZE = 20;
@@ -56,6 +58,7 @@ function StatusBadge({ status }: { status: TaskRecord["status"] | "expired" }) {
 export default function HistoryPage() {
   const [tasks, setTasks] = useState<TaskRecord[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState(false);
   const [page, setPage] = useState(0);
   const [hasMore, setHasMore] = useState(false);
   const [downloading, setDownloading] = useState<string | null>(null);
@@ -63,11 +66,12 @@ export default function HistoryPage() {
 
   const load = useCallback(async (pg: number) => {
     setLoading(true);
+    setLoadError(false);
     try {
       const rows = await authApi.getTasks(PAGE_SIZE + 1, pg * PAGE_SIZE);
       setHasMore(rows.length > PAGE_SIZE);
       setTasks(rows.slice(0, PAGE_SIZE));
-    } catch { /* ignore */ }
+    } catch { setLoadError(true); }
     setLoading(false);
   }, []);
 
@@ -77,7 +81,7 @@ export default function HistoryPage() {
     if (!task.download_url) return;
     setDownloading(task.task_id);
     try {
-      const token = getAccessToken();
+      const token = await getFreshToken();
       const res = await fetch(`${API_HOST}${task.download_url}`, {
         headers: token ? { Authorization: `Bearer ${token}` } : {},
         credentials: "include",
@@ -121,6 +125,10 @@ export default function HistoryPage() {
             <Loader2 size={28} color="#4f46e5" style={{ animation: "spin 1s linear infinite" }} />
             <span style={{ fontSize: 13, color: "#94a3b8" }}>Loading history…</span>
           </div>
+        ) : loadError ? (
+          <div style={{ padding: 24 }}>
+            <ErrorNotice message="We couldn't load your task history. Please check your connection and try again." onRetry={() => load(page)} />
+          </div>
         ) : tasks.length === 0 ? (
           <div className="dash-empty" style={{ padding: 56, display: "flex", flexDirection: "column", alignItems: "center", gap: 12 }}>
             <FileText size={36} color="#cbd5e1" />
@@ -146,7 +154,7 @@ export default function HistoryPage() {
                   {tasks.map(t => {
                     const isExpired = expiredIds.has(t.task_id)
                       || (t.status === "completed" && new Date(t.expires_at) < new Date());
-                    const fileSize = t.metadata?.file_size_bytes as number | undefined;
+                    const fileSize = t.file_size_bytes ?? undefined;
                     const displayStatus: TaskRecord["status"] | "expired" = isExpired ? "expired" : t.status;
                     return (
                       <tr key={t.task_id}

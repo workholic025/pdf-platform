@@ -23,6 +23,7 @@ httpx
 pypdf
 pikepdf
 PyMuPDF
+psutil
 pdfplumber
 reportlab
 img2pdf
@@ -46,3 +47,5 @@ argostranslate
 deep-translator
 rapidocr
 onnxruntime
+# Optional error reporting (enabled only when SENTRY_DSN is set)
+sentry-sdk>=2,<3

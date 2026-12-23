@@ -1,8 +1,9 @@
 ﻿"use client";
 
+import ToolIcon from "@/components/ToolIcon";
 import { useState, useRef } from "react";
 import Link from "next/link";
-import { Upload, X, Download, AlertCircle, Globe } from "lucide-react";
+import { Upload, X, Download, AlertCircle } from "lucide-react";
 import { translatePdf, getDownloadUrl, downloadWithAuth } from "@/lib/api-client";
 import CloudPickButtons from "@/components/CloudPickButtons";
 import { usePdfMeta } from "@/hooks/usePdfMeta";
@@ -68,9 +69,7 @@ export default function TranslatePdfPage() {
       <div className="tool-shell">
         <div className="tool-accent-bar" style={{ background: "linear-gradient(90deg,#4f46e5,#6366f1)" }} />
         <div className="tool-header">
-          <div className="tool-icon" style={{ background: "linear-gradient(135deg,#4f46e5,#6366f1)" }}>
-            <Globe size={26} color="#fff" strokeWidth={2.2} />
-          </div>
+          <div className="tool-icon"><ToolIcon slug="translate-pdf" size={48} /></div>
           <div className="tool-info">
             <h1>Translate PDF (Offline)</h1>
             <span className="tool-badge" style={{ background: "rgba(79,70,229,0.1)", color: "#4f46e5" }}>
@@ -188,7 +187,7 @@ export default function TranslatePdfPage() {
               Select a PDF first
             </button>
           )}
-          <p className="tool-priv">🔒 Translated via Argos Translate (offline). No data sent to external APIs. File deleted within 10 min.</p>
+          <p className="tool-priv">🔒 Translated via Argos Translate (offline). No data sent to external APIs. File deleted within 2 days (48 hours).</p>
         </div>
       </div>
 

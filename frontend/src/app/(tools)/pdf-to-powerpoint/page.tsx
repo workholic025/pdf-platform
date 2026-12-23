@@ -1,8 +1,9 @@
 ﻿"use client";
 
+import ToolIcon from "@/components/ToolIcon";
 import { useState, useRef } from "react";
 import Link from "next/link";
-import { Upload, X, Download, AlertCircle, Monitor } from "lucide-react";
+import { Upload, X, Download, AlertCircle } from "lucide-react";
 import { pdfToPowerpoint, getDownloadUrl } from "@/lib/api-client";
 import CloudPickButtons from "@/components/CloudPickButtons";
 
@@ -42,14 +43,12 @@ export default function PdfToPowerpointPage() {
       <div className="tool-shell">
         <div className="tool-accent-bar" style={{ background: "linear-gradient(90deg,#4f46e5,#6366f1)" }} />
         <div className="tool-header">
-          <div className="tool-icon" style={{ background: "linear-gradient(135deg,#4f46e5,#6366f1)" }}>
-            <Monitor size={26} color="#fff" strokeWidth={2.2} />
-          </div>
+          <div className="tool-icon"><ToolIcon slug="pdf-to-powerpoint" size={48} /></div>
           <div className="tool-info">
             <h1>PDF to PowerPoint</h1>
             <span className="tool-badge" style={{ background: "rgba(79,70,229,0.1)", color: "#4f46e5" }}>
               <span style={{ width: 7, height: 7, borderRadius: "50%", background: "#4f46e5", flexShrink: 0 }} />
-              Server-side · Auto-purged 10 min
+              Server-side · Auto-deleted after 2 days
             </span>
             <p className="tool-desc">Convert PDF slides into editable PowerPoint format. Text, images, and layout are extracted per page — text is selectable and editable, not a flat screenshot.</p>
           </div>
@@ -95,7 +94,7 @@ export default function PdfToPowerpointPage() {
           )}
           {file && state !== "done" && <button className="tool-cta" onClick={handleConvert} disabled={state === "processing"} style={{ background: "linear-gradient(135deg,#4f46e5,#6366f1)" }}>{state === "processing" ? <><span className="tool-spinner" />Converting…</> : "Convert to .pptx →"}</button>}
           {!file && <button className="tool-cta" disabled style={{ background: "linear-gradient(135deg,#4f46e5,#6366f1)" }}>Select a PDF first</button>}
-          <p className="tool-priv">🔒 Processed server-side. File auto-deleted from server within 10 minutes.</p>
+          <p className="tool-priv">🔒 Processed server-side. File auto-deleted from server within 2 days (48 hours).</p>
         </div>
       </div>
       <div className="tool-how">

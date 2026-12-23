@@ -55,10 +55,10 @@ export default function ToolLoading() {
           50% { transform: scale(1.06); box-shadow: 0 12px 40px rgba(79,70,229,0.5); }
         }
         @keyframes tool-load-bar {
-          0% { background-position: 200% 0; width: 30%; margin-left: 0; }
-          50% { background-position: 0% 0; width: 60%; margin-left: 20%; }
-          100% { background-position: -200% 0; width: 30%; margin-left: 100%; }
-        }
+  0% { transform: translateX(-100%); width: 45%; }
+  50% { transform: translateX(65%); width: 55%; }
+  100% { transform: translateX(220%); width: 45%; }
+}
       `}</style>
     </div>
   );

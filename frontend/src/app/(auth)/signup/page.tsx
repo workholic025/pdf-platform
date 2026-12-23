@@ -132,7 +132,7 @@ function SignupForm() {
                   required
                   autoComplete="new-password"
                 />
-                <button type="button" className="auth-pw-eye" onClick={() => setShowPw(v => !v)}>
+                <button type="button" className="auth-pw-eye" aria-label={showPw ? "Hide password" : "Show password"} aria-pressed={showPw} onClick={() => setShowPw(v => !v)}>
                   {showPw ? <EyeOff size={15} /> : <Eye size={15} />}
                 </button>
               </div>

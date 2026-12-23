@@ -1,5 +1,6 @@
 ﻿"use client";
 
+import ToolIcon from "@/components/ToolIcon";
 import { useState, useRef, useCallback } from "react";
 import Link from "next/link";
 import { Upload, X, Download, AlertCircle, Image as ImageIcon } from "lucide-react";
@@ -86,9 +87,7 @@ export default function CompressImagePage() {
       <div className="tool-shell">
         <div className="tool-accent-bar" style={{ background: "linear-gradient(90deg,#7c3aed,#a855f7)" }} />
         <div className="tool-header">
-          <div className="tool-icon" style={{ background: "linear-gradient(135deg,#7c3aed,#a855f7)" }}>
-            <ImageIcon size={26} color="#fff" strokeWidth={2} />
-          </div>
+          <div className="tool-icon"><ToolIcon slug="compress-image" size={48} /></div>
           <div className="tool-info">
             <h1>Compress Image</h1>
             <span className="tool-badge" style={{ background: "rgba(124,58,237,0.1)", color: "#7c3aed" }}>

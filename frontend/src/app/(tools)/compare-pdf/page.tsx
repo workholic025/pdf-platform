@@ -1,5 +1,6 @@
 ﻿"use client";
 
+import ToolIcon from "@/components/ToolIcon";
 import { useState, useRef, useEffect, useCallback } from "react";
 import Link from "next/link";
 import {
@@ -558,9 +559,7 @@ export default function ComparePdfPage() {
       <div className="tool-shell" style={{ maxWidth:960, margin:"0 auto" }}>
         <div className="tool-accent-bar" style={{ background:"linear-gradient(90deg,#4f46e5,#2563eb)" }} />
         <div className="tool-header">
-          <div className="tool-icon" style={{ background:"linear-gradient(135deg,#4f46e5,#2563eb)" }}>
-            <ArrowLeftRight size={26} color="#fff" strokeWidth={2.2}/>
-          </div>
+          <div className="tool-icon"><ToolIcon slug="compare-pdf" size={48} /></div>
           <div className="tool-info">
             <h1>Compare PDF</h1>
             <span className="tool-badge" style={{ background:"rgba(79,70,229,0.1)", color:"#4f46e5" }}>

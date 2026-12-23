@@ -1,8 +1,9 @@
 ﻿"use client";
 
+import ToolIcon from "@/components/ToolIcon";
 import { useState, useRef } from "react";
 import Link from "next/link";
-import { Upload, X, Download, AlertCircle, Table } from "lucide-react";
+import { Upload, X, Download, AlertCircle } from "lucide-react";
 import { excelToPdf, getDownloadUrl } from "@/lib/api-client";
 import CloudPickButtons from "@/components/CloudPickButtons";
 
@@ -42,9 +43,7 @@ export default function ExcelToPdfPage() {
       <div className="tool-shell">
         <div className="tool-accent-bar" style={{ background: "linear-gradient(90deg,#6366f1,#4f46e5)" }} />
         <div className="tool-header">
-          <div className="tool-icon" style={{ background: "linear-gradient(135deg,#6366f1,#4f46e5)" }}>
-            <Table size={26} color="#fff" strokeWidth={2.2} />
-          </div>
+          <div className="tool-icon"><ToolIcon slug="excel-to-pdf" size={48} /></div>
           <div className="tool-info">
             <h1>Excel to PDF</h1>
             <span className="tool-badge" style={{ background: "rgba(99,102,241,0.1)", color: "#6366f1" }}>
@@ -95,7 +94,7 @@ export default function ExcelToPdfPage() {
           )}
           {file && state !== "done" && <button className="tool-cta" onClick={handleConvert} disabled={state === "processing"} style={{ background: "linear-gradient(135deg,#6366f1,#4f46e5)" }}>{state === "processing" ? <><span className="tool-spinner" />Converting…</> : "Convert to PDF →"}</button>}
           {!file && <button className="tool-cta" disabled style={{ background: "linear-gradient(135deg,#6366f1,#4f46e5)" }}>Select an Excel file</button>}
-          <p className="tool-priv">🔒 Processed via LibreOffice. File auto-deleted from server within 10 minutes.</p>
+          <p className="tool-priv">🔒 Processed via LibreOffice. File auto-deleted from server within 2 days (48 hours).</p>
         </div>
       </div>
       <div className="tool-how">

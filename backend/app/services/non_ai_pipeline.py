@@ -2,6 +2,7 @@ import logging
 import re
 import os
 import subprocess
+from app.services.proc import run_cmd
 import sys
 import tempfile
 from pathlib import Path
@@ -133,11 +134,15 @@ def office_to_pdf(input_path: Path, output_dir: Path) -> Path:
         )
     with tempfile.TemporaryDirectory() as _job_tmp:
         job_dir = Path(_job_tmp)
+        # A private LibreOffice profile per job: two conversions sharing the default
+        # profile make the second soffice hang or exit immediately.
+        profile_uri = (job_dir / "lo_profile").as_uri()
         cmd = [
-            _soffice_cmd(), "--headless", "--convert-to", "pdf",
+            _soffice_cmd(), f"-env:UserInstallation={profile_uri}",
+            "--headless", "--norestore", "--convert-to", "pdf",
             "--outdir", str(job_dir), str(input_path),
         ]
-        subprocess.run(cmd, check=True, timeout=120)
+        run_cmd(cmd, timeout=110, check=True, capture=True)  # < task timeout (120s); kills soffice.bin
         job_pdf = job_dir / f"{input_path.stem}.pdf"
         if not job_pdf.exists():
             raise RuntimeError(f"LibreOffice did not produce {job_pdf.name}")
@@ -162,7 +167,7 @@ def run_ocr_pdf(
             "--output-type", "pdfa" if pdfa else "pdf",
             str(input_path), str(output_path),
         ]
-        result = subprocess.run(cmd, timeout=300, env=_ocr_env())
+        result = run_cmd(cmd, timeout=280, env=_ocr_env())  # < task timeout (300s)
         if result.returncode == 9:
             # Exit code 9: all pages already have a text layer — just copy as-is
             import shutil

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect, Suspense } from "react";
+import SessionCheck from "@/components/SessionCheck";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Eye, EyeOff, Loader2 } from "lucide-react";
@@ -99,7 +100,7 @@ function LoginForm() {
 
   // All hooks are above. Render nothing while session is being verified to
   // avoid a form flash that immediately redirects on page load.
-  if (authLoading) return null;
+  if (authLoading) return <SessionCheck />;
 
   return (
     <div className="auth-page">
@@ -150,7 +151,7 @@ function LoginForm() {
                       required
                       autoComplete="current-password"
                     />
-                    <button type="button" className="auth-pw-eye" onClick={() => setShowPw(v => !v)}>
+                    <button type="button" className="auth-pw-eye" aria-label={showPw ? "Hide password" : "Show password"} aria-pressed={showPw} onClick={() => setShowPw(v => !v)}>
                       {showPw ? <EyeOff size={15} /> : <Eye size={15} />}
                     </button>
                   </div>

@@ -64,7 +64,7 @@ export default function SecurityPage() {
             {[
               { label: "TLS 1.3", sub: "In transit" },
               { label: "AES-256", sub: "At rest" },
-              { label: "10-min", sub: "Auto-delete" },
+              { label: "2-day", sub: "Auto-delete" },
               { label: "Zero logs", sub: "File content" },
               { label: "ISO 27001", sub: "Infrastructure" },
             ].map(b => (
@@ -93,8 +93,8 @@ export default function SecurityPage() {
           <Pillar
             accent="linear-gradient(135deg,#10b981,#059669)"
             icon={trash("#fff")}
-            title="10-Minute Auto-Delete"
-            desc="Server-processed files are automatically and permanently deleted within 10 minutes of processing — no backups, no logs, no second copies. This is enforced at the infrastructure level."
+            title="2-Day Auto-Delete"
+            desc="Server-processed files are automatically and permanently deleted within 2 days (48 hours) of processing — no backups, no logs, no second copies. This is enforced at the infrastructure level."
           />
           <Pillar
             accent="linear-gradient(135deg,#f59e0b,#f97316)"

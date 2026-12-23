@@ -23,16 +23,11 @@ async def get_current_user(
 ) -> User | None:
     """Returns the authenticated User or None for anonymous requests.
 
-    Checks (in order) and falls back if a token is expired/invalid:
-    1. Authorization: Bearer <token> header  — API / XHR calls
-    2. ?token=<token> query param            — fresh token on browser download links
-    3. doxpdf_token cookie                   — fallback for direct browser GETs
+    Only the `Authorization: Bearer <token>` header is accepted. Tokens are deliberately NOT
+    read from the query string or cookies: URLs end up in logs, browser history and Referer
+    headers. Browsers download owned files through fetch() with the header instead.
     """
-    candidates = [
-        credentials.credentials if credentials else None,
-        request.query_params.get("token"),
-        request.cookies.get("doxpdf_token"),
-    ]
+    candidates = [credentials.credentials if credentials else None]
 
     user_id_str: str | None = None
     for raw_token in candidates:

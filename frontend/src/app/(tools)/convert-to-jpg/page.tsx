@@ -1,5 +1,6 @@
 ﻿"use client";
 
+import ToolIcon from "@/components/ToolIcon";
 import { useState, useRef, useCallback } from "react";
 import Link from "next/link";
 import { Upload, X, Download, AlertCircle, FileImage } from "lucide-react";
@@ -80,9 +81,7 @@ export default function ConvertToJpgPage() {
       <div className="tool-shell">
         <div className="tool-accent-bar" style={{ background: "linear-gradient(90deg,#4f46e5,#6366f1)" }} />
         <div className="tool-header">
-          <div className="tool-icon" style={{ background: "linear-gradient(135deg,#4338ca,#4f46e5)" }}>
-            <FileImage size={26} color="#fff" strokeWidth={2} />
-          </div>
+          <div className="tool-icon"><ToolIcon slug="convert-to-jpg" size={48} /></div>
           <div className="tool-info">
             <h1>Convert to JPG</h1>
             <span className="tool-badge" style={{ background: "rgba(79,70,229,0.1)", color: "#4f46e5" }}>

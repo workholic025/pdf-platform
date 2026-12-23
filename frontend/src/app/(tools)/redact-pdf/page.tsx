@@ -1,8 +1,9 @@
 ﻿"use client";
 
+import ToolIcon from "@/components/ToolIcon";
 import { useState, useRef } from "react";
 import Link from "next/link";
-import { Upload, X, Download, AlertCircle, EyeOff } from "lucide-react";
+import { Upload, X, Download, AlertCircle } from "lucide-react";
 import { redactPdf, getDownloadUrl } from "@/lib/api-client";
 import CloudPickButtons from "@/components/CloudPickButtons";
 
@@ -43,9 +44,7 @@ export default function RedactPdfPage() {
       <div className="tool-shell">
         <div className="tool-accent-bar" style={{ background: "linear-gradient(90deg,#1e293b,#334155)" }} />
         <div className="tool-header">
-          <div className="tool-icon" style={{ background: "linear-gradient(135deg,#1e293b,#475569)" }}>
-            <EyeOff size={26} color="#fff" strokeWidth={2.2} />
-          </div>
+          <div className="tool-icon"><ToolIcon slug="redact-pdf" size={48} /></div>
           <div className="tool-info">
             <h1>Redact PDF (Permanent)</h1>
             <span className="tool-badge" style={{ background: "rgba(30,41,59,0.1)", color: "#334155" }}>
@@ -103,7 +102,7 @@ export default function RedactPdfPage() {
           )}
           {file && state !== "done" && <button className="tool-cta" onClick={handleRedact} disabled={state === "processing" || !terms.trim()} style={{ background: "linear-gradient(135deg,#1e293b,#475569)" }}>{state === "processing" ? <><span className="tool-spinner" />Redacting…</> : "Redact permanently →"}</button>}
           {!file && <button className="tool-cta" disabled style={{ background: "linear-gradient(135deg,#1e293b,#475569)" }}>Select a PDF first</button>}
-          <p className="tool-priv">⚠️ Redaction is permanent and irreversible. File auto-deleted from server within 10 minutes.</p>
+          <p className="tool-priv">⚠️ Redaction is permanent and irreversible. File auto-deleted from server within 2 days (48 hours).</p>
         </div>
       </div>
       <div className="tool-how">

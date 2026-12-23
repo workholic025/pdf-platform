@@ -1,5 +1,6 @@
 ﻿"use client";
 
+import ToolIcon from "@/components/ToolIcon";
 import { useState, useRef, useEffect } from "react";
 import Link from "next/link";
 import {
@@ -192,9 +193,7 @@ export default function CropPdfPage() {
           <div className="tool-shell">
             <div className="tool-accent-bar" style={{ background: "linear-gradient(90deg,#4f46e5,#7c3aed)" }} />
             <div className="tool-header">
-              <div className="tool-icon" style={{ background: "linear-gradient(135deg,#4f46e5,#7c3aed)" }}>
-                <Crop size={26} color="#fff" strokeWidth={2.2} />
-              </div>
+              <div className="tool-icon"><ToolIcon slug="crop-pdf" size={48} /></div>
               <div className="tool-info">
                 <h1>Crop PDF</h1>
                 <span className="tool-badge" style={{ background: "rgba(79,70,229,0.1)", color: "#4f46e5" }}>

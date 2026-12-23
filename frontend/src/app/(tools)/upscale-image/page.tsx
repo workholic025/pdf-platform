@@ -1,5 +1,6 @@
 "use client";
 
+import ToolIcon from "@/components/ToolIcon";
 import { useState, useRef, useCallback } from "react";
 import Link from "next/link";
 import { Upload, X, Download, AlertCircle, ZoomIn } from "lucide-react";
@@ -83,9 +84,7 @@ export default function UpscaleImagePage() {
       <div className="tool-shell">
         <div className="tool-accent-bar" style={{ background: "linear-gradient(90deg,#2563eb,#3b82f6)" }} />
         <div className="tool-header">
-          <div className="tool-icon" style={{ background: "linear-gradient(135deg,#2563eb,#3b82f6)" }}>
-            <ZoomIn size={26} color="#fff" strokeWidth={2} />
-          </div>
+          <div className="tool-icon"><ToolIcon slug="upscale-image" size={48} /></div>
           <div className="tool-info">
             <h1>Upscale Image</h1>
             <span className="tool-badge" style={{ background: "rgba(37,99,235,0.1)", color: "#2563eb" }}>

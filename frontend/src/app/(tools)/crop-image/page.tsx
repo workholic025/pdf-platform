@@ -1,5 +1,6 @@
 "use client";
 
+import ToolIcon from "@/components/ToolIcon";
 import { useState, useRef, useCallback } from "react";
 import Link from "next/link";
 import { Upload, X, Download, AlertCircle, Crop } from "lucide-react";
@@ -121,9 +122,7 @@ export default function CropImagePage() {
       <div className="tool-shell">
         <div className="tool-accent-bar" style={{ background: "linear-gradient(90deg,#64748b,#94a3b8)" }} />
         <div className="tool-header">
-          <div className="tool-icon" style={{ background: "linear-gradient(135deg,#475569,#64748b)" }}>
-            <Crop size={26} color="#fff" strokeWidth={2} />
-          </div>
+          <div className="tool-icon"><ToolIcon slug="crop-image" size={48} /></div>
           <div className="tool-info">
             <h1>Crop Image</h1>
             <span className="tool-badge" style={{ background: "rgba(100,116,139,0.1)", color: "#475569" }}>

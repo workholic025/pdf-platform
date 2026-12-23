@@ -1,5 +1,6 @@
 "use client";
 
+import ToolIcon from "@/components/ToolIcon";
 import { useState, useRef, useCallback, useEffect } from "react";
 import Link from "next/link";
 import { Upload, X, Download, AlertCircle, Trash2 } from "lucide-react";
@@ -144,12 +145,7 @@ export default function BlurFacePage() {
       <div className="tool-shell">
         <div className="tool-accent-bar" style={{ background: "linear-gradient(90deg,#334155,#475569)" }} />
         <div className="tool-header">
-          <div className="tool-icon" style={{ background: "linear-gradient(135deg,#334155,#475569)" }}>
-            <svg width={26} height={26} viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-              <circle cx="12" cy="8" r="4"/><path d="M6 20v-2a6 6 0 0 1 12 0v2"/>
-              <line x1="3" y1="3" x2="21" y2="21" stroke="#ffffff88" strokeWidth="2"/>
-            </svg>
-          </div>
+          <div className="tool-icon"><ToolIcon slug="blur-face" size={48} /></div>
           <div className="tool-info">
             <h1>Blur Face</h1>
             <span className="tool-badge" style={{ background: "rgba(71,85,105,0.1)", color: "#475569" }}>

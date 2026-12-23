@@ -1,8 +1,9 @@
 ﻿"use client";
 
+import ToolIcon from "@/components/ToolIcon";
 import { useState, useRef } from "react";
 import Link from "next/link";
-import { Upload, X, Download, AlertCircle, Image } from "lucide-react";
+import { Upload, X, Download, AlertCircle } from "lucide-react";
 import CloudPickButtons from "@/components/CloudPickButtons";
 
 type State = "idle" | "processing" | "done" | "error";
@@ -66,9 +67,7 @@ export default function PdfToJpgPage() {
       <div className="tool-shell">
         <div className="tool-accent-bar" style={{ background: "linear-gradient(90deg,#4f46e5,#6366f1)" }} />
         <div className="tool-header">
-          <div className="tool-icon" style={{ background: "linear-gradient(135deg,#4f46e5,#6366f1)" }}>
-            <Image size={26} color="#fff" strokeWidth={2.2} />
-          </div>
+          <div className="tool-icon"><ToolIcon slug="pdf-to-jpg" size={48} /></div>
           <div className="tool-info">
             <h1>PDF to JPG</h1>
             <span className="tool-badge" style={{ background: "rgba(99,102,241,0.1)", color: "#6366f1" }}>

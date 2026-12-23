@@ -1,8 +1,9 @@
 ﻿"use client";
 
+import ToolIcon from "@/components/ToolIcon";
 import { useState, useRef } from "react";
 import Link from "next/link";
-import { Upload, X, Download, AlertCircle, Eye } from "lucide-react";
+import { Upload, X, Download, AlertCircle } from "lucide-react";
 import { ocrPdf, getDownloadUrl, downloadWithAuth } from "@/lib/api-client";
 import CloudPickButtons from "@/components/CloudPickButtons";
 import { usePdfMeta } from "@/hooks/usePdfMeta";
@@ -63,9 +64,7 @@ export default function OcrPdfPage() {
       <div className="tool-shell">
         <div className="tool-accent-bar" style={{ background: "linear-gradient(90deg,#7c3aed,#4f46e5)" }} />
         <div className="tool-header">
-          <div className="tool-icon" style={{ background: "linear-gradient(135deg,#7c3aed,#4f46e5)" }}>
-            <Eye size={26} color="#fff" strokeWidth={2.2} />
-          </div>
+          <div className="tool-icon"><ToolIcon slug="ocr-pdf" size={48} /></div>
           <div className="tool-info">
             <h1>OCR PDF</h1>
             <span className="tool-badge" style={{ background: "rgba(124,58,237,0.1)", color: "#7c3aed" }}>
@@ -132,8 +131,7 @@ export default function OcrPdfPage() {
                       background: lang === l.v ? "rgba(124,58,237,0.08)" : "#fff",
                       color: lang === l.v ? "#7c3aed" : "#64748b",
                       cursor: isProcessing ? "default" : "pointer",
-                      outline: "none",
-                    }}>
+                      outline: "none" }}>
                     {l.l}
                   </button>
                 ))}
@@ -186,7 +184,7 @@ export default function OcrPdfPage() {
             </button>
           )}
 
-          <p className="tool-priv">🔒 Processed server-side via Tesseract OCR. File auto-deleted within 10 minutes.</p>
+          <p className="tool-priv">🔒 Processed server-side via Tesseract OCR. File auto-deleted within 2 days (48 hours).</p>
         </div>
       </div>
 
@@ -196,7 +194,7 @@ export default function OcrPdfPage() {
           {[
             { n: "1", c: "#7c3aed", t: "Upload PDF", d: "Drop any scanned PDF. Uploaded over HTTPS and queued for processing." },
             { n: "2", c: "#6366f1", t: "Tesseract OCR", d: "Text is extracted page-by-page and embedded into the PDF. Real-time progress shown." },
-            { n: "3", c: "#4f46e5", t: "Download", d: "Get a searchable, selectable PDF. Original deleted from server within 10 minutes." },
+            { n: "3", c: "#4f46e5", t: "Download", d: "Get a searchable, selectable PDF. Original deleted right after processing; the result is kept for 2 days (48 hours)." },
           ].map(s => (
             <div className="tool-step" key={s.n}>
               <div className="tool-step-n" style={{ background: s.c }}>{s.n}</div>

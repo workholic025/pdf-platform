@@ -47,14 +47,12 @@ from app.schemas.auth import (
 )
 
 # Rate limiter — shared with main.py via app.state
-from slowapi import Limiter
-from slowapi.util import get_remote_address
+from app.core.limiter import limiter
 
 logger = logging.getLogger(__name__)
 
 router = APIRouter(prefix="/auth", tags=["Auth"])
 
-limiter = Limiter(key_func=get_remote_address)
 
 # Brute-force: max 10 failures before 15-minute lockout
 _MAX_FAILURES = 10
@@ -765,6 +763,7 @@ async def get_my_tasks(
             "created_at": t.created_at.isoformat(),
             "expires_at": t.expires_at.isoformat(),
             "download_url": f"/api/v1/tasks/{t.id}/download" if t.status == "completed" else None,
+            "file_size_bytes": t.file_size_bytes,
             "metadata": t.metadata_json,
         }
         for t in tasks

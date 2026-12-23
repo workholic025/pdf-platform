@@ -2,6 +2,8 @@ import ToolNav from "@/components/ToolNav";
 import Footer from "@/components/Footer";
 import CloudPickerFab from "@/components/CloudPickerFab";
 import ClipboardPaste from "@/components/ClipboardPaste";
+import ClientUsageTracker from "@/components/ClientUsageTracker";
+import AuthedDownloadLinks from "@/components/AuthedDownloadLinks";
 
 export default function ToolsLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -11,6 +13,8 @@ export default function ToolsLayout({ children }: { children: React.ReactNode })
       <Footer />
       <CloudPickerFab />
       <ClipboardPaste />
+      <ClientUsageTracker />
+      <AuthedDownloadLinks />
     </div>
   );
 }

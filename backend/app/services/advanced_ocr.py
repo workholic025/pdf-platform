@@ -11,6 +11,7 @@ Advanced OCR service — far beyond iLovePDF's paid tier:
 """
 
 import subprocess
+from app.services.proc import run_cmd
 import tempfile
 from pathlib import Path
 
@@ -47,7 +48,7 @@ POPULAR_LANGUAGES = {
 def list_available_languages() -> list[dict]:
     """Returns Tesseract languages installed on this system."""
     try:
-        out = subprocess.check_output(["tesseract", "--list-langs"], stderr=subprocess.STDOUT, text=True)
+        out = subprocess.check_output(["tesseract", "--list-langs"], stderr=subprocess.STDOUT, text=True, timeout=15)
         codes = [ln.strip() for ln in out.splitlines() if ln.strip() and not ln.startswith("List")]
         return [
             {"code": c, "name": POPULAR_LANGUAGES.get(c, c)}
@@ -168,7 +169,7 @@ def _ocr_to_pdf(
 
     cmd += [str(input_path), str(output_path)]
 
-    result = subprocess.run(cmd, capture_output=True, text=True, timeout=600)
+    result = run_cmd(cmd, timeout=280, capture=True)  # < task timeout (300s)
     if result.returncode not in (0, 1):   # ocrmypdf exit 1 = "already has text, skipped some pages" — OK
         raise RuntimeError(f"ocrmypdf failed (exit {result.returncode}): {result.stderr[:500]}")
 

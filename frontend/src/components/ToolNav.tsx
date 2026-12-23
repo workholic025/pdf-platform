@@ -7,6 +7,7 @@ import { ACTIVE_TOOLS, PdfToolItem } from "@/config/tools";
 import { IMAGE_TOOLS, ImageCategory } from "@/config/image-tools";
 import { ChevronDown, X, Menu, LogIn, LayoutDashboard, LogOut, User, Shield, Grid3X3, ImageIcon } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
+import ToolIcon from "@/components/ToolIcon";
 
 const CATS: Array<{ key: PdfToolItem["category"]; label: string; color: string }> = [
   { key: "ORGANIZE",           label: "Organize",    color: "#2563eb" },
@@ -130,7 +131,7 @@ export default function ToolNav() {
                           style={{ fontSize: 12.5, fontWeight: 500, color: "#334155", padding: "6px 8px", borderRadius: 8, textDecoration: "none", display: "flex", alignItems: "center", gap: 6, transition: "all 120ms", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}
                           onMouseEnter={e => { (e.currentTarget as HTMLElement).style.background = `${activeCatData.color}0d`; (e.currentTarget as HTMLElement).style.color = activeCatData.color; }}
                           onMouseLeave={e => { (e.currentTarget as HTMLElement).style.background = "transparent"; (e.currentTarget as HTMLElement).style.color = "#334155"; }}>
-                          <span style={{ width: 5, height: 5, borderRadius: "50%", background: activeCatData.color, flexShrink: 0, opacity: 0.7 }} />
+                          <ToolIcon slug={t.slug} size={20} />
                           {t.name}
                         </Link>
                       ))}
@@ -186,7 +187,7 @@ export default function ToolNav() {
                             style={{ fontSize: 12.5, fontWeight: 500, color: "#334155", padding: "6px 8px", borderRadius: 8, textDecoration: "none", display: "flex", alignItems: "center", gap: 6, transition: "all 120ms", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}
                             onMouseEnter={e => { (e.currentTarget as HTMLElement).style.background = `${catColor}0d`; (e.currentTarget as HTMLElement).style.color = catColor; }}
                             onMouseLeave={e => { (e.currentTarget as HTMLElement).style.background = "transparent"; (e.currentTarget as HTMLElement).style.color = "#334155"; }}>
-                            <span style={{ width: 5, height: 5, borderRadius: "50%", background: catColor, flexShrink: 0, opacity: 0.7 }} />
+                            <ToolIcon slug={t.slug} size={20} />
                             {t.name}
                           </Link>
                         );
@@ -348,6 +349,7 @@ export default function ToolNav() {
                   <div className="mob-nav-cat-grid">
                     {tools.map(t => (
                       <Link key={t.slug} href={`/${t.slug}`} className="mob-nav-tool" onClick={() => setMobOpen(false)}>
+                        <ToolIcon slug={t.slug} size={20} />
                         {t.name}
                       </Link>
                     ))}
@@ -364,6 +366,7 @@ export default function ToolNav() {
                   <div className="mob-nav-cat-grid">
                     {tools.map(t => (
                       <Link key={t.slug} href={`/${t.slug}`} className="mob-nav-tool" onClick={() => setMobOpen(false)}>
+                        <ToolIcon slug={t.slug} size={20} />
                         {t.name}
                       </Link>
                     ))}
